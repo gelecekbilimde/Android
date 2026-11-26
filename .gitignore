@@ -18,3 +18,10 @@ output.json
 
 # IntelliJ
 *.iml
+
+# Environment & secret files
+.env*
+!.env.example
+*.jks
+*.keystore
+google-services.json
