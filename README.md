@@ -2,7 +2,6 @@
 
 <p align="center">
   <a href="https://play.google.com/store/apps/details?id=com.teyyihan.gelecekbilimde"><img alt="Google Play'den alın" src="https://play.google.com/intl/en_us/badges/static/images/badges/tr_badge_web_generic.png" height="73" align="middle"></a>
-  <a href="https://apps.apple.com/tr/app/gelecek-bilimde/id1499955244"><img alt="App Store'dan indirin" src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" width="168" height="56" align="middle"></a>
   <a href="https://gelecekbilimde.github.io/android-new/"><img alt="F-Droid deposundan edinin" src="https://f-droid.org/badge/get-it-on-tr.png" height="83" align="middle"></a>
 </p>
 
