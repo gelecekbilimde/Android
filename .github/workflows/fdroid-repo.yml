@@ -1,0 +1,149 @@
+name: F-Droid Repo
+
+# Kendi F-Droid depomuz: fdroid sürümünü derler, imzalar, fdroidserver ile depo dizinini
+# üretir ve GitHub Pages'te yayınlar.
+#  - "v*" tag'i (ör. v2.3.0) veya elle çalıştırma → gerçek anahtarla derle ve YAYINLA
+#  - Pull request → geçici anahtarla deneme derlemesi (yayınlanmaz)
+#
+# Gerekli repo secret'ları (yalnızca yayın için):
+#   FDROID_KEYSTORE_BASE64   PKCS12 anahtar deposu (base64); hem APK'yı hem depoyu imzalar
+#   FDROID_KEYSTORE_PASSWORD Anahtar parolası
+#   YOUTUBE_API_KEY          (isteğe bağlı) videolar sekmesi için
+# İsteğe bağlı repo değişkenleri (Settings > Secrets and variables > Actions > Variables):
+#   FEED_API_BASE_URL        Backend adresi (Bilim Akışı ve UnifiedPush bildirimleri için gerekli)
+#   FDROID_REPO_URL          Varsayılan: https://<owner>.github.io/<repo>/fdroid/repo
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/fdroid-repo.yml'
+      - 'fdroid-repo/**'
+      - 'fastlane/**'
+      - 'app/build.gradle.kts'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fdroid-repo-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+  cancel-in-progress: false
+
+env:
+  IS_RELEASE: ${{ github.event_name != 'pull_request' }}
+  KEY_ALIAS: gelecekbilimde
+  REPO_URL: ${{ vars.FDROID_REPO_URL || format('https://{0}.github.io/{1}/fdroid/repo', github.repository_owner, github.event.repository.name) }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BASE_URL: https://gelecekbilimde.net/
+      YOUTUBE_API: https://www.googleapis.com/youtube
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY || 'not-configured' }}
+      CHANNEL_ID: UC03cpKIZShIWoSBhfVE5bog
+      PLAYLIST_ID: UU03cpKIZShIWoSBhfVE5bog
+      FEED_API_BASE_URL: ${{ vars.FEED_API_BASE_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install fdroidserver
+        run: pip install fdroidserver
+
+      - name: Prepare signing key
+        env:
+          FDROID_KEYSTORE_BASE64: ${{ secrets.FDROID_KEYSTORE_BASE64 }}
+          FDROID_KEYSTORE_PASSWORD: ${{ secrets.FDROID_KEYSTORE_PASSWORD }}
+        run: |
+          KEYSTORE="$RUNNER_TEMP/fdroid.p12"
+          if [ "$IS_RELEASE" = "true" ]; then
+            if [ -z "$FDROID_KEYSTORE_BASE64" ] || [ -z "$FDROID_KEYSTORE_PASSWORD" ]; then
+              echo "::error::FDROID_KEYSTORE_BASE64 / FDROID_KEYSTORE_PASSWORD secret'ları tanımlı değil."
+              exit 1
+            fi
+            echo "$FDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+            PASSWORD="$FDROID_KEYSTORE_PASSWORD"
+          else
+            # Pull request: yalnızca deneme için geçici anahtar.
+            PASSWORD="$(openssl rand -hex 16)"
+            keytool -genkeypair -keystore "$KEYSTORE" -storetype PKCS12 -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 4096 -validity 10000 -storepass "$PASSWORD" -keypass "$PASSWORD" \
+              -dname "CN=CI test" -noprompt
+          fi
+          echo "::add-mask::$PASSWORD"
+          echo "KEYSTORE=$KEYSTORE" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Warn about missing configuration
+        if: env.IS_RELEASE == 'true'
+        run: |
+          [ -n "$FEED_API_BASE_URL" ] || echo "::warning::FEED_API_BASE_URL değişkeni yok: Bilim Akışı ve UnifiedPush bildirimleri çalışmaz."
+          [ "$YOUTUBE_API_KEY" != "not-configured" ] || echo "::warning::YOUTUBE_API_KEY secret'ı yok: videolar sekmesi çalışmaz."
+
+      - name: Build signed F-Droid APK
+        env:
+          RELEASE_STORE_FILE: ${{ env.KEYSTORE }}
+          RELEASE_STORE_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ env.KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
+        run: ./gradlew assembleFdroidRelease --stacktrace
+
+      - name: Build F-Droid repo
+        env:
+          OUTPUT_DIR: public
+          PREVIOUS_REPO_URL: ${{ env.IS_RELEASE == 'true' && env.REPO_URL || '' }}
+        run: |
+          export APK_PATH="$(ls app/build/outputs/apk/fdroid/release/*.apk | head -n1)"
+          bash fdroid-repo/build-repo.sh
+          test -f public/fdroid/repo/index-v1.json
+          test -f public/fdroid/repo/entry.jar
+          ls -la public/fdroid/repo
+          {
+            echo "### F-Droid deposu"
+            echo ""
+            echo "- Adres: \`$REPO_URL\`"
+            echo "- Parmak izi: \`$(cat public/fdroid/fingerprint.txt)\`"
+            if [ "$IS_RELEASE" = "true" ]; then
+              echo "- Telefondan ekleme bağlantısı: $REPO_URL?fingerprint=$(cat public/fdroid/fingerprint.txt)"
+            else
+              echo "- (Deneme derlemesi, geçici anahtar – yayınlanmadı)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Pages artifact
+        if: env.IS_RELEASE == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}fdroid/repo
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
