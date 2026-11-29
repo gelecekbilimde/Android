@@ -1,0 +1,1 @@
+Bilim Akışı'ndaki haberler artık telefonundaki tarayıcıyla (Chrome, Firefox, Brave, Mull…) uygulamanın içinde açılıyor; tarayıcında açılan her site burada da açılır. Sayfa yüklenemezse Türkçe hata ekranı, Tekrar dene ve Tarayıcıda aç düğmeleri çıkıyor. Sayfalardaki eksik görseller düzeltildi.

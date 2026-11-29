@@ -11,7 +11,9 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.text.TextUtils
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -19,6 +21,9 @@ import android.webkit.WebViewClient
 import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.browser.customtabs.CustomTabColorSchemeParams
+import androidx.browser.customtabs.CustomTabsClient
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.ContextCompat
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -26,7 +31,11 @@ import org.gelecekbilimde.R
 import org.gelecekbilimde.ui.activitys.videoplayer.VideoPlayer
 
 /**
- * Bilim Akışı'ndaki haber ve makaleleri uygulamadan çıkmadan açan basit tarayıcı.
+ * Bilim Akışı'ndaki haber ve makaleleri uygulamadan çıkmadan açar.
+ *
+ * Önce kullanıcının kendi tarayıcısını Custom Tabs ile uygulamanın içinde açar; böylece
+ * tarayıcıda açılan her site burada da açılır (aynı ağ ayarları, çerezler, reklam engelleyici).
+ * Custom Tabs destekleyen tarayıcı yoksa yerleşik WebView'a düşer.
  * YouTube bağlantıları uygulamanın video oynatıcısına yönlendirilir.
  */
 class InAppBrowserActivity : AppCompatActivity() {
@@ -69,7 +78,7 @@ class InAppBrowserActivity : AppCompatActivity() {
             settings.useWideViewPort = true
             settings.builtInZoomControls = true
             settings.displayZoomControls = false
-            settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             webViewClient = BrowserClient()
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView, newProgress: Int) {
@@ -135,6 +144,43 @@ class InAppBrowserActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    private var failedUrl: String? = null
+
+    private fun originalUrl(): String = intent.getStringExtra(EXTRA_URL).orEmpty()
+
+    private fun loadOriginal() {
+        val url = failedUrl ?: originalUrl()
+        failedUrl = null
+        webView.loadUrl(url)
+    }
+
+    /** Android'in İngilizce "Webpage not available" sayfası yerine Türkçe hata sayfası. */
+    private fun showError(url: String) {
+        val host = TextUtils.htmlEncode(Uri.parse(url).host ?: url)
+        val title = TextUtils.htmlEncode(getString(R.string.browser_error_title))
+        val message = TextUtils.htmlEncode(getString(R.string.browser_error_message, "\u0000")).replace("\u0000", "<b>$host</b>")
+        val retry = TextUtils.htmlEncode(getString(R.string.browser_error_retry))
+        val external = TextUtils.htmlEncode(getString(R.string.browser_open_in_browser))
+        val html = """
+            <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <style>
+              body{font-family:sans-serif;margin:0;padding:32px 24px;color:#1b1b1b;background:#fff}
+              @media (prefers-color-scheme:dark){body{color:#eee;background:#121212}}
+              h1{font-size:22px;margin:0 0 12px} p{line-height:1.5;margin:0 0 24px}
+              a{display:block;text-align:center;padding:14px;margin:0 0 12px;border-radius:24px;
+                text-decoration:none;font-weight:bold;background:#0b6a83;color:#fff}
+              a.ikincil{background:transparent;color:#0b6a83;border:1px solid #0b6a83}
+            </style></head><body>
+            <h1>$title</h1><p>$message</p>
+            <a href="$SCHEME_RETRY://">$retry</a>
+            <a class="ikincil" href="$SCHEME_EXTERNAL://">$external</a>
+            </body></html>
+        """.trimIndent()
+        toolbar.title = getString(R.string.browser_error_title)
+        webView.loadDataWithBaseURL(null, html, "text/html", "utf-8", url)
+    }
+
     private fun openExternally(url: String) {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
@@ -145,6 +191,10 @@ class InAppBrowserActivity : AppCompatActivity() {
     private inner class BrowserClient : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val target = request.url.toString()
+            when (request.url.scheme) {
+                SCHEME_RETRY -> { loadOriginal(); return true }
+                SCHEME_EXTERNAL -> { openExternally(failedUrl ?: originalUrl()); return true }
+            }
             VideoPlayer.youtubeIdOf(target)?.let { id ->
                 startActivity(Intent(this@InAppBrowserActivity, VideoPlayer::class.java)
                     .putExtra(VideoPlayer.EXTRA_YOUTUBE_ID, id))
@@ -158,7 +208,13 @@ class InAppBrowserActivity : AppCompatActivity() {
         }
 
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
-            toolbar.subtitle = Uri.parse(url).host
+            if (!url.startsWith("data:")) toolbar.subtitle = Uri.parse(url).host
+        }
+
+        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+            if (!request.isForMainFrame) return
+            failedUrl = request.url.toString()
+            showError(failedUrl!!)
         }
     }
 
@@ -168,16 +224,38 @@ class InAppBrowserActivity : AppCompatActivity() {
         private const val MENU_REFRESH = 1
         private const val MENU_SHARE = 2
         private const val MENU_OPEN_EXTERNAL = 3
+        private const val SCHEME_RETRY = "gb-tekrar-dene"
+        private const val SCHEME_EXTERNAL = "gb-tarayicida-ac"
 
         /** YouTube videoları oynatıcıda, diğer bağlantılar uygulama içi tarayıcıda açılır. */
         fun open(context: Context, url: String, title: String? = null) {
             val youtubeId = VideoPlayer.youtubeIdOf(url)
-            val intent = if (youtubeId != null) {
-                Intent(context, VideoPlayer::class.java).putExtra(VideoPlayer.EXTRA_YOUTUBE_ID, youtubeId)
-            } else {
-                Intent(context, InAppBrowserActivity::class.java).putExtra(EXTRA_URL, url).putExtra(EXTRA_TITLE, title)
+            if (youtubeId != null) {
+                context.startActivity(Intent(context, VideoPlayer::class.java).putExtra(VideoPlayer.EXTRA_YOUTUBE_ID, youtubeId))
+                return
             }
-            context.startActivity(intent)
+            if (openInCustomTab(context, url)) return
+            context.startActivity(Intent(context, InAppBrowserActivity::class.java).putExtra(EXTRA_URL, url).putExtra(EXTRA_TITLE, title))
+        }
+
+        private fun openInCustomTab(context: Context, url: String): Boolean {
+            val uri = Uri.parse(url)
+            val scheme = uri.scheme?.lowercase()
+            if (scheme != "http" && scheme != "https") return false
+            val browserPackage = CustomTabsClient.getPackageName(context, null) ?: return false
+            val color = ContextCompat.getColor(context, R.color.color_primary)
+            val tab = CustomTabsIntent.Builder()
+                .setDefaultColorSchemeParams(CustomTabColorSchemeParams.Builder().setToolbarColor(color).build())
+                .setShowTitle(true)
+                .setShareState(CustomTabsIntent.SHARE_STATE_ON)
+                .build()
+            tab.intent.setPackage(browserPackage)
+            return try {
+                tab.launchUrl(context, uri)
+                true
+            } catch (_: ActivityNotFoundException) {
+                false
+            }
         }
     }
 }
