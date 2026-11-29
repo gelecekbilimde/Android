@@ -127,6 +127,14 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Upload test repo (pull request)
+        if: env.IS_RELEASE != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fdroid-repo-test
+          path: public
+          retention-days: 3
+
       - name: Upload Pages artifact
         if: env.IS_RELEASE == 'true'
         uses: actions/upload-pages-artifact@v3
