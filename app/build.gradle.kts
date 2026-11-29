@@ -58,8 +58,8 @@ android {
         minSdk = 21
         targetSdk = 36
         // Play Console'daki son yayınlanan versionCode'dan büyük olmalı (eski repoda 11 / 2.2.0 idi).
-        versionCode = 18
-        versionName = "2.4.1"
+        versionCode = 19
+        versionName = "2.4.2"
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -186,7 +186,7 @@ dependencies {
     implementation(project(":smoothbottombar"))
 
     //Video Player
-    implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:12.1.2")
+    implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:13.1.0")
 
     // Haberleri kullanıcının kendi tarayıcısıyla uygulama içinde açmak için (Custom Tabs)
     implementation("androidx.browser:browser:1.8.0")

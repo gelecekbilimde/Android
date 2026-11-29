@@ -52,6 +52,7 @@
     <string name="feed_all_places">Her yer</string>
     <string name="feed_online_only">Sadece çevrim içi</string>
     <string name="video_open_externally">Video uygulama içinde oynatılamadı. Başka bir uygulamada açabilirsiniz.</string>
+    <string name="video_open_short">Başka uygulamada aç</string>
     <string name="video_open_in_other_app">Başka uygulamada aç (LibreTube, NewPipe, YouTube…)</string>
     <string name="browser_open_in_browser">Tarayıcıda aç</string>
     <string name="browser_share">Paylaş</string>
