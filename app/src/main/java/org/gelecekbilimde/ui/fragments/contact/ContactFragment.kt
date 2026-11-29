@@ -16,6 +16,7 @@ import org.gelecekbilimde.BuildConfig
 import org.gelecekbilimde.R
 import org.gelecekbilimde.databinding.FragmentContactBinding
 import org.gelecekbilimde.notification.NotificationPreferences
+import org.gelecekbilimde.theme.ThemePreferences
 import org.gelecekbilimde.ui.dialogs.AppInfoDialog
 import org.gelecekbilimde.util.*
 
@@ -52,6 +53,14 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
             notificationCard.setOnClickListener {
                 NotificationPreferences.showDialog(requireActivity() as AppCompatActivity, isOnboarding = false)
             }
+            updateThemeLabels()
+            themeCard.setOnClickListener {
+                ThemePreferences.showNightModeDialog(requireActivity()) { updateThemeLabels() }
+            }
+            colorsCard.visibility = if (ThemePreferences.isMaterialYouAvailable()) View.VISIBLE else View.GONE
+            colorsCard.setOnClickListener {
+                ThemePreferences.showColorDialog(requireActivity())
+            }
             starCard.setOnClickListener {
                 val detailsUri = Uri.parse("market://details?id=" + (context?.packageName))
                 val intent = Intent(Intent.ACTION_VIEW, detailsUri)
@@ -63,6 +72,11 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
             }
         }
 
+    }
+
+    private fun updateThemeLabels() {
+        binding.themeValue.text = ThemePreferences.nightModeLabel(requireContext())
+        binding.colorsValue.text = ThemePreferences.colorLabel(requireContext())
     }
 
     /** Destek seçenekleri: Patreon, Kreosus ve sitedeki destek sayfası. */

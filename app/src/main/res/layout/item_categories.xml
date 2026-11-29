@@ -39,7 +39,7 @@
             android:paddingRight="8dp"
             android:text="0000"
             android:textAllCaps="false"
-            android:textColor="@color/white" />
+            android:textColor="@color/on_primary" />
 
     </LinearLayout>
 

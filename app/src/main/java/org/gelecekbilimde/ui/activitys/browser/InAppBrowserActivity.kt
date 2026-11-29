@@ -57,14 +57,15 @@ class InAppBrowserActivity : AppCompatActivity() {
             title = intent.getStringExtra(EXTRA_TITLE) ?: Uri.parse(url).host
             subtitle = Uri.parse(url).host
             setBackgroundColor(ContextCompat.getColor(context, R.color.color_primary))
-            setTitleTextColor(ContextCompat.getColor(context, R.color.white))
-            setSubtitleTextColor(ContextCompat.getColor(context, R.color.white))
+            setTitleTextColor(ContextCompat.getColor(context, R.color.on_primary))
+            setSubtitleTextColor(ContextCompat.getColor(context, R.color.on_primary))
             navigationIcon = ContextCompat.getDrawable(context, R.drawable.baseline_arrow_back_white_24dp)
             navigationContentDescription = getString(R.string.browser_close)
             setNavigationOnClickListener { finish() }
         }
         setSupportActionBar(toolbar)
-        toolbar.overflowIcon?.setTint(ContextCompat.getColor(this, R.color.white))
+        toolbar.overflowIcon?.setTint(ContextCompat.getColor(this, R.color.on_primary))
+        toolbar.navigationIcon?.setTint(ContextCompat.getColor(this, R.color.on_primary))
 
         progressBar = LinearProgressIndicator(this).apply {
             isIndeterminate = false

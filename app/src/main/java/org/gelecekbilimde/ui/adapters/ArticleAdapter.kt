@@ -77,7 +77,7 @@ class ArticleAdapter(var context: Context, var itemClickListener: ItemClickListe
         if (articleItem.isBookmark == true) {
             itemArticleBinding.apply {
                 bookmarksCardview.background = ContextCompat.getDrawable(context, R.drawable.view_click_background)
-                bookmarksImageView.setColorFilter(ContextCompat.getColor(context, R.color.white), android.graphics.PorterDuff.Mode.MULTIPLY)
+                bookmarksImageView.setColorFilter(ContextCompat.getColor(context, R.color.on_primary), android.graphics.PorterDuff.Mode.MULTIPLY)
             }
         } else {
             itemArticleBinding.apply {
