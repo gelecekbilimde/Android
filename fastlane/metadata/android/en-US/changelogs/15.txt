@@ -1,1 +1,0 @@
-The app is now fully in Turkish. Fixed the videos tab loading indicator getting stuck.

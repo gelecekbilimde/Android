@@ -17,7 +17,6 @@ AutoName: Gelecek Bilimde
 AntiFeatures:
   NonFreeNet:
     tr: Videolar YouTube'dan oynatılır, makale ve video listeleri YouTube Data API ile alınır.
-    en-US: Videos are played from YouTube and video lists use the YouTube Data API.
 
 RepoType: git
 Repo: https://github.com/gelecekbilimde/android-new.git
