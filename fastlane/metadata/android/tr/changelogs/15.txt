@@ -1,1 +1,1 @@
-Uygulama tamamen Türkçe. Videolar uygulama içinde yeniden oynatılıyor. Bilim Akışı'ndaki haberler uygulama içinde açılıyor. Yükleniyor göstergesinin takılı kalması düzeltildi.
+Uygulama tamamen Türkçe. Videolar uygulama içinde yeniden oynatılıyor; istenirse LibreTube, NewPipe gibi başka bir uygulamada açılabiliyor. Bilim Akışı'ndaki haberler uygulama içinde açılıyor. Destek menüsüne Patreon ve Kreosus eklendi.
