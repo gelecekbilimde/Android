@@ -53,6 +53,34 @@ Ortak kod `app/src/main`, sürüme özel kod `app/src/play` ve `app/src/fdroid` 
 - Bu yüzden F-Droid sürümünde **`FEED_API_BASE_URL` tanımlı olmalıdır**.
 - Mağaza metinleri ve ekran görüntüleri `fastlane/metadata/android` altında (F-Droid bunları otomatik okur). F-Droid'e gönderilecek tarif taslağı: `docs/fdroid/com.teyyihan.gelecekbilimde.yml`.
 
+## Kendi F-Droid depomuz
+
+F-Droid.org'a kabul beklenmeden uygulama kendi depomuzdan dağıtılır: `https://gelecekbilimde.github.io/android-new/fdroid/repo`
+(bilgi sayfası: `https://gelecekbilimde.github.io/android-new/`).
+
+- `.github/workflows/fdroid-repo.yml`: `v*` tag'i atıldığında (ör. `v2.3.0`) fdroid sürümünü derler, imzalar, [fdroidserver](https://f-droid.org/docs/Setup_an_F-Droid_App_Repo/) ile depoyu üretir ve GitHub Pages'te yayınlar. Önceki sürümlerin APK'ları korunur.
+- Pull request'lerde aynı işlem geçici bir anahtarla denenir, yayınlanmaz.
+- Depo ayarları ve uygulama bilgileri: `fdroid-repo/` (açıklama/ekran görüntüleri `fastlane/metadata/android`).
+- **Yeni sürüm:** `app/build.gradle.kts` içinde `versionCode`/`versionName`'i artırın, `fastlane/metadata/android/*/changelogs/<versionCode>.txt` ekleyin, merge edin, `vX.Y.Z` tag'i atın.
+
+Gerekli ayarlar (bir kez):
+
+| Tür | Ad | Açıklama |
+| --- | --- | --- |
+| Secret | `FDROID_KEYSTORE_BASE64` | PKCS12 imza anahtarı (base64). **Kaybedilirse kullanıcılar güncelleme alamaz – yedekleyin.** |
+| Secret | `FDROID_KEYSTORE_PASSWORD` | Anahtar parolası |
+| Secret | `YOUTUBE_API_KEY` | Videolar sekmesi için |
+| Variable | `FEED_API_BASE_URL` | Backend adresi (Bilim Akışı ve UnifiedPush bildirimleri) |
+| Pages | Settings → Pages → Source: **GitHub Actions** | |
+
+Anahtar üretmek için (anahtar adı `gelecekbilimde` olmalı):
+
+```bash
+keytool -genkeypair -keystore fdroid.p12 -storetype PKCS12 -alias gelecekbilimde \
+  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Gelecek Bilimde, O=Gelecek Bilimde, C=TR"
+base64 -w0 fdroid.p12   # çıktı FDROID_KEYSTORE_BASE64 secret'ına
+```
+
 ## Release imzası
 
 Release build, `RELEASE_STORE_FILE`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` ve `RELEASE_KEY_PASSWORD` değerleri config dosyasında veya ortam değişkenlerinde tanımlıysa bu anahtarla imzalanır. Tanımlı değilse imzasız üretilir; Android Studio'daki **Build > Generate Signed App Bundle** ile imzalanabilir. Anahtar dosyası (`.jks`) asla repoya eklenmez.

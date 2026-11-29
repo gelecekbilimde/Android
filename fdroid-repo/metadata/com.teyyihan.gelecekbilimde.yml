@@ -1,0 +1,19 @@
+# Kendi F-Droid deposumuz için uygulama bilgileri (Builds: yok; APK'yı GitHub Actions derler).
+# Açıklamalar ve ekran görüntüleri fastlane/metadata/android altından alınır.
+Categories:
+  - News
+  - Science & Education
+License: MIT
+AuthorName: Gelecek Bilimde
+AuthorEmail: info@gelecekbilimde.net
+WebSite: https://www.gelecekbilimde.net
+SourceCode: https://github.com/gelecekbilimde/android-new
+IssueTracker: https://github.com/gelecekbilimde/android-new/issues
+Donate: https://www.gelecekbilimde.net/destek
+
+Name: Gelecek Bilimde
+
+AntiFeatures:
+  NonFreeNet:
+    tr: Videolar YouTube'dan oynatılır, makale ve video listeleri YouTube Data API ile alınır.
+    en-US: Videos are played from YouTube and video lists use the YouTube Data API.
