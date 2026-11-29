@@ -33,7 +33,7 @@ class InAppBrowserActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private lateinit var toolbar: MaterialToolbar
-    private lateinit var progress: LinearProgressIndicator
+    private lateinit var progressBar: LinearProgressIndicator
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,7 +57,7 @@ class InAppBrowserActivity : AppCompatActivity() {
         setSupportActionBar(toolbar)
         toolbar.overflowIcon?.setTint(ContextCompat.getColor(this, R.color.white))
 
-        progress = LinearProgressIndicator(this).apply {
+        progressBar = LinearProgressIndicator(this).apply {
             isIndeterminate = false
             max = 100
         }
@@ -73,8 +73,8 @@ class InAppBrowserActivity : AppCompatActivity() {
             webViewClient = BrowserClient()
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView, newProgress: Int) {
-                    progress.setProgressCompat(newProgress, true)
-                    progress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
+                    progressBar.setProgressCompat(newProgress, true)
+                    progressBar.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
                 }
 
                 override fun onReceivedTitle(view: WebView, title: String?) {
@@ -86,7 +86,7 @@ class InAppBrowserActivity : AppCompatActivity() {
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(toolbar, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            addView(progress, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            addView(progressBar, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             addView(webView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         })
 
