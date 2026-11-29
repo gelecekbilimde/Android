@@ -33,10 +33,10 @@ interface CategoryDao {
     suspend fun insert(categories: Categories)
 
     @Update
-    suspend fun update(categories: Categories?)
+    suspend fun update(categories: Categories)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAll(categories: List<Categories?>?)
+    suspend fun insertAll(categories: List<Categories>)
 
     @Query("SELECT * FROM category_table WHERE categoryId= :categoryId")
     suspend fun getItemByIdList(categoryId: Int): List<Categories>

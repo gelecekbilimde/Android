@@ -40,6 +40,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       BASE_URL: https://gelecekbilimde.net/
       YOUTUBE_API: https://www.googleapis.com/youtube
@@ -148,6 +150,17 @@ jobs:
           name: fdroid-repo-test
           path: public
           retention-days: 3
+
+      - name: Attach F-Droid APK to GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          APK_PATH="$(ls app/build/outputs/apk/fdroid/release/*.apk | head -n1)"
+          cp "$APK_PATH" "$RUNNER_TEMP/gelecekbilimde-${VERSION}-fdroid.apk"
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/gelecekbilimde-${VERSION}-fdroid.apk" --clobber \
+            || echo "::warning::APK sürüme eklenemedi (sürüm henüz yok olabilir)."
 
       - name: Upload Pages artifact
         if: env.IS_RELEASE == 'true'
