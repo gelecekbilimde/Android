@@ -10,7 +10,8 @@ name: F-Droid Repo
 #   FDROID_KEYSTORE_PASSWORD Anahtar parolası
 #   YOUTUBE_API_KEY          (isteğe bağlı) videolar sekmesi için
 # İsteğe bağlı repo değişkenleri (Settings > Secrets and variables > Actions > Variables):
-#   FEED_API_BASE_URL        Backend adresi (Bilim Akışı ve UnifiedPush bildirimleri için gerekli)
+#   FEED_API_BASE_URL        Backend adresi (tanımlıysa Bilim Akışı backend'den gelir)
+#   PUSH_API_BASE_URL        Anlık bildirim servisi (backend repo'sundaki push-worker) adresi
 #   FDROID_REPO_URL          Varsayılan: https://<owner>.github.io/<repo>/fdroid/repo
 
 on:
@@ -46,6 +47,7 @@ jobs:
       CHANNEL_ID: UC03cpKIZShIWoSBhfVE5bog
       PLAYLIST_ID: UU03cpKIZShIWoSBhfVE5bog
       FEED_API_BASE_URL: ${{ vars.FEED_API_BASE_URL }}
+      PUSH_API_BASE_URL: ${{ vars.PUSH_API_BASE_URL }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -94,7 +96,7 @@ jobs:
       - name: Warn about missing configuration
         if: env.IS_RELEASE == 'true'
         run: |
-          [ -n "$FEED_API_BASE_URL" ] || echo "::warning::FEED_API_BASE_URL değişkeni yok: Bilim Akışı ve UnifiedPush bildirimleri çalışmaz."
+          [ -n "$PUSH_API_BASE_URL" ] || [ -n "$FEED_API_BASE_URL" ] || echo "::warning::PUSH_API_BASE_URL yok: bildirimler anlık değil, ~15 dakikalık kontrolle gelir."
           [ "$YOUTUBE_API_KEY" != "not-configured" ] || echo "::warning::YOUTUBE_API_KEY secret'ı yok: videolar sekmesi çalışmaz."
 
       - name: Build signed F-Droid APK

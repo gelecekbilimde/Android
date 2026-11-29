@@ -15,7 +15,7 @@ import java.util.concurrent.Executors
 
 /**
  * F-Droid sürümü: bildirimler Google servisleri olmadan gelir. İki kip vardır:
- * - Backend adresi (FEED_API_BASE_URL) tanımlıysa UnifiedPush: kullanıcı cihazına bir dağıtıcı
+ * - Bildirim servisi (PUSH_API_BASE_URL) veya backend (FEED_API_BASE_URL) tanımlıysa UnifiedPush: kullanıcı cihazına bir dağıtıcı
  *   (Sunup, ntfy, NextPush…) kurar; uygulama ona kaydolur ve uç noktayı backend'e bildirir.
  * - Tanımlı değilse sunucusuz kip: [UpdateCheckWorker] 15 dakikada bir YouTube RSS ve Kick'i kontrol eder.
  * (play sürümünde aynı adlı nesne FCM kullanır.)
@@ -27,7 +27,8 @@ object PushProvider {
     private val executor = Executors.newSingleThreadExecutor()
 
     /** Backend yoksa UnifiedPush'a kayıt edilecek bir sunucu da yoktur; cihaz kendisi kontrol eder. */
-    private val usesUnifiedPush: Boolean get() = BuildConfig.FEED_API_BASE_URL.isNotBlank()
+    private val usesUnifiedPush: Boolean
+        get() = BuildConfig.PUSH_API_BASE_URL.isNotBlank() || BuildConfig.FEED_API_BASE_URL.isNotBlank()
 
     /** Daha önce bir dağıtıcı seçildiyse kaydı tazeler (uç nokta değişmiş olabilir). Soru sormaz. */
     fun initialize(activity: Activity) {

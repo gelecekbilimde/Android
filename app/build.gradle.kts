@@ -71,6 +71,8 @@ android {
         buildConfigField("String", "PLAYLIST_ID", "\"${config("PLAYLIST_ID")}\"")
         // Bilim akışı backend adresi; isteğe bağlı (tanımlı değilse Akış ekranı uyarı gösterir).
         buildConfigField("String", "FEED_API_BASE_URL", "\"${optionalConfig("FEED_API_BASE_URL") ?: ""}\"")
+        // Anlık bildirim servisi (UnifiedPush kayıtları); boşsa FEED_API_BASE_URL kullanılır.
+        buildConfigField("String", "PUSH_API_BASE_URL", "\"${optionalConfig("PUSH_API_BASE_URL") ?: ""}\"")
         /**Secret Properties**/
 
     }
