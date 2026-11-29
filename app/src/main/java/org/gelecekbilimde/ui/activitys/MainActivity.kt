@@ -58,12 +58,12 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * Uygulama arka plandayken gelen FCM bildirimine tıklanınca data alanları
-     * intent extra'sı olarak gelir; YouTube bildirimiyse videoyu aç.
+     * intent extra'sı olarak gelir; YouTube/Kick bildirimiyse videoyu ya da yayını aç.
      */
     private fun openNotificationUrl(intent: Intent?) {
         if (intent == null) return
         val url = intent.getStringExtra("url") ?: return
-        if (url.startsWith("https://www.youtube.com/")) {
+        if (NotificationPreferences.isOpenableUrl(url)) {
             intent.removeExtra("url")
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         }

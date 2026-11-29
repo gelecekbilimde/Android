@@ -33,12 +33,12 @@
     <string name="geli_tiriciler">Geliştiriciler</string>
     <string name="version">Version:</string>
     <string name="alert_error">Bir Hata Oluştu</string>
-    <string name="notification_dialog_title">YouTube bildirimleri</string>
-    <string name="notification_new_videos">Yeni videolar</string>
-    <string name="notification_live_streams">Canlı yayınlar</string>
+    <string name="notification_dialog_title">Bildirim tercihleri</string>
+    <string name="notification_new_videos">Yeni YouTube videoları</string>
+    <string name="notification_live_streams">Canlı yayınlar (Kick ve YouTube)</string>
     <string name="notification_dialog_save">Kaydet</string>
     <string name="notification_dialog_not_now">Şimdi değil</string>
-    <string name="notification_settings">YouTube bildirimleri</string>
+    <string name="notification_settings">Bildirim tercihleri</string>
     <string name="feed_tab">Akış</string>
     <string name="feed_title">Bilim Akışı</string>
     <string name="feed_filters">Filtreler</string>

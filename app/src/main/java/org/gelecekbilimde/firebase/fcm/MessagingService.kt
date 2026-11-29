@@ -79,8 +79,8 @@ class MessagingService : FirebaseMessagingService() {
         Analytics(this).sendEventAnalytics("push_notification", "push_notification_received")
 
         val alreadyInstalled = isAppInstalled(storePackage)
-        val intent = if (url != null && url.startsWith("https://www.youtube.com/")) {
-            // YouTube bildirimi: tıklanınca videoyu aç.
+        val intent = if (url != null && NotificationPreferences.isOpenableUrl(url)) {
+            // YouTube/Kick bildirimi: tıklanınca videoyu ya da canlı yayını aç.
             Intent(Intent.ACTION_VIEW, Uri.parse(url))
         } else if (alreadyInstalled) {
             packageManager.getLaunchIntentForPackage(storePackage)
