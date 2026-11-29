@@ -114,6 +114,16 @@ jobs:
           bash fdroid-repo/build-repo.sh
           test -f public/fdroid/repo/index-v1.json
           test -f public/fdroid/repo/entry.jar
+          python3 - <<'PY'
+          import json
+          index = json.load(open('public/fdroid/repo/index-v1.json'))
+          app = next(a for a in index['apps'] if a['packageName'] == 'com.teyyihan.gelecekbilimde')
+          localized = app.get('localized', {})
+          for locale, entry in sorted(localized.items()):
+              print(locale, {k: (len(v) if isinstance(v, list) else str(v)[:50]) for k, v in entry.items()})
+          assert localized.get('tr', {}).get('description'), 'Türkçe açıklama depoya eklenmedi'
+          assert localized.get('tr', {}).get('phoneScreenshots'), 'Ekran görüntüleri depoya eklenmedi'
+          PY
           ls -la public/fdroid/repo
           {
             echo "### F-Droid deposu"
@@ -126,6 +136,14 @@ jobs:
               echo "- (Deneme derlemesi, geçici anahtar – yayınlanmadı)"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test repo (pull request)
+        if: env.IS_RELEASE != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fdroid-repo-test
+          path: public
+          retention-days: 3
 
       - name: Upload Pages artifact
         if: env.IS_RELEASE == 'true'
