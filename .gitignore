@@ -2,8 +2,11 @@
 .idea/**
 .gradle/
 build/
-config/**
-config
+# Gerçek yapılandırma ve imza anahtarları git'e eklenmez; örnek dosya eklenir
+config/*
+!config/*.example
+*.jks
+*.keystore
 # Local configuration file (sdk path, etc)
 local.properties
 

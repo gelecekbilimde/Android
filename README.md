@@ -1,45 +1,49 @@
-# Gelecek Bilimde Community Science Communication App
+# Gelecek Bilimde Android
 
-This repository provides a starting point for Android applications following the **MVVM architecture pattern** (Model-View-ViewModel). It aims to promote clean code practices, separation of concerns, and ease of testing.
+Gelecek Bilimde'nin Android uygulaması. Makaleleri gelecekbilimde.net'in WordPress API'sinden, videoları YouTube Data API'den çeker; yeni içerik bildirimleri Firebase Cloud Messaging ile gelir.
 
-## 📐 Project Architecture
+## Teknolojiler
 
-This app is built on the **MVVM architecture pattern**, which ensures a well-structured and maintainable codebase. Here's an overview of the three key components:
+- Kotlin, MVVM
+- Hilt (bağımlılık enjeksiyonu)
+- Retrofit (HTTP), Room (yerel veritabanı), Coroutines
+- ViewBinding, Jetpack Navigation
+- Firebase: Analytics, Remote Config, Crashlytics, In-App Messaging, Cloud Messaging
 
-- **Model**:  
-  Responsible for data handling and business logic. It is independent of the UI and handles tasks like fetching remote or local data.
+## Kurulum
 
-- **View**:  
-  Displays the UI and interacts with the user. It observes the data from the ViewModel and reflects the changes accordingly.
+### 1. Uygulama yapılandırması
 
-- **ViewModel**:  
-  Acts as a bridge between the Model and View. It manages the data for the UI and handles user actions. It ensures the UI logic is independent of the UI components and survives configuration changes (like screen rotation).
+Örnek dosyayı kopyalayıp değerleri doldurun:
 
-### Why MVVM?
-- **Separation of Concerns**: Organized code that is easier to maintain.
-- **Data Binding**: Synchronizes the data between the ViewModel and View automatically.
-- **Testability**: Each component can be tested independently.
+```bash
+cp config/gelecekbilimde-config.properties.example config/gelecekbilimde-config.properties
+```
 
----
+| Anahtar | Açıklama |
+| --- | --- |
+| `BASE_URL` | WordPress sitesinin kök adresi, sonunda `/` ile (ör. `https://gelecekbilimde.net/`) |
+| `YOUTUBE_API` | YouTube Data API kök adresi (`https://www.googleapis.com/youtube`) |
+| `YOUTUBE_API_KEY` | Google Cloud Console'dan alınan, Android uygulamasıyla kısıtlanmış API anahtarı |
+| `CHANNEL_ID` | YouTube kanal kimliği |
+| `PLAYLIST_ID` | Videoların çekileceği oynatma listesi kimliği |
 
-## ⚙️ Technologies and Libraries Used
+`config/gelecekbilimde-config.properties` git'e eklenmez. Dosya yoksa aynı isimli ortam değişkenleri kullanılır; CI'da bu yöntem tercih edilmelidir.
 
-- **Kotlin**: Main programming language for Android development.
-- **Hilt-Dagger**: Dependency injection framework to provide dependencies across the app.
-- **Retrofit**: Type-safe HTTP client for making network requests.
-- **Room**: Object-relational mapping (ORM) library for local SQLite database access.
-- **Coroutines**: Asynchronous programming with Kotlin's coroutines for smooth background operations.
-- **LiveData**: Lifecycle-aware observable data holder for UI components.
-- **ViewModel**: Manages UI-related data that survives configuration changes.
-- **ViewBinding**: Type-safe access to XML layout elements without `findViewById()`.
-- **Jetpack Navigation**: Handles navigation and simplifies fragment and activity transitions.
+### 2. Firebase
 
----
+Firebase Console'dan `google-services.json` dosyasını indirip `app/` klasörüne koyun. Bu dosya da repoya eklenmemelidir.
 
-## 🚀 Getting Started
+### 3. Build
 
-Follow these steps to set up the project on your local machine:
+```bash
+./gradlew assembleDebug
+```
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/ferhatozcelik/android-mvvm-template.git
+## Release imzası
+
+Release build, `RELEASE_STORE_FILE`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` ve `RELEASE_KEY_PASSWORD` değerleri config dosyasında veya ortam değişkenlerinde tanımlıysa bu anahtarla imzalanır. Tanımlı değilse imzasız üretilir; Android Studio'daki **Build > Generate Signed App Bundle** ile imzalanabilir. Anahtar dosyası (`.jks`) asla repoya eklenmez.
+
+## CI
+
+Her Pull Request'te GitHub Actions yer tutucu değerlerle debug build alır (`.github/workflows/pull-request-checker.yml`).
