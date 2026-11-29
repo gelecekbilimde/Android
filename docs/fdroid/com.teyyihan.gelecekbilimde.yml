@@ -1,0 +1,47 @@
+# F-Droid tarifi taslağı – https://gitlab.com/fdroid/fdroiddata adresine
+# metadata/com.teyyihan.gelecekbilimde.yml olarak merge request ile gönderilir.
+# TODO işaretli yerler gönderimden önce doldurulmalı.
+Categories:
+  - News
+  - Science & Education
+License: MIT
+AuthorName: Gelecek Bilimde
+AuthorEmail: info@gelecekbilimde.net
+WebSite: https://www.gelecekbilimde.net
+SourceCode: https://github.com/gelecekbilimde/android-new
+IssueTracker: https://github.com/gelecekbilimde/android-new/issues
+Donate: https://www.gelecekbilimde.net/destek
+
+AutoName: Gelecek Bilimde
+
+AntiFeatures:
+  NonFreeNet:
+    tr: Videolar YouTube'dan oynatılır, makale ve video listeleri YouTube Data API ile alınır.
+    en-US: Videos are played from YouTube and video lists use the YouTube Data API.
+
+RepoType: git
+Repo: https://github.com/gelecekbilimde/android-new.git
+
+Builds:
+  - versionName: 2.3.0-fdroid
+    versionCode: 13
+    commit: v2.3.0  # TODO: release tag'i
+    subdir: app
+    gradle:
+      - fdroid
+    prebuild:
+      # Google eklentilerini derlemeden tamamen çıkar (fdroid derlemesinde zaten uygulanmaz).
+      - sed -i -e '/com.google.services/d' -e '/com.google.firebase.crashlytics/d' build.gradle.kts ../build.gradle.kts
+      # Herkese açık yapılandırma değerleri (APK içinde zaten görünür). TODO: gerçek değerler
+      - mkdir -p ../config
+      - echo "BASE_URL=https://gelecekbilimde.net/" > ../config/gelecekbilimde-config.properties
+      - echo "YOUTUBE_API=https://www.googleapis.com/youtube" >> ../config/gelecekbilimde-config.properties
+      - echo "YOUTUBE_API_KEY=TODO" >> ../config/gelecekbilimde-config.properties
+      - echo "CHANNEL_ID=UC03cpKIZShIWoSBhfVE5bog" >> ../config/gelecekbilimde-config.properties
+      - echo "PLAYLIST_ID=UU03cpKIZShIWoSBhfVE5bog" >> ../config/gelecekbilimde-config.properties
+      - echo "FEED_API_BASE_URL=TODO" >> ../config/gelecekbilimde-config.properties
+
+AutoUpdateMode: None
+UpdateCheckMode: Tags
+CurrentVersion: 2.3.0-fdroid
+CurrentVersionCode: 13

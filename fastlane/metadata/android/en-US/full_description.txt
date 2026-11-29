@@ -1,0 +1,11 @@
+The official app of Gelecek Bilimde, a Turkish popular science community (content is in Turkish).
+
+<ul>
+<li>Articles from gelecekbilimde.net</li>
+<li>Gelecek Bilimde YouTube videos</li>
+<li>Science Feed: science news, articles, papers and events from Turkish and international sources</li>
+<li>Notifications for new videos and YouTube / Kick live streams</li>
+</ul>
+
+<b>Notifications (F-Droid version)</b>
+This version does not use Google services. Notifications are delivered via UnifiedPush: install a distributor app such as Sunup, ntfy or NextPush, then save your notification preferences in the app.

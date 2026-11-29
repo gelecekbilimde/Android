@@ -33,6 +33,7 @@ crashlytics = "2.9.9"
 ksp = "1.9.0-1.0.12"
 squareup-logging-interceptor = "4.7.2"
 viewpager2 = "1.0.0"
+unifiedpush-connector = "3.0.10"
 
 [libraries]
 
@@ -86,6 +87,7 @@ firebase-inappmessaging = { group = "com.google.firebase", name = "firebase-inap
 play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "play-services-ads" }
 user-messaging-platform = { module = "com.google.android.ump:user-messaging-platform", version.ref = "user-messaging-platform" }
 app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "app-update-ktx" }
+unifiedpush-connector = { module = "org.unifiedpush.android:connector", version.ref = "unifiedpush-connector" }
 
 
 [plugins]

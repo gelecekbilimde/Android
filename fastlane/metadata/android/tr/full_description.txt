@@ -1,0 +1,11 @@
+Gelecek Bilimde'nin resmi uygulaması.
+
+<ul>
+<li>gelecekbilimde.net makaleleri</li>
+<li>Gelecek Bilimde YouTube videoları</li>
+<li>Bilim Akışı: Türkçe ve uluslararası kaynaklardan bilim haberleri, makaleler, yayınlar ve etkinlikler</li>
+<li>Yeni video ile YouTube ve Kick canlı yayın bildirimleri</li>
+</ul>
+
+<b>Bildirimler (F-Droid sürümü)</b>
+Bu sürüm Google servisleri kullanmaz. Bildirimler UnifiedPush ile gelir: Sunup, ntfy veya NextPush gibi bir dağıtıcı uygulama kurun, ardından uygulamada bildirim tercihlerinizi kaydedin.

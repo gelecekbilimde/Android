@@ -8,14 +8,12 @@ import android.widget.PopupMenu
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.NavController
 import androidx.navigation.findNavController
-import com.google.firebase.FirebaseApp
 import dagger.hilt.android.AndroidEntryPoint
 import org.gelecekbilimde.R
-import org.gelecekbilimde.data.model.Channel
 import org.gelecekbilimde.databinding.ActivityMainBinding
-import org.gelecekbilimde.firebase.fcm.FirebaseFCM
-import org.gelecekbilimde.firebase.fcm.NotificationPreferences
-import org.gelecekbilimde.util.GeneralUtil
+import org.gelecekbilimde.notification.NotificationDisplay
+import org.gelecekbilimde.notification.NotificationPreferences
+import org.gelecekbilimde.notification.PushProvider
 
 /**
  *
@@ -33,13 +31,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         activityMainBinding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(activityMainBinding.root)
-        if (GeneralUtil().isGooglePlayServicesAvailable(this)){
-            FirebaseApp.initializeApp(applicationContext)
-        }
+        PushProvider.initialize(this)
         navController = findNavController(R.id.navHostFragment)
         setupSmoothBottomMenu()
 
-        FirebaseFCM.instance.initializePushNotification(this, R.drawable.icon, listOf(Channel("1", "General")))
+        NotificationDisplay.createChannel(applicationContext)
 
         if (savedInstanceState == null) {
             openNotificationUrl(intent)

@@ -7,9 +7,17 @@ plugins {
     alias(libs.plugins.androidx.navigation.safeargs)
     alias(libs.plugins.com.google.dagger.hilt.android)
     alias(libs.plugins.com.google.devtools.ksp)
-    alias(libs.plugins.com.google.services)
-    alias(libs.plugins.com.google.firebase.crashlytics)
+    alias(libs.plugins.com.google.services) apply false
+    alias(libs.plugins.com.google.firebase.crashlytics) apply false
     id("kotlin-parcelize")
+}
+
+// İki dağıtım: "play" (Google Play, Firebase/FCM) ve "fdroid" (Google'sız, UnifiedPush).
+// Google eklentileri yalnızca play derlenirken uygulanır; fdroid derlemesi google-services.json gerektirmez.
+val isFdroidBuild = gradle.startParameter.taskNames.any { it.contains("fdroid", ignoreCase = true) }
+if (!isFdroidBuild) {
+    apply(plugin = libs.plugins.com.google.services.get().pluginId)
+    apply(plugin = libs.plugins.com.google.firebase.crashlytics.get().pluginId)
 }
 
 // Yapılandırma config/gelecekbilimde-config.properties dosyasından okunur
@@ -74,6 +82,16 @@ android {
                 keyAlias = optionalConfig("RELEASE_KEY_ALIAS")
                 keyPassword = optionalConfig("RELEASE_KEY_PASSWORD")
             }
+        }
+    }
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("play") {
+            dimension = "distribution"
+        }
+        create("fdroid") {
+            dimension = "distribution"
+            versionNameSuffix = "-fdroid"
         }
     }
     buildTypes {
@@ -148,15 +166,18 @@ dependencies {
     ksp(libs.ksp)
 
 
-    // Firebase
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.config)
-    implementation(libs.firebase.analytics)
-    implementation(libs.firebase.messaging)
-    implementation(libs.firebase.crashlytics)
-    implementation(libs.firebase.inappmessaging)
-    implementation(libs.app.update.ktx)
+    // Firebase / Google Play – yalnızca play sürümünde
+    "playImplementation"(platform(libs.firebase.bom))
+    "playImplementation"(libs.firebase.config)
+    "playImplementation"(libs.firebase.analytics)
+    "playImplementation"(libs.firebase.messaging)
+    "playImplementation"(libs.firebase.crashlytics)
+    "playImplementation"(libs.firebase.inappmessaging)
+    "playImplementation"(libs.app.update.ktx)
     // implementation(libs.user.messaging.platform)
+
+    // UnifiedPush (Sunup, ntfy, NextPush…) – yalnızca fdroid sürümünde
+    "fdroidImplementation"(libs.unifiedpush.connector)
 
     implementation(project(":smoothbottombar"))
 

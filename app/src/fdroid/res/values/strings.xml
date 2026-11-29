@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unifiedpush_choose_distributor">Bildirimler hangi uygulamayla gelsin?</string>
+    <string name="unifiedpush_no_distributor_title">Bildirim uygulaması gerekli</string>
+    <string name="unifiedpush_no_distributor_message">Bu sürüm Google servisleri kullanmaz. Bildirim almak için Sunup, ntfy veya NextPush gibi bir UnifiedPush uygulaması kurun, ardından bildirim tercihlerini yeniden kaydedin.</string>
+    <string name="unifiedpush_install_sunup">Sunup\'u kur</string>
+</resources>

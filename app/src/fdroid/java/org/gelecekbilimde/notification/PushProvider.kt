@@ -1,0 +1,113 @@
+package org.gelecekbilimde.notification
+
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.util.Log
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.gelecekbilimde.R
+import org.unifiedpush.android.connector.UnifiedPush
+import java.util.concurrent.Executors
+
+/**
+ * F-Droid sürümü: bildirimler Google servisleri olmadan UnifiedPush üzerinden gelir.
+ * Kullanıcı cihazına bir dağıtıcı (Sunup, ntfy, NextPush…) kurar; uygulama ona kaydolur ve
+ * aldığı uç noktayı backend'e bildirir. (play sürümünde aynı adlı nesne FCM kullanır.)
+ */
+object PushProvider {
+
+    private const val TAG = "PushProvider"
+    private const val SUNUP_URL = "https://f-droid.org/packages/org.unifiedpush.distributor.sunup/"
+    private val executor = Executors.newSingleThreadExecutor()
+
+    /** Daha önce bir dağıtıcı seçildiyse kaydı tazeler (uç nokta değişmiş olabilir). Soru sormaz. */
+    fun initialize(activity: Activity) {
+        val context = activity.applicationContext
+        if (NotificationPreferences.wantsAnyNotification(context) && UnifiedPush.getAckDistributor(context) != null) {
+            register(context)
+        }
+    }
+
+    fun sync(context: Context, topics: Map<String, Boolean>) {
+        if (topics.values.none { it }) {
+            // Tüm bildirimler kapatıldı: backend aboneliğini ve dağıtıcı kaydını sil.
+            UnifiedPushBackend.upload(context, topics)
+            if (UnifiedPush.getAckDistributor(context) != null) {
+                UnifiedPush.unregister(context)
+            }
+            return
+        }
+        UnifiedPushBackend.upload(context, topics)
+    }
+
+    /** Kullanıcı bildirimleri açtığında: dağıtıcı seç (gerekirse sor) ve kaydol. */
+    fun onNotificationsEnabled(activity: Activity) {
+        UnifiedPush.tryUseCurrentOrDefaultDistributor(activity) { success ->
+            if (success) {
+                register(activity.applicationContext)
+            } else {
+                chooseDistributor(activity)
+            }
+        }
+    }
+
+    private fun chooseDistributor(activity: Activity) {
+        if (activity.isFinishing) return
+        val distributors = UnifiedPush.getDistributors(activity)
+        when {
+            distributors.isEmpty() -> showInstallDistributorDialog(activity)
+            distributors.size == 1 -> useDistributor(activity, distributors.first())
+            else -> {
+                val labels = distributors.map { appLabel(activity.packageManager, it) }.toTypedArray()
+                MaterialAlertDialogBuilder(activity)
+                    .setTitle(R.string.unifiedpush_choose_distributor)
+                    .setItems(labels) { _, which -> useDistributor(activity, distributors[which]) }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+        }
+    }
+
+    private fun useDistributor(activity: Activity, distributor: String) {
+        UnifiedPush.saveDistributor(activity, distributor)
+        register(activity.applicationContext)
+    }
+
+    private fun showInstallDistributorDialog(activity: Activity) {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.unifiedpush_no_distributor_title)
+            .setMessage(R.string.unifiedpush_no_distributor_message)
+            .setPositiveButton(R.string.unifiedpush_install_sunup) { _, _ ->
+                try {
+                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SUNUP_URL)))
+                } catch (exception: ActivityNotFoundException) {
+                    Log.w(TAG, "No app can open $SUNUP_URL", exception)
+                }
+            }
+            .setNegativeButton(R.string.notification_dialog_not_now, null)
+            .show()
+    }
+
+    private fun register(context: Context) {
+        executor.execute {
+            val vapid = UnifiedPushBackend.fetchVapidKey()
+            val message = context.getString(R.string.app_name)
+            try {
+                UnifiedPush.register(context, messageForDistributor = message, vapid = vapid)
+            } catch (exception: Exception) {
+                // Geçersiz VAPID anahtarı vb.: VAPID'siz dene.
+                Log.w(TAG, "Registration with VAPID failed, retrying without it", exception)
+                UnifiedPush.register(context, messageForDistributor = message)
+            }
+        }
+    }
+
+    private fun appLabel(packageManager: PackageManager, packageName: String): String = try {
+        packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
+    } catch (exception: PackageManager.NameNotFoundException) {
+        packageName
+    }
+}
