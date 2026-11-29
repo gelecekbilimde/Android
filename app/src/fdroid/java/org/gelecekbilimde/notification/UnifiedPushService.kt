@@ -19,6 +19,8 @@ class UnifiedPushService : PushService() {
         }
         UnifiedPushBackend.saveEndpoint(this, endpoint.url, keys.pubKey, keys.auth)
         NotificationPreferences.syncTopics(this)
+        // Anlık bildirim kanalı hazır: yedek periyodik kontrole gerek yok.
+        UpdateCheckWorker.cancel(this)
     }
 
     override fun onMessage(message: PushMessage, instance: String) {
@@ -39,10 +41,13 @@ class UnifiedPushService : PushService() {
 
     override fun onRegistrationFailed(reason: FailedReason, instance: String) {
         Log.w(TAG, "UnifiedPush registration failed: $reason")
+        // Anlık kanal kurulamadı: bildirimler periyodik kontrolle gelmeye devam etsin.
+        if (NotificationPreferences.wantsAnyNotification(this)) UpdateCheckWorker.schedule(this)
     }
 
     override fun onUnregistered(instance: String) {
         UnifiedPushBackend.clearEndpoint(this)
+        if (NotificationPreferences.wantsAnyNotification(this)) UpdateCheckWorker.schedule(this)
     }
 
     private companion object {

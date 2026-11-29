@@ -41,8 +41,12 @@ object PushProvider {
             if (NotificationPreferences.wantsAnyNotification(context)) UpdateCheckWorker.schedule(context)
             return
         }
-        if (NotificationPreferences.wantsAnyNotification(context) && UnifiedPush.getAckDistributor(context) != null) {
+        if (!NotificationPreferences.wantsAnyNotification(context)) return
+        if (UnifiedPush.getAckDistributor(context) != null) {
             register(context)
+        } else {
+            // Dağıtıcı yok (Sunup/ntfy kurulu değil): periyodik kontrolle devam et.
+            UpdateCheckWorker.schedule(context)
         }
     }
 
@@ -79,6 +83,8 @@ object PushProvider {
 
     private fun chooseDistributor(activity: Activity) {
         if (activity.isFinishing) return
+        // Dağıtıcı seçilene kadar bildirimler yine de gelsin: periyodik kontrol yedek olarak çalışır.
+        UpdateCheckWorker.schedule(activity.applicationContext)
         val distributors = UnifiedPush.getDistributors(activity)
         when {
             distributors.isEmpty() -> showInstallDistributorDialog(activity)
