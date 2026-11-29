@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace 'me.ibrahimsn.lib.SmoothBottomBar'
-    compileSdk 33
+    compileSdk 36
 
     defaultConfig {
         minSdk 21

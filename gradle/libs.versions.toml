@@ -1,5 +1,5 @@
 [versions]
-agp = "8.2.2"
+agp = "8.13.0"
 androidx-multidex = "2.0.1"
 annotation = "1.7.0"
 desugar_jdk_libs = "2.0.4"

@@ -1,0 +1,1 @@
+Android 16 desteği: uygulama artık Android 16'yı hedefliyor; yeni telefonlarda içerik durum ve gezinme çubuklarının altında kalmıyor.
