@@ -1,1 +1,1 @@
-Uygulama tamamen Türkçe. Videolar sekmesinde yükleniyor göstergesinin takılı kalması düzeltildi.
+Uygulama tamamen Türkçe. Videolar uygulama içinde yeniden oynatılıyor. Bilim Akışı'ndaki haberler uygulama içinde açılıyor. Yükleniyor göstergesinin takılı kalması düzeltildi.

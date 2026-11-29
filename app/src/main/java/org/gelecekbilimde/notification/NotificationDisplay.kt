@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import org.gelecekbilimde.R
+import org.gelecekbilimde.ui.activitys.videoplayer.VideoPlayer
 
 /**
  * Gelen bildirimi (FCM ya da UnifiedPush fark etmeksizin) gösterir. Tıklanınca YouTube/Kick
@@ -31,7 +32,11 @@ object NotificationDisplay {
 
     fun show(context: Context, title: String, body: String, url: String?) {
         createChannel(context)
-        val intent = if (url != null && NotificationPreferences.isOpenableUrl(url)) {
+        val youtubeId = VideoPlayer.youtubeIdOf(url)
+        val intent = if (youtubeId != null) {
+            // YouTube videoları uygulamanın kendi oynatıcısında açılır.
+            Intent(context, VideoPlayer::class.java).putExtra(VideoPlayer.EXTRA_YOUTUBE_ID, youtubeId)
+        } else if (url != null && NotificationPreferences.isOpenableUrl(url)) {
             Intent(Intent.ACTION_VIEW, Uri.parse(url))
         } else {
             context.packageManager.getLaunchIntentForPackage(context.packageName)

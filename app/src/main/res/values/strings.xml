@@ -51,4 +51,9 @@
     <string name="feed_all_languages">Tüm diller</string>
     <string name="feed_all_places">Her yer</string>
     <string name="feed_online_only">Sadece çevrim içi</string>
+    <string name="video_open_externally">Video uygulama içinde oynatılamadı, YouTube\'da açılıyor.</string>
+    <string name="browser_open_in_browser">Tarayıcıda aç</string>
+    <string name="browser_share">Paylaş</string>
+    <string name="browser_close">Kapat</string>
+    <string name="browser_refresh">Yenile</string>
 </resources>

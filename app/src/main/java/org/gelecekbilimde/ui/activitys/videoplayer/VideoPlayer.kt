@@ -1,15 +1,18 @@
 package org.gelecekbilimde.ui.activitys.videoplayer
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.PlayerConstants
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.FullscreenListener
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.options.IFramePlayerOptions
 import dagger.hilt.android.AndroidEntryPoint
 import org.gelecekbilimde.R
@@ -36,6 +39,8 @@ class VideoPlayer : AppCompatActivity() {
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION;
         window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,WindowManager.LayoutParams.FLAG_FULLSCREEN);
         PushProvider.initialize(this)
+        // Oynatıcı ekranı kaplar; telefon çevrilince yatay izlenebilir.
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
 
         binding.backButton.setOnClickListener {
            finish()
@@ -43,8 +48,12 @@ class VideoPlayer : AppCompatActivity() {
 
         val sectionType = intent.extras?.getString("sectionType")
         val videoId = intent.extras?.getString("videoId")
+        // Bilim Akışı / bildirim gibi yerlerden doğrudan YouTube video kimliğiyle açılış
+        val youtubeId = intent.extras?.getString(EXTRA_YOUTUBE_ID)
 
-        if (sectionType != null && videoId != null) {
+        if (youtubeId != null) {
+            initVideo(youtubeId)
+        } else if (sectionType != null && videoId != null) {
             if (sectionType == SectionType.LIVE.toString()) {
                 viewModel.getVideoById(videoId).observe(this) {
                     if(it != null){
@@ -66,28 +75,36 @@ class VideoPlayer : AppCompatActivity() {
         }
     }
 
+    private var isInitialized = false
+
     private fun initVideo(videoId: String) {
+        // Veritabanı güncellendikçe LiveData tekrar tetiklenebilir; oynatıcı yalnızca bir kez başlatılır.
+        if (isInitialized) return
+        isInitialized = true
 
         binding.apply {
 
             try {
-                val iFramePlayerOptions = IFramePlayerOptions.Builder().controls(1).ccLoadPolicy(0).rel(0).fullscreen(0).build()
-
-                youtubePlayerView.addFullscreenListener(object : FullscreenListener {
-                    override fun onEnterFullscreen(fullscreenView: View, exitFullscreen: () -> Unit) {
-                        youtubePlayerView.addView(fullscreenView)
-                        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-                    }
-
-                    override fun onExitFullscreen() {
-                        finish()
-                    }
-                })
+                // YouTube artık gömülü oynatıcıda uygulamanın kimliğini istiyor; "https://www.youtube.com"
+                // origin'i reddedildiği için video siyah ekranda kalıyordu (kütüphanenin 13.x davranışı).
+                val iFramePlayerOptions = IFramePlayerOptions.Builder()
+                    .controls(1).ccLoadPolicy(0).rel(0).fullscreen(0)
+                    .origin("https://$packageName")
+                    .build()
 
                 youtubePlayerView.initialize(object : AbstractYouTubePlayerListener() {
                     override fun onReady(youTubePlayer: YouTubePlayer) {
                         youTubePlayer.loadVideo(videoId, 0f)
-                        youTubePlayer.toggleFullscreen()
+                    }
+
+                    override fun onError(youTubePlayer: YouTubePlayer, error: PlayerConstants.PlayerError) {
+                        // Gömülü oynatma engellenirse (ör. video sahibi izin vermiyorsa) siyah ekranda bırakma.
+                        Toast.makeText(applicationContext, getString(R.string.video_open_externally), Toast.LENGTH_LONG).show()
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=$videoId")))
+                        } catch (_: ActivityNotFoundException) {
+                        }
+                        finish()
                     }
                 }, iFramePlayerOptions)
                 lifecycle.addObserver(youtubePlayerView)
@@ -103,4 +120,13 @@ class VideoPlayer : AppCompatActivity() {
         binding.youtubePlayerView.release()
     }
 
+
+    companion object {
+        const val EXTRA_YOUTUBE_ID = "youtubeId"
+
+        private val YOUTUBE_ID = Regex("""(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/|embed/)|youtu\.be/)([A-Za-z0-9_-]{11})""")
+
+        /** YouTube bağlantısından video kimliği (değilse null). */
+        fun youtubeIdOf(url: String?): String? = url?.let { YOUTUBE_ID.find(it)?.groupValues?.get(1) }
+    }
 }
