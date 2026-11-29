@@ -126,6 +126,7 @@ jobs:
           assert localized.get('tr', {}).get('description'), 'Türkçe açıklama depoya eklenmedi'
           assert localized.get('tr', {}).get('phoneScreenshots'), 'Ekran görüntüleri depoya eklenmedi'
           assert localized.get('tr', {}).get('icon'), 'Uygulama logosu depoya eklenmedi'
+          assert localized.get('en-US', {}).get('phoneScreenshots'), 'en-US ekran görüntüleri (Droid-ify) depoya eklenmedi'
           PY
           ls -la public/fdroid/repo
           {

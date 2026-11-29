@@ -29,6 +29,12 @@ cp "$ROOT/fdroid-repo/metadata/$APP_ID.yml" metadata/
 # Açıklama, değişiklik notları ve ekran görüntüleri (fastlane biçimi)
 mkdir -p "metadata/$APP_ID"
 cp -r "$ROOT/fastlane/metadata/android/." "metadata/$APP_ID/"
+# Droid-ify gibi bazı istemciler ekran görüntülerini yalnızca en-US/en klasöründen okur
+# (açıklamada başka dile düşebilirken). Türkçe içeriği en-US olarak da yayınla ki
+# her istemcide ekran görüntüleri görünsün; metinler yine Türkçe kalır.
+if [ -d "metadata/$APP_ID/tr" ] && [ ! -d "metadata/$APP_ID/en-US" ]; then
+  cp -r "metadata/$APP_ID/tr" "metadata/$APP_ID/en-US"
+fi
 
 # Daha önce yayınlanmış APK'ları koru (kullanıcılar eski sürüme dönebilsin, güncelleme geçmişi kalsın).
 if [ -n "${PREVIOUS_REPO_URL:-}" ]; then
