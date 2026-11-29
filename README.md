@@ -1,6 +1,6 @@
 # Gelecek Bilimde Android
 
-Gelecek Bilimde'nin Android uygulaması. Makaleleri gelecekbilimde.net'in WordPress API'sinden, videoları YouTube Data API'den çeker; yeni içerik bildirimleri Firebase Cloud Messaging ile gelir.
+Gelecek Bilimde'nin Android uygulaması. Makaleleri gelecekbilimde.net'in WordPress API'sinden, videoları YouTube Data API'den çeker; yeni içerik bildirimleri Google Play sürümünde Firebase Cloud Messaging, F-Droid sürümünde UnifiedPush ile gelir.
 
 ## Teknolojiler
 
@@ -8,7 +8,8 @@ Gelecek Bilimde'nin Android uygulaması. Makaleleri gelecekbilimde.net'in WordPr
 - Hilt (bağımlılık enjeksiyonu)
 - Retrofit (HTTP), Room (yerel veritabanı), Coroutines
 - ViewBinding, Jetpack Navigation
-- Firebase: Analytics, Remote Config, Crashlytics, In-App Messaging, Cloud Messaging
+- Firebase: Analytics, Remote Config, Crashlytics, In-App Messaging, Cloud Messaging (yalnızca `play` sürümü)
+- UnifiedPush connector (yalnızca `fdroid` sürümü)
 
 ## Kurulum
 
@@ -36,9 +37,21 @@ Firebase Console'dan `google-services.json` dosyasını indirip `app/` klasörü
 
 ### 3. Build
 
-```bash
-./gradlew assembleDebug
-```
+Uygulamanın iki sürümü (product flavor) vardır:
+
+| Sürüm | Bildirimler | Google bileşenleri | Komut |
+| --- | --- | --- | --- |
+| `play` | Firebase Cloud Messaging | Firebase (Analytics, Crashlytics, Remote Config, In-App Messaging, FCM) | `./gradlew assemblePlayDebug` |
+| `fdroid` | [UnifiedPush](https://unifiedpush.org) (Sunup, ntfy, NextPush…) | Yok – `google-services.json` gerekmez | `./gradlew assembleFdroidDebug` |
+
+Ortak kod `app/src/main`, sürüme özel kod `app/src/play` ve `app/src/fdroid` altındadır. Bildirim tercihleri (`NotificationPreferences`) ortaktır; konu aboneliğini her sürümdeki `PushProvider` yapar.
+
+## F-Droid sürümü ve UnifiedPush
+
+- Kullanıcı bildirimleri açınca uygulama cihazdaki UnifiedPush dağıtıcısına kaydolur (birden fazlaysa sorar, hiç yoksa Sunup'u kurmayı önerir).
+- Dağıtıcının verdiği uç nokta ve Web Push anahtarları backend'e (`FEED_API_BASE_URL` + `api/v1/push/unifiedpush`) konu tercihleriyle kaydedilir. Backend, YouTube/Kick bildirimlerini FCM'e ek olarak bu uç noktalara şifreli Web Push (RFC 8291 + VAPID) ile gönderir.
+- Bu yüzden F-Droid sürümünde **`FEED_API_BASE_URL` tanımlı olmalıdır**.
+- Mağaza metinleri ve ekran görüntüleri `fastlane/metadata/android` altında (F-Droid bunları otomatik okur). F-Droid'e gönderilecek tarif taslağı: `docs/fdroid/com.teyyihan.gelecekbilimde.yml`.
 
 ## Release imzası
 
@@ -46,4 +59,4 @@ Release build, `RELEASE_STORE_FILE`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIA
 
 ## CI
 
-Her Pull Request'te GitHub Actions yer tutucu değerlerle debug build alır (`.github/workflows/pull-request-checker.yml`).
+Her Pull Request'te GitHub Actions yer tutucu değerlerle önce `fdroid` (google-services.json olmadan, APK'da Firebase/Play Services sınıfı olmadığı da kontrol edilir), sonra `play` debug build alır (`.github/workflows/pull-request-checker.yml`).

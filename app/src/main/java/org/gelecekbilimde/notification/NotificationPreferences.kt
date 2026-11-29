@@ -1,20 +1,20 @@
-package org.gelecekbilimde.firebase.fcm
+package org.gelecekbilimde.notification
 
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.firebase.messaging.FirebaseMessaging
 import org.gelecekbilimde.R
 
 /**
- * Bildirim tercihleri (YouTube yeni videolar, Kick ve YouTube canlı yayınlar). Seçimler cihazda saklanır ve FCM konu
- * aboneliklerine yansıtılır; backend bu konulara bildirim gönderir.
+ * Bildirim tercihleri (YouTube yeni videolar, Kick ve YouTube canlı yayınlar). Seçimler cihazda saklanır
+ * ve [PushProvider] üzerinden konu aboneliklerine yansıtılır:
+ * - play sürümü: Firebase Cloud Messaging konuları
+ * - fdroid sürümü: UnifiedPush (Sunup, ntfy, NextPush…) + backend aboneliği
  */
 object NotificationPreferences {
 
@@ -50,14 +50,23 @@ object NotificationPreferences {
         syncTopics(context)
     }
 
-    /** Kayıtlı tercihleri FCM konu aboneliklerine uygular. Token yenilenince de çağrılır. */
+    /**
+     * Konu → abone olunsun mu? "Canlı yayınlar" tercihi hem Kick hem YouTube yayınlarını kapsar; böylece
+     * daha önce seçim yapmış kullanıcılar da Kick bildirimlerini otomatik alır.
+     */
+    fun topics(context: Context): Map<String, Boolean> = mapOf(
+        TOPIC_NEW_VIDEO to newVideos(context),
+        TOPIC_LIVE_STREAM to liveStreams(context),
+        TOPIC_KICK_LIVE_STREAM to liveStreams(context)
+    )
+
+    fun wantsAnyNotification(context: Context): Boolean =
+        hasChosen(context) && topics(context).values.any { it }
+
+    /** Kayıtlı tercihleri aboneliklere uygular. Token/uç nokta yenilenince de çağrılır. */
     fun syncTopics(context: Context) {
         if (!hasChosen(context)) return
-        setSubscription(TOPIC_NEW_VIDEO, newVideos(context))
-        // "Canlı yayınlar" tercihi hem Kick hem YouTube yayınlarını kapsar; böylece
-        // daha önce seçim yapmış kullanıcılar da Kick bildirimlerini otomatik alır.
-        setSubscription(TOPIC_LIVE_STREAM, liveStreams(context))
-        setSubscription(TOPIC_KICK_LIVE_STREAM, liveStreams(context))
+        PushProvider.sync(context.applicationContext, topics(context))
     }
 
     /** Bildirimdeki adres YouTube videosu ya da Kick yayınıysa true. */
@@ -84,6 +93,8 @@ object NotificationPreferences {
                 save(activity, checked[0], checked[1])
                 if (checked[0] || checked[1]) {
                     requestPermission(activity)
+                    // fdroid: dağıtıcı seçimi/kaydı burada yapılır (play'de ek işlem yok).
+                    PushProvider.onNotificationsEnabled(activity)
                 }
             }
 
@@ -107,11 +118,5 @@ object NotificationPreferences {
                 PERMISSION_REQUEST_CODE
             )
         }
-    }
-
-    private fun setSubscription(topic: String, enabled: Boolean) {
-        val messaging = FirebaseMessaging.getInstance()
-        val task = if (enabled) messaging.subscribeToTopic(topic) else messaging.unsubscribeFromTopic(topic)
-        task.addOnFailureListener { Log.w(TAG, "Topic $topic update failed", it) }
     }
 }

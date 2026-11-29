@@ -14,7 +14,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.gelecekbilimde.BuildConfig
 import org.gelecekbilimde.R
 import org.gelecekbilimde.databinding.FragmentContactBinding
-import org.gelecekbilimde.firebase.fcm.NotificationPreferences
+import org.gelecekbilimde.notification.NotificationPreferences
 import org.gelecekbilimde.ui.dialogs.AppInfoDialog
 import org.gelecekbilimde.util.*
 

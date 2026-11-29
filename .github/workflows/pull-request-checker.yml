@@ -29,6 +29,19 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # F-Droid sürümü Google bileşenleri olmadan (google-services.json yokken) derlenebilmeli.
+      - name: Build F-Droid debug APK (without google-services.json)
+        run: ./gradlew assembleFdroidDebug --stacktrace
+
+      - name: Check F-Droid APK has no Google Play Services / Firebase classes
+        run: |
+          APK=$(ls app/build/outputs/apk/fdroid/debug/*.apk | head -n1)
+          unzip -o -q "$APK" 'classes*.dex' -d fdroid-dex
+          if grep -l -a -E 'Lcom/google/firebase/|Lcom/google/android/gms/' fdroid-dex/*.dex; then
+            echo "F-Droid APK contains Firebase / Play Services classes" >&2
+            exit 1
+          fi
+
       - name: Create placeholder google-services.json
         run: |
           cat > app/google-services.json <<'JSON'
@@ -51,5 +64,5 @@ jobs:
           }
           JSON
 
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Build Play debug APK
+        run: ./gradlew assemblePlayDebug --stacktrace

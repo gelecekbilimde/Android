@@ -7,7 +7,6 @@ import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import com.google.firebase.FirebaseApp
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.FullscreenListener
@@ -16,7 +15,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.gelecekbilimde.R
 import org.gelecekbilimde.data.model.SectionType
 import org.gelecekbilimde.databinding.ActivityVideoPlayerBinding
-import org.gelecekbilimde.util.GeneralUtil
+import org.gelecekbilimde.notification.PushProvider
 
 /**
  *
@@ -36,9 +35,7 @@ class VideoPlayer : AppCompatActivity() {
         setContentView(binding.root)
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION;
         window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        if (GeneralUtil().isGooglePlayServicesAvailable(this)){
-            FirebaseApp.initializeApp(applicationContext)
-        }
+        PushProvider.initialize(this)
 
         binding.backButton.setOnClickListener {
            finish()
