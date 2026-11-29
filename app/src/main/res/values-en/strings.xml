@@ -6,4 +6,16 @@
     <string name="notification_dialog_save">Save</string>
     <string name="notification_dialog_not_now">Not now</string>
     <string name="notification_settings">YouTube notifications</string>
+    <string name="feed_tab">Feed</string>
+    <string name="feed_title">Science Feed</string>
+    <string name="feed_filters">Filters</string>
+    <string name="feed_search_hint">Search the feed</string>
+    <string name="feed_empty">No content matches these filters.</string>
+    <string name="feed_category">Topic</string>
+    <string name="feed_language">Language</string>
+    <string name="feed_place">Place</string>
+    <string name="feed_all_categories">All topics</string>
+    <string name="feed_all_languages">All languages</string>
+    <string name="feed_all_places">Anywhere</string>
+    <string name="feed_online_only">Online only</string>
 </resources>

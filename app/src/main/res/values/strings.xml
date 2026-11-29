@@ -39,4 +39,16 @@
     <string name="notification_dialog_save">Kaydet</string>
     <string name="notification_dialog_not_now">Şimdi değil</string>
     <string name="notification_settings">YouTube bildirimleri</string>
+    <string name="feed_tab">Akış</string>
+    <string name="feed_title">Bilim Akışı</string>
+    <string name="feed_filters">Filtreler</string>
+    <string name="feed_search_hint">Akışta ara</string>
+    <string name="feed_empty">Bu filtrelere uygun içerik bulunamadı.</string>
+    <string name="feed_category">Konu</string>
+    <string name="feed_language">Dil</string>
+    <string name="feed_place">Yer</string>
+    <string name="feed_all_categories">Tüm konular</string>
+    <string name="feed_all_languages">Tüm diller</string>
+    <string name="feed_all_places">Her yer</string>
+    <string name="feed_online_only">Sadece online</string>
 </resources>

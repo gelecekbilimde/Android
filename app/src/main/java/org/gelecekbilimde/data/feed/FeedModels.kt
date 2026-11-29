@@ -1,0 +1,72 @@
+package org.gelecekbilimde.data.feed
+
+import androidx.annotation.Keep
+
+/** Backend'in tüm başarılı yanıtlarını saran zarf. */
+@Keep
+data class FeedEnvelope<T>(
+    val isSuccess: Boolean?,
+    val result: T?
+)
+
+@Keep
+data class FeedPage(
+    val content: List<FeedItem>?,
+    val pageNumber: Int?,
+    val totalPageCount: Int?
+)
+
+@Keep
+data class FeedItem(
+    val id: String,
+    val type: String,
+    val title: String,
+    val summary: String?,
+    val url: String,
+    val imageUrl: String?,
+    val language: String?,
+    val category: String?,
+    val categoryLabel: String?,
+    val sourceName: String?,
+    val publishedAt: String?,
+    val eventStartAt: String?,
+    val eventEndAt: String?,
+    val eventCity: String?,
+    val online: Boolean?
+)
+
+@Keep
+data class FeedOption(
+    val value: String,
+    val label: String
+)
+
+@Keep
+data class FeedFilters(
+    val categories: List<FeedOption>?,
+    val languages: List<FeedOption>?,
+    val eventCities: List<String>?
+)
+
+/** Akış içerik türleri (backend'deki FeedItemType ile aynı). */
+enum class FeedType(val value: String?, val label: String) {
+    ALL(null, "Tümü"),
+    ARTICLE("ARTICLE", "Makale"),
+    NEWS("NEWS", "Haber"),
+    PAPER("PAPER", "Bilimsel Yayın"),
+    VIDEO("VIDEO", "Video"),
+    EVENT("EVENT", "Etkinlik");
+
+    companion object {
+        fun labelOf(value: String): String = values().firstOrNull { it.value == value }?.label ?: value
+    }
+}
+
+data class FeedQuery(
+    val type: FeedType = FeedType.ALL,
+    val category: String? = null,
+    val language: String? = null,
+    val city: String? = null,
+    val onlineOnly: Boolean = false,
+    val search: String? = null
+)

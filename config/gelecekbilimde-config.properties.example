@@ -9,6 +9,8 @@ YOUTUBE_API=https://www.googleapis.com/youtube
 YOUTUBE_API_KEY=
 CHANNEL_ID=
 PLAYLIST_ID=
+# Bilim akışı için Gelecek Bilimde backend adresi (isteğe bağlı)
+FEED_API_BASE_URL=
 
 # İsteğe bağlı: release imzası. Tanımlanmazsa release build imzasız üretilir.
 # Yol proje köküne göredir; .jks dosyası git'e eklenmez.

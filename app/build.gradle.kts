@@ -61,6 +61,8 @@ android {
         buildConfigField("String", "YOUTUBE_API_KEY", "\"${config("YOUTUBE_API_KEY")}\"")
         buildConfigField("String", "CHANNEL_ID", "\"${config("CHANNEL_ID")}\"")
         buildConfigField("String", "PLAYLIST_ID", "\"${config("PLAYLIST_ID")}\"")
+        // Bilim akışı backend adresi; isteğe bağlı (tanımlı değilse Akış ekranı uyarı gösterir).
+        buildConfigField("String", "FEED_API_BASE_URL", "\"${optionalConfig("FEED_API_BASE_URL") ?: ""}\"")
         /**Secret Properties**/
 
     }
