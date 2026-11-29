@@ -64,8 +64,8 @@ repo_url: ${REPO_URL}
 repo_name: Gelecek Bilimde
 repo_icon: icon.png
 repo_description: >-
-  Gelecek Bilimde'nin resmi F-Droid deposu. Google servisleri olmadan çalışan,
-  bildirimleri UnifiedPush (Sunup, ntfy, NextPush) ile alan Gelecek Bilimde uygulaması.
+  Gelecek Bilimde'nin resmi F-Droid deposu. Google servisleri olmadan çalışan
+  Gelecek Bilimde uygulaması: makaleler, videolar, Bilim Akışı ve yeni video / canlı yayın bildirimleri.
 archive_older: 0
 keystore: ${KEYSTORE}
 repo_keyalias: ${KEY_ALIAS}
@@ -103,7 +103,8 @@ cat > "$OUTPUT_DIR/index.html" <<HTML
 </head>
 <body>
 <h1>Gelecek Bilimde F-Droid deposu</h1>
-<p>Google servisleri olmadan çalışan Gelecek Bilimde uygulaması. Bildirimler için Sunup, ntfy veya NextPush gibi bir UnifiedPush uygulaması gerekir.</p>
+<p>Google servisleri olmadan çalışan Gelecek Bilimde uygulaması: makaleler, videolar, Bilim Akışı ve yeni video / Kick canlı yayın bildirimleri. Ek bir uygulama gerekmez.</p>
+<p><small>Google Play sürümü kuruluysa önce onu kaldırın (aynı uygulama, farklı imza).</small></p>
 <ol>
   <li>Telefonunuzda <a href="https://f-droid.org">F-Droid</a> (veya Droid-ify, Neo Store) kurulu olsun.</li>
   <li>Aşağıdaki düğmeye telefondan dokunun; F-Droid depoyu eklemeyi önerecek.</li>
