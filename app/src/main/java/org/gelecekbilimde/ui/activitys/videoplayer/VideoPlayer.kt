@@ -5,11 +5,14 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.snackbar.Snackbar
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.PlayerConstants
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
@@ -91,19 +94,23 @@ class VideoPlayer : AppCompatActivity() {
         binding.apply {
 
             try {
-                // YouTube artık gömülü oynatıcıda uygulamanın kimliğini istiyor; "https://www.youtube.com"
-                // origin'i reddedildiği için video siyah ekranda kalıyordu (kütüphanenin 13.x davranışı).
-                val iFramePlayerOptions = IFramePlayerOptions.Builder()
+                // YouTube gömülü oynatıcıda uygulamanın kimliğini (origin/referer) istiyor; kütüphane 13.x
+                // bunu uygulamanın paket adıyla kendisi ayarlıyor.
+                val iFramePlayerOptions = IFramePlayerOptions.Builder(applicationContext)
                     .controls(1).ccLoadPolicy(0).rel(0).fullscreen(0)
-                    .origin("https://$packageName")
                     .build()
+
+                // Oynatıcı belirli sürede hazır olmazsa (ağ, WebView sorunu) siyah ekranda bırakma.
+                watchdog.postDelayed(showStuckMessage, PLAYER_TIMEOUT_MS)
 
                 youtubePlayerView.initialize(object : AbstractYouTubePlayerListener() {
                     override fun onReady(youTubePlayer: YouTubePlayer) {
+                        watchdog.removeCallbacks(showStuckMessage)
                         youTubePlayer.loadVideo(videoId, 0f)
                     }
 
                     override fun onError(youTubePlayer: YouTubePlayer, error: PlayerConstants.PlayerError) {
+                        watchdog.removeCallbacks(showStuckMessage)
                         // Gömülü oynatma engellenirse (ör. video sahibi izin vermiyorsa) siyah ekranda bırakma.
                         Toast.makeText(applicationContext, getString(R.string.video_open_externally), Toast.LENGTH_LONG).show()
                         openInOtherApp(videoId)
@@ -116,6 +123,15 @@ class VideoPlayer : AppCompatActivity() {
                 finish()
             }
         }
+    }
+
+    private val watchdog = Handler(Looper.getMainLooper())
+
+    private val showStuckMessage = Runnable {
+        val id = currentVideoId ?: return@Runnable
+        Snackbar.make(binding.root, R.string.video_open_externally, Snackbar.LENGTH_INDEFINITE)
+            .setAction(R.string.video_open_short) { openInOtherApp(id) }
+            .show()
     }
 
     /**
@@ -132,6 +148,7 @@ class VideoPlayer : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        watchdog.removeCallbacks(showStuckMessage)
         super.onDestroy()
         binding.youtubePlayerView.release()
     }
@@ -139,6 +156,7 @@ class VideoPlayer : AppCompatActivity() {
 
     companion object {
         const val EXTRA_YOUTUBE_ID = "youtubeId"
+        private const val PLAYER_TIMEOUT_MS = 12_000L
 
         private val YOUTUBE_ID = Regex("""(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/|embed/)|youtu\.be/)([A-Za-z0-9_-]{11})""")
 

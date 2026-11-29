@@ -1,0 +1,1 @@
+Video oynatıcı güncellendi: videolar siyah ekranda kalmıyor; oynatıcı açılamazsa videoyu başka bir uygulamada (LibreTube, NewPipe, YouTube) açma seçeneği çıkıyor.
