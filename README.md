@@ -91,3 +91,19 @@ Release build, `RELEASE_STORE_FILE`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIA
 ## CI
 
 Her Pull Request'te GitHub Actions yer tutucu değerlerle önce `fdroid` (google-services.json olmadan, APK'da Firebase/Play Services sınıfı olmadığı da kontrol edilir), sonra `play` debug build alır (`.github/workflows/pull-request-checker.yml`).
+
+## Lisans
+
+Copyright (C) 2024–2026 Gelecek Bilimde ve katkıda bulunanlar
+
+Bu program özgür yazılımdır: Özgür Yazılım Vakfı tarafından yayımlanan GNU Genel Kamu Lisansı'nın 3. sürümü ya da (tercihinize bağlı olarak) daha sonraki herhangi bir sürümünün koşulları altında yeniden dağıtabilir ve/veya değiştirebilirsiniz.
+
+Bu program faydalı olması umuduyla dağıtılmaktadır, ancak HİÇBİR GARANTİ VERİLMEMEKTEDİR; SATILABİLİRLİK veya BELİRLİ BİR AMACA UYGUNLUK zımni garantisi dahi yoktur. Ayrıntılar için GNU Genel Kamu Lisansı'na bakın. Lisansın tam metni [LICENSE](LICENSE) dosyasındadır.
+
+> This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+>
+> This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+>
+> You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+SPDX-License-Identifier: GPL-3.0-or-later
