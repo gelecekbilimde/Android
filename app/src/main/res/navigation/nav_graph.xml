@@ -19,6 +19,12 @@
     </fragment>
 
     <fragment
+        android:id="@+id/feedFragment"
+        android:name="org.gelecekbilimde.ui.fragments.feed.FeedFragment"
+        android:label="Feed Fragment"
+        tools:layout="@layout/fragment_feed" />
+
+    <fragment
         android:id="@+id/videosFregment"
         android:name="org.gelecekbilimde.ui.fragments.videos.VideosFragment"
         android:label="Videos Fragment"

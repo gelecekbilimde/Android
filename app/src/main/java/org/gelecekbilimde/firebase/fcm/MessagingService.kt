@@ -33,6 +33,7 @@ class MessagingService : FirebaseMessagingService() {
 
             val title = remoteMessage.notification?.title
             val body = remoteMessage.notification?.body
+            val url = remoteMessage.data["url"]
 
             if (title.isNullOrEmpty() || body.isNullOrEmpty()) {
                 return
@@ -46,7 +47,8 @@ class MessagingService : FirebaseMessagingService() {
                                     title,
                                     body, it.id, it.name,
                                     notificationConfig.smallIcon,
-                                    packageName
+                                    packageName,
+                                    url
                                 )
                         }
                     } else {
@@ -55,7 +57,8 @@ class MessagingService : FirebaseMessagingService() {
                             getString(R.string.default_notification_channel),
                             getString(R.string.default_notification),
                             notificationConfig.smallIcon,
-                            packageName
+                            packageName,
+                            url
                         )
                     }
                 }
@@ -70,12 +73,16 @@ class MessagingService : FirebaseMessagingService() {
         channelId: String,
         channelName: String,
         @DrawableRes smallIcon: Int,
-        storePackage: String
+        storePackage: String,
+        url: String? = null
     ) {
         Analytics(this).sendEventAnalytics("push_notification", "push_notification_received")
 
         val alreadyInstalled = isAppInstalled(storePackage)
-        val intent = if (alreadyInstalled) {
+        val intent = if (url != null && url.startsWith("https://www.youtube.com/")) {
+            // YouTube bildirimi: tıklanınca videoyu aç.
+            Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        } else if (alreadyInstalled) {
             packageManager.getLaunchIntentForPackage(storePackage)
         } else try {
             Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$storePackage"))
@@ -125,7 +132,9 @@ class MessagingService : FirebaseMessagingService() {
     private fun getNextInt() = AtomicInteger().incrementAndGet()
 
     override fun onNewToken(token: String) {
-        Log.d(TAG, "Refreshed token: $token")
+        Log.d(TAG, "FCM token refreshed")
+        // Token yenilenince konu aboneliklerini tekrar uygula.
+        NotificationPreferences.syncTopics(applicationContext)
     }
 
 }

@@ -8,6 +8,7 @@ import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import org.gelecekbilimde.BuildConfig
+import org.gelecekbilimde.data.feed.FeedApi
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Singleton
@@ -50,6 +51,27 @@ object ApiModule {
     @Singleton
     fun provideAppApi(retrofit: Retrofit): AppApi {
         return retrofit.create(AppApi::class.java)
+    }
+
+    /**
+     * Bilim akışı için ayrı Retrofit: Gelecek Bilimde backend'i (WordPress'ten farklı adres).
+     * Adres tanımlı değilse geçersiz bir adres verilir; FeedViewModel bu durumu ekranda gösterir.
+     */
+    @Provides
+    @Singleton
+    fun provideFeedApi(client: OkHttpClient): FeedApi {
+        val configured = BuildConfig.FEED_API_BASE_URL.trim()
+        val baseUrl = when {
+            configured.isEmpty() -> "https://feed-api-not-configured.invalid/"
+            configured.endsWith("/") -> configured
+            else -> "$configured/"
+        }
+        return Retrofit.Builder()
+            .baseUrl(baseUrl)
+            .addConverterFactory(GsonConverterFactory.create())
+            .client(client)
+            .build()
+            .create(FeedApi::class.java)
     }
 
 }

@@ -12,9 +12,28 @@ plugins {
     id("kotlin-parcelize")
 }
 
+// Yapılandırma config/gelecekbilimde-config.properties dosyasından okunur
+// (örnek: config/gelecekbilimde-config.properties.example). Dosya yoksa aynı isimli
+// ortam değişkenlerine bakılır; böylece CI'da dosya oluşturmadan da build alınabilir.
+val configFile = rootProject.file("config/gelecekbilimde-config.properties")
 val properties = Properties().apply {
-    load(FileInputStream(File(rootProject.rootDir, "config\\gelecekbilimde-config.properties")))
+    if (configFile.exists()) {
+        FileInputStream(configFile).use { load(it) }
+    } else {
+        logger.warn("config/gelecekbilimde-config.properties bulunamadı, ortam değişkenleri kullanılacak.")
+    }
 }
+
+fun config(key: String): String =
+    properties.getProperty(key) ?: System.getenv(key)
+    ?: throw GradleException(
+        "'$key' tanımlı değil. config/gelecekbilimde-config.properties dosyasına veya ortam değişkenlerine ekleyin."
+    )
+
+// Release imzası: anahtar bilgileri config dosyasından veya ortam değişkenlerinden gelir.
+// Tanımlı değilse release build imzasız üretilir (Android Studio > Generate Signed Bundle ile imzalanabilir).
+fun optionalConfig(key: String): String? = properties.getProperty(key) ?: System.getenv(key)
+val releaseStoreFile = optionalConfig("RELEASE_STORE_FILE")
 
 hilt {
     enableAggregatingTask = true
@@ -30,25 +49,40 @@ android {
         applicationId = "com.teyyihan.gelecekbilimde"
         minSdk = 21
         targetSdk = 35
-        versionCode = 12
-        versionName = "1.2.0"
+        // Play Console'daki son yayınlanan versionCode'dan büyük olmalı (eski repoda 11 / 2.2.0 idi).
+        versionCode = 13
+        versionName = "2.3.0"
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         /** Secret Properties**/
-        buildConfigField("String", "BASE_URL", "\"${properties.getProperty("BASE_URL")}\"")
-        buildConfigField("String", "YOUTUBE_API", "\"${properties.getProperty("YOUTUBE_API")}\"")
-        buildConfigField("String", "YOUTUBE_API_KEY", "\"${properties.getProperty("YOUTUBE_API_KEY")}\"")
-        buildConfigField("String", "CHANNEL_ID", "\"${properties.getProperty("CHANNEL_ID")}\"")
-        buildConfigField("String", "PLAYLIST_ID", "\"${properties.getProperty("PLAYLIST_ID")}\"")
+        buildConfigField("String", "BASE_URL", "\"${config("BASE_URL")}\"")
+        buildConfigField("String", "YOUTUBE_API", "\"${config("YOUTUBE_API")}\"")
+        buildConfigField("String", "YOUTUBE_API_KEY", "\"${config("YOUTUBE_API_KEY")}\"")
+        buildConfigField("String", "CHANNEL_ID", "\"${config("CHANNEL_ID")}\"")
+        buildConfigField("String", "PLAYLIST_ID", "\"${config("PLAYLIST_ID")}\"")
+        // Bilim akışı backend adresi; isteğe bağlı (tanımlı değilse Akış ekranı uyarı gösterir).
+        buildConfigField("String", "FEED_API_BASE_URL", "\"${optionalConfig("FEED_API_BASE_URL") ?: ""}\"")
         /**Secret Properties**/
 
+    }
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFile)
+                storePassword = optionalConfig("RELEASE_STORE_PASSWORD")
+                keyAlias = optionalConfig("RELEASE_KEY_ALIAS")
+                keyPassword = optionalConfig("RELEASE_KEY_PASSWORD")
+            }
+        }
     }
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            if (releaseStoreFile != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     compileOptions {

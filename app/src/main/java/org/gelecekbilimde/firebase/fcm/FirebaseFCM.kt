@@ -1,17 +1,13 @@
 package org.gelecekbilimde.firebase.fcm
 
-import android.Manifest
 import android.app.Activity
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
 import androidx.annotation.DrawableRes
 import androidx.annotation.Keep
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
 import org.gelecekbilimde.data.model.Channel
@@ -41,7 +37,8 @@ class FirebaseFCM {
     ) {
         try {
             FirebaseApp.initializeApp(activity.applicationContext)
-            askNotificationPermission(activity)
+            // Bildirim izni artık açılışta değil, kullanıcı YouTube bildirimlerini
+            // seçtiğinde isteniyor (NotificationPreferences).
             channelList.forEach {
                 createNotificationChannel(activity.applicationContext, it.id, it.name)
             }
@@ -64,14 +61,6 @@ class FirebaseFCM {
 
     fun removeFCMTopic(topic: String) {
         FirebaseMessaging.getInstance().unsubscribeFromTopic(topic)
-    }
-
-    private fun askNotificationPermission(activity: Activity) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(activity.applicationContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1000)
-            }
-        }
     }
 
     private fun createNotificationChannel(context: Context, channelId: String, channelName: String) {
