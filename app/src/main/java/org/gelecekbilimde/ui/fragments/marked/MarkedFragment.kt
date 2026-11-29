@@ -74,7 +74,7 @@ class MarkedFragment : Fragment(R.layout.fragment_marked) {
             binding.markedTitle.text = context?.getString(R.string.videos)
             binding.apply {
                 markedVideo.background = ContextCompat.getDrawable(requireContext(), R.drawable.view_click_background)
-                markedVideo.setTextColor(ContextCompat.getColor(requireContext(), R.color.white))
+                markedVideo.setTextColor(ContextCompat.getColor(requireContext(), R.color.on_primary))
                 markedArticle.background = ContextCompat.getDrawable(requireContext(), R.drawable.view_background)
                 markedArticle.setTextColor(ContextCompat.getColor(requireContext(), R.color.color_primary))
             }
@@ -86,7 +86,7 @@ class MarkedFragment : Fragment(R.layout.fragment_marked) {
                 markedVideo.background = ContextCompat.getDrawable(requireContext(), R.drawable.view_background)
                 markedVideo.setTextColor(ContextCompat.getColor(requireContext(), R.color.color_primary))
                 markedArticle.background = ContextCompat.getDrawable(requireContext(), R.drawable.view_click_background)
-                markedArticle.setTextColor(ContextCompat.getColor(requireContext(), R.color.white))
+                markedArticle.setTextColor(ContextCompat.getColor(requireContext(), R.color.on_primary))
             }
             initMarkedArticle()
         }

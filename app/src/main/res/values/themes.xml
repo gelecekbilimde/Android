@@ -1,17 +1,48 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Theme.GelecekBilimde" parent="Theme.MaterialComponents.Light.NoActionBar">
-        <item name="colorPrimary">@color/color_primary</item>
-        <item name="colorPrimaryVariant">@color/color_primary</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorSecondary">@color/color_secondary</item>
-        <item name="colorSecondaryVariant">@color/color_secondary</item>
+    <!-- Klasik Gelecek Bilimde teması; açık/koyu renkler values ve values-night paletlerinden gelir. -->
+    <style name="Theme.GelecekBilimde" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/palette_primary</item>
+        <item name="colorPrimaryVariant">@color/palette_primary</item>
+        <item name="colorOnPrimary">@color/palette_on_primary</item>
+        <item name="colorSecondary">@color/palette_secondary</item>
+        <item name="colorSecondaryVariant">@color/palette_secondary</item>
         <item name="colorOnSecondary">@color/black</item>
-        <item name="android:statusBarColor">@color/background</item>
-        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
-        <item name="android:navigationBarColor">@color/color_primary</item>
+        <item name="android:colorBackground">@color/palette_background</item>
+        <item name="colorOnBackground">@color/palette_headline</item>
+        <item name="colorSurface">@color/palette_surface</item>
+        <item name="colorOnSurface">@color/palette_headline</item>
+        <item name="android:windowBackground">@color/palette_background</item>
+
+        <item name="gbPrimary">@color/palette_primary</item>
+        <item name="gbOnPrimary">@color/palette_on_primary</item>
+        <item name="gbHeadline">@color/palette_headline</item>
+        <item name="gbSecondary">@color/palette_secondary</item>
+        <item name="gbBackground">@color/palette_background</item>
+        <item name="gbSurface">@color/palette_surface</item>
+        <item name="gbBorder">@color/palette_border</item>
+
+        <item name="android:statusBarColor">?attr/gbBackground</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">@bool/gb_light_bars</item>
+        <item name="android:navigationBarColor">?attr/gbPrimary</item>
         <item name="windowActionModeOverlay">true</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
+    </style>
+
+    <!--
+        Material You (Android 12+): duvar kâğıdından üretilen sistem renkleri.
+        DynamicColors bu katmanı Klasik temanın üstüne uygular.
+    -->
+    <style name="ThemeOverlay.GelecekBilimde.MaterialYou" parent="ThemeOverlay.Material3.DynamicColors.DayNight">
+        <item name="gbPrimary">?attr/colorPrimary</item>
+        <item name="gbOnPrimary">?attr/colorOnPrimary</item>
+        <item name="gbHeadline">?attr/colorOnSurface</item>
+        <item name="gbSecondary">?attr/colorTertiary</item>
+        <item name="gbBackground">?attr/colorSurface</item>
+        <item name="gbSurface">?attr/colorSurface</item>
+        <item name="gbBorder">?attr/colorOutline</item>
+        <item name="android:colorBackground">?attr/colorSurface</item>
+        <item name="android:windowBackground">?attr/colorSurface</item>
     </style>
 </resources>

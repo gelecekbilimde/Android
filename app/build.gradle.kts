@@ -58,8 +58,8 @@ android {
         minSdk = 21
         targetSdk = 35
         // Play Console'daki son yayınlanan versionCode'dan büyük olmalı (eski repoda 11 / 2.2.0 idi).
-        versionCode = 16
-        versionName = "2.3.3"
+        versionCode = 17
+        versionName = "2.4.0"
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

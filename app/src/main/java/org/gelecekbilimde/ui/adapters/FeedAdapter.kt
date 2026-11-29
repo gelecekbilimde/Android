@@ -1,6 +1,5 @@
 package org.gelecekbilimde.ui.adapters
 
-import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -55,9 +54,7 @@ class FeedAdapter(
                 val place = if (item.online == true) "Çevrim içi" else item.eventCity
                 return listOfNotNull(date, place).joinToString(" · ")
             }
-            val published = parseDate(item.publishedAt)?.let {
-                DateUtils.getRelativeTimeSpanString(it.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
-            }
+            val published = parseDate(item.publishedAt)?.let { relativeTime(it) }
             return listOfNotNull(item.sourceName, published).joinToString(" · ")
         }
     }
@@ -66,6 +63,26 @@ class FeedAdapter(
         private val DIFF = object : DiffUtil.ItemCallback<FeedItem>() {
             override fun areItemsTheSame(oldItem: FeedItem, newItem: FeedItem) = oldItem.id == newItem.id
             override fun areContentsTheSame(oldItem: FeedItem, newItem: FeedItem) = oldItem == newItem
+        }
+
+        private val trLocale = Locale("tr")
+
+        /**
+         * "53 dakika önce" gibi Türkçe göreli zaman. DateUtils sistem dilini kullandığı için
+         * telefon İngilizceyken "53 minutes ago" yazıyordu.
+         */
+        private fun relativeTime(date: Date, now: Long = System.currentTimeMillis()): String {
+            val minutes = ((now - date.time) / 60_000L).coerceAtLeast(0)
+            val hours = minutes / 60
+            val days = hours / 24
+            return when {
+                minutes < 1 -> "az önce"
+                minutes < 60 -> "$minutes dakika önce"
+                hours < 24 -> "$hours saat önce"
+                days == 1L -> "dün"
+                days < 7 -> "$days gün önce"
+                else -> SimpleDateFormat("d MMMM yyyy", trLocale).format(date)
+            }
         }
 
         /** Backend tarihleri UTC ISO-8601 gönderir: 2026-11-29T10:00:00Z */

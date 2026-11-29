@@ -67,7 +67,7 @@ class CategoriesAdapter(var context: Context, var itemClickListener: ItemClickLi
                     ContextCompat.getDrawable(context, R.drawable.view_click_background)
                 categoryCount.background =
                     ContextCompat.getDrawable(context, R.drawable.count_click_background)
-                categoryName.setTextColor(ContextCompat.getColor(context, R.color.white))
+                categoryName.setTextColor(ContextCompat.getColor(context, R.color.on_primary))
             }
         } else {
             itemCategoriesBinding.apply {

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Klasik Gelecek Bilimde paleti (koyu) -->
+    <color name="palette_primary">#2E9AB8</color>
+    <color name="palette_on_primary">#FFFFFFFF</color>
+    <color name="palette_headline">#E2EDF2</color>
+    <color name="palette_secondary">#3DDC74</color>
+    <color name="palette_background">#0E171B</color>
+    <color name="palette_surface">#162227</color>
+    <color name="palette_border">#2B3B42</color>
+    <color name="palette_primary_light">#262E9AB8</color>
+    <color name="palette_primary_click">#592E9AB8</color>
+    <color name="palette_secondary_light">#663DDC74</color>
+    <color name="palette_bar_indicator">#33FFFFFF</color>
+</resources>
