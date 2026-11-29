@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import dagger.hilt.android.HiltAndroidApp
+import org.gelecekbilimde.theme.EdgeToEdgeInsets
 import org.gelecekbilimde.theme.ThemePreferences
 
 /**
@@ -23,5 +24,7 @@ class App: Application() {
         }
         // Açık / koyu tema ve Material You renkleri
         ThemePreferences.apply(this)
+        // Android 15+ kenardan kenara: içerik sistem çubuklarının altında kalmasın
+        EdgeToEdgeInsets.register(this)
     }
 }

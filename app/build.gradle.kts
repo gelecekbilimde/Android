@@ -51,15 +51,15 @@ android {
         viewBinding = true
         buildConfig = true
     }
-    compileSdk = 35
+    compileSdk = 36
     namespace = "org.gelecekbilimde"
     defaultConfig {
         applicationId = "com.teyyihan.gelecekbilimde"
         minSdk = 21
-        targetSdk = 35
+        targetSdk = 36
         // Play Console'daki son yayınlanan versionCode'dan büyük olmalı (eski repoda 11 / 2.2.0 idi).
-        versionCode = 17
-        versionName = "2.4.0"
+        versionCode = 18
+        versionName = "2.4.1"
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
