@@ -7,12 +7,14 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.gelecekbilimde.BuildConfig
 import org.gelecekbilimde.R
 import org.gelecekbilimde.databinding.FragmentContactBinding
+import org.gelecekbilimde.firebase.fcm.NotificationPreferences
 import org.gelecekbilimde.ui.dialogs.AppInfoDialog
 import org.gelecekbilimde.util.*
 
@@ -45,6 +47,9 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
             }
             youtubeCard.setOnClickListener {
                 UrlOpen(YOUTUBE_URL)
+            }
+            notificationCard.setOnClickListener {
+                NotificationPreferences.showDialog(requireActivity() as AppCompatActivity, isOnboarding = false)
             }
             starCard.setOnClickListener {
                 val detailsUri = Uri.parse("market://details?id=" + (context?.packageName))

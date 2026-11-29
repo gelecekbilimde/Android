@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">Gelecek Bilimde</string>
+    <string name="notification_dialog_title">YouTube notifications</string>
+    <string name="notification_new_videos">New videos</string>
+    <string name="notification_live_streams">Live streams</string>
+    <string name="notification_dialog_save">Save</string>
+    <string name="notification_dialog_not_now">Not now</string>
+    <string name="notification_settings">YouTube notifications</string>
 </resources>

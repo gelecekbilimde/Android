@@ -1,5 +1,7 @@
 package org.gelecekbilimde.ui.activitys
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.ViewGroup
 import android.widget.PopupMenu
@@ -12,6 +14,7 @@ import org.gelecekbilimde.R
 import org.gelecekbilimde.data.model.Channel
 import org.gelecekbilimde.databinding.ActivityMainBinding
 import org.gelecekbilimde.firebase.fcm.FirebaseFCM
+import org.gelecekbilimde.firebase.fcm.NotificationPreferences
 import org.gelecekbilimde.util.GeneralUtil
 
 /**
@@ -38,6 +41,32 @@ class MainActivity : AppCompatActivity() {
 
         FirebaseFCM.instance.initializePushNotification(this, R.drawable.icon, listOf(Channel("1", "General")))
 
+        if (savedInstanceState == null) {
+            openNotificationUrl(intent)
+            if (!NotificationPreferences.hasChosen(this)) {
+                NotificationPreferences.showDialog(this, isOnboarding = true)
+            } else {
+                NotificationPreferences.syncTopics(this)
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openNotificationUrl(intent)
+    }
+
+    /**
+     * Uygulama arka plandayken gelen FCM bildirimine tıklanınca data alanları
+     * intent extra'sı olarak gelir; YouTube bildirimiyse videoyu aç.
+     */
+    private fun openNotificationUrl(intent: Intent?) {
+        if (intent == null) return
+        val url = intent.getStringExtra("url") ?: return
+        if (url.startsWith("https://www.youtube.com/")) {
+            intent.removeExtra("url")
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }
     }
 
     private fun setupSmoothBottomMenu() {
