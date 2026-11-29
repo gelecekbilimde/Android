@@ -58,8 +58,8 @@ android {
         minSdk = 21
         targetSdk = 35
         // Play Console'daki son yayınlanan versionCode'dan büyük olmalı (eski repoda 11 / 2.2.0 idi).
-        versionCode = 14
-        versionName = "2.3.1"
+        versionCode = 15
+        versionName = "2.3.2"
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -184,6 +184,6 @@ dependencies {
     implementation(project(":smoothbottombar"))
 
     //Video Player
-    implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:12.0.0")
+    implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:12.1.2")
 
 }

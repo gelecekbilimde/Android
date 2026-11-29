@@ -1,8 +1,5 @@
 package org.gelecekbilimde.ui.fragments.feed
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -16,6 +13,7 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import org.gelecekbilimde.R
+import org.gelecekbilimde.ui.activitys.browser.InAppBrowserActivity
 import org.gelecekbilimde.data.feed.FeedItem
 import org.gelecekbilimde.data.feed.FeedOption
 import org.gelecekbilimde.data.feed.FeedType
@@ -183,11 +181,8 @@ class FeedFragment : Fragment(R.layout.fragment_feed) {
             .show()
     }
 
+    /** Haberler uygulama içi tarayıcıda, YouTube videoları uygulamanın oynatıcısında açılır. */
     private fun openItem(item: FeedItem) {
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.url)))
-        } catch (e: ActivityNotFoundException) {
-            // Tarayıcı yoksa sessizce geç.
-        }
+        InAppBrowserActivity.open(requireContext(), item.url, item.title)
     }
 }

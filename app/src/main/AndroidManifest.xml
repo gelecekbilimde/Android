@@ -29,6 +29,11 @@
         </activity>
         <activity
             android:name=".ui.activitys.videoplayer.VideoPlayer"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name=".ui.activitys.browser.InAppBrowserActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false" />
         <meta-data
             android:name="preloaded_fonts"

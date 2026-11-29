@@ -125,17 +125,17 @@ class ArticleViewModel @Inject constructor(private val articleRepository: Articl
                     }
                 }
             } else {
-                Toast.makeText(context, "No Internet Connection", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "İnternet bağlantısı yok", Toast.LENGTH_SHORT).show()
                 isProgressBarStatus.postValue(false)
             }
         } catch (ex: Exception) {
             isProgressBarStatus.postValue(false)
             when (ex) {
                 is IOException -> {
-                    Toast.makeText(context, "IOException: " + ex.message, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Bağlantı hatası, lütfen tekrar deneyin", Toast.LENGTH_SHORT).show()
                 }
                 else -> {
-                    Toast.makeText(context, "Exception: " + ex.message, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Bir hata oluştu, lütfen tekrar deneyin", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -152,8 +152,8 @@ class ArticleViewModel @Inject constructor(private val articleRepository: Articl
                             Categories(
                                 categoryId = 0,
                                 categoryCount = 0,
-                                categoryName = "All Article",
-                                categoryDescription = "All Article",
+                                categoryName = "Tüm Makaleler",
+                                categoryDescription = "Tüm Makaleler",
                                 isActive = true,
                                 createAt = System.currentTimeMillis()
                             )
@@ -176,15 +176,15 @@ class ArticleViewModel @Inject constructor(private val articleRepository: Articl
                     }
                 }
             } else {
-                Toast.makeText(context, "No Internet Connection", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "İnternet bağlantısı yok", Toast.LENGTH_SHORT).show()
             }
         } catch (ex: Exception) {
             when (ex) {
                 is IOException -> {
-                    Toast.makeText(context, "IOException: " + ex.message, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Bağlantı hatası, lütfen tekrar deneyin", Toast.LENGTH_SHORT).show()
                 }
                 else -> {
-                    Toast.makeText(context, "Exception: " + ex.message, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Bir hata oluştu, lütfen tekrar deneyin", Toast.LENGTH_SHORT).show()
                 }
             }
         }

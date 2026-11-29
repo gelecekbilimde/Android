@@ -14,6 +14,7 @@ import org.gelecekbilimde.databinding.ActivityMainBinding
 import org.gelecekbilimde.notification.NotificationDisplay
 import org.gelecekbilimde.notification.NotificationPreferences
 import org.gelecekbilimde.notification.PushProvider
+import org.gelecekbilimde.ui.activitys.videoplayer.VideoPlayer
 
 /**
  *
@@ -61,7 +62,12 @@ class MainActivity : AppCompatActivity() {
         val url = intent.getStringExtra("url") ?: return
         if (NotificationPreferences.isOpenableUrl(url)) {
             intent.removeExtra("url")
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            val youtubeId = VideoPlayer.youtubeIdOf(url)
+            if (youtubeId != null) {
+                startActivity(Intent(this, VideoPlayer::class.java).putExtra(VideoPlayer.EXTRA_YOUTUBE_ID, youtubeId))
+            } else {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            }
         }
     }
 

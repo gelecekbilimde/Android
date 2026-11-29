@@ -123,6 +123,7 @@ jobs:
               print(locale, {k: (len(v) if isinstance(v, list) else str(v)[:50]) for k, v in entry.items()})
           assert localized.get('tr', {}).get('description'), 'Türkçe açıklama depoya eklenmedi'
           assert localized.get('tr', {}).get('phoneScreenshots'), 'Ekran görüntüleri depoya eklenmedi'
+          assert localized.get('tr', {}).get('icon'), 'Uygulama logosu depoya eklenmedi'
           PY
           ls -la public/fdroid/repo
           {

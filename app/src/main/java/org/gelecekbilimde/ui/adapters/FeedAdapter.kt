@@ -52,7 +52,7 @@ class FeedAdapter(
             if (item.type == FeedType.EVENT.value) {
                 val start = parseDate(item.eventStartAt)
                 val date = start?.let { SimpleDateFormat("d MMMM, HH:mm", Locale("tr")).format(it) }
-                val place = if (item.online == true) "Online" else item.eventCity
+                val place = if (item.online == true) "Çevrim içi" else item.eventCity
                 return listOfNotNull(date, place).joinToString(" · ")
             }
             val published = parseDate(item.publishedAt)?.let {
