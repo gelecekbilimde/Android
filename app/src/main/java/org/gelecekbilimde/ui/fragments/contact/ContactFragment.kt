@@ -1,6 +1,7 @@
 package org.gelecekbilimde.ui.fragments.contact
 
 import android.annotation.SuppressLint
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -43,7 +44,7 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
 
             verisonTextview.text = getString(R.string.version) + " " +  BuildConfig.VERSION_NAME
             donationCard.setOnClickListener {
-                UrlOpen(DONATION_URL)
+                showDonationOptions()
             }
             youtubeCard.setOnClickListener {
                 UrlOpen(YOUTUBE_URL)
@@ -64,10 +65,25 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
 
     }
 
+    /** Destek seçenekleri: Patreon, Kreosus ve sitedeki destek sayfası. */
+    private fun showDonationOptions() {
+        val options = listOf(
+            getString(R.string.donate_patreon) to PATREON_URL,
+            getString(R.string.donate_kreosus) to KREOSUS_URL,
+            getString(R.string.donate_website) to DONATION_URL
+        )
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.bizi_destekle)
+            .setItems(options.map { it.first }.toTypedArray()) { _, which -> UrlOpen(options[which].second) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     private fun UrlOpen(url: String) {
-        val i = Intent(Intent.ACTION_VIEW)
-        i.data = Uri.parse(url)
-        startActivity(i)
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: android.content.ActivityNotFoundException) {
+        }
     }
 
 }

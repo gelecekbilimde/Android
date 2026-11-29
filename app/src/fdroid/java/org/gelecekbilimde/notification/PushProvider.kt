@@ -33,6 +33,11 @@ object PushProvider {
     fun initialize(activity: Activity) {
         val context = activity.applicationContext
         if (!usesUnifiedPush) {
+            // Sunucu yokken UnifiedPush'a bildirim gönderen kimse yoktur; eski sürümden kalan
+            // (Sunup/ntfy listesinde boş duran) kaydı temizle.
+            if (UnifiedPush.getAckDistributor(context) != null || UnifiedPush.getSavedDistributor(context) != null) {
+                runCatching { UnifiedPush.unregister(context) }
+            }
             if (NotificationPreferences.wantsAnyNotification(context)) UpdateCheckWorker.schedule(context)
             return
         }

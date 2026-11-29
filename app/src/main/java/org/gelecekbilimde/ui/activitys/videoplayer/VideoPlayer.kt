@@ -45,6 +45,10 @@ class VideoPlayer : AppCompatActivity() {
         binding.backButton.setOnClickListener {
            finish()
         }
+        // LibreTube, NewPipe, YouTube veya tarayıcı: kullanıcı hangisini seçerse.
+        binding.openExternalButton.setOnClickListener {
+            currentVideoId?.let { openInOtherApp(it) }
+        }
 
         val sectionType = intent.extras?.getString("sectionType")
         val videoId = intent.extras?.getString("videoId")
@@ -76,8 +80,10 @@ class VideoPlayer : AppCompatActivity() {
     }
 
     private var isInitialized = false
+    private var currentVideoId: String? = null
 
     private fun initVideo(videoId: String) {
+        currentVideoId = videoId
         // Veritabanı güncellendikçe LiveData tekrar tetiklenebilir; oynatıcı yalnızca bir kez başlatılır.
         if (isInitialized) return
         isInitialized = true
@@ -100,10 +106,7 @@ class VideoPlayer : AppCompatActivity() {
                     override fun onError(youTubePlayer: YouTubePlayer, error: PlayerConstants.PlayerError) {
                         // Gömülü oynatma engellenirse (ör. video sahibi izin vermiyorsa) siyah ekranda bırakma.
                         Toast.makeText(applicationContext, getString(R.string.video_open_externally), Toast.LENGTH_LONG).show()
-                        try {
-                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=$videoId")))
-                        } catch (_: ActivityNotFoundException) {
-                        }
+                        openInOtherApp(videoId)
                         finish()
                     }
                 }, iFramePlayerOptions)
@@ -112,6 +115,19 @@ class VideoPlayer : AppCompatActivity() {
                 Toast.makeText(applicationContext, getString(R.string.alert_error), Toast.LENGTH_SHORT).show()
                 finish()
             }
+        }
+    }
+
+    /**
+     * Videoyu cihazdaki başka bir uygulamada açar. YouTube yüklü olmayan (ör. LibreTube, NewPipe
+     * kullanan) cihazlarda da çalışsın diye her seferinde seçim penceresi gösterilir.
+     */
+    private fun openInOtherApp(videoId: String) {
+        val view = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=$videoId"))
+        try {
+            startActivity(Intent.createChooser(view, getString(R.string.video_open_in_other_app)))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(applicationContext, getString(R.string.alert_error), Toast.LENGTH_SHORT).show()
         }
     }
 

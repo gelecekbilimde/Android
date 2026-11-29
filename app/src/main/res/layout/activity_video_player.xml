@@ -23,4 +23,18 @@
         android:src="@drawable/baseline_arrow_back_white_24dp"
         app:tint="@color/color_primary_dark" />
 
+    <ImageButton
+        android:id="@+id/open_external_button"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/button_background"
+        android:contentDescription="@string/video_open_in_other_app"
+        android:padding="8dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_open_in_new_24"
+        app:tint="@color/color_primary_dark" />
+
 </RelativeLayout>

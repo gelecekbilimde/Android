@@ -1,6 +1,9 @@
 package org.gelecekbilimde.di
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import org.gelecekbilimde.data.remote.AppApi
+import org.gelecekbilimde.data.remote.GoogleApiAppIdentityInterceptor
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -26,13 +29,16 @@ object ApiModule {
     @Provides
     @Singleton
     fun provideLoggingInterceptor(): HttpLoggingInterceptor{
-        return HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
+        // Yayın sürümünde istek ayrıntıları (API anahtarı içeren adresler) loglanmaz.
+        val level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
+        return HttpLoggingInterceptor().setLevel(level)
     }
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(logging: HttpLoggingInterceptor): OkHttpClient{
+    fun provideOkHttpClient(logging: HttpLoggingInterceptor, @ApplicationContext context: Context): OkHttpClient{
         return OkHttpClient.Builder()
+            .addInterceptor(GoogleApiAppIdentityInterceptor(context))
             .addInterceptor(logging)
             .build()
     }
