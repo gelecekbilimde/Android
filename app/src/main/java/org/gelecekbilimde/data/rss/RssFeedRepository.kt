@@ -1,0 +1,126 @@
+package org.gelecekbilimde.data.rss
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.gelecekbilimde.data.feed.FeedFilters
+import org.gelecekbilimde.data.feed.FeedItem
+import org.gelecekbilimde.data.feed.FeedOption
+import org.gelecekbilimde.data.feed.FeedQuery
+import java.io.IOException
+import java.util.Locale
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Backend adresi yokken bilim akışını kaynakların RSS/Atom akışlarından doğrudan, cihazda oluşturur.
+ * Sonuçlar 10 dakika önbellekte tutulur; filtreleme ve sayfalama cihazda yapılır.
+ */
+@Singleton
+class RssFeedRepository @Inject constructor(okHttpClient: OkHttpClient) {
+
+    private val client = okHttpClient.newBuilder()
+        .callTimeout(20, TimeUnit.SECONDS)
+        .build()
+
+    private val mutex = Mutex()
+    private var cache: List<FeedItem> = emptyList()
+    private var cachedAt = 0L
+
+    /** Tüm kaynaklardan öğeler (en yeni önce). Hiçbir kaynağa ulaşılamazsa IOException fırlatır. */
+    suspend fun items(forceRefresh: Boolean = false): List<FeedItem> = mutex.withLock {
+        if (!forceRefresh && cache.isNotEmpty() && System.currentTimeMillis() - cachedAt < CACHE_MILLIS) {
+            return cache
+        }
+        val results = coroutineScope {
+            RssSources.ALL.map { source -> async(Dispatchers.IO) { runCatching { fetch(source) } } }.awaitAll()
+        }
+        if (results.all { it.isFailure }) {
+            throw IOException("Hiçbir akış kaynağına ulaşılamadı", results.firstOrNull()?.exceptionOrNull())
+        }
+        cache = results.flatMap { it.getOrDefault(emptyList()) }
+            .distinctBy { it.url }
+            .sortedByDescending { it.publishedAt.orEmpty() }
+        cachedAt = System.currentTimeMillis()
+        cache
+    }
+
+    suspend fun search(query: FeedQuery, forceRefresh: Boolean = false): List<FeedItem> {
+        val search = query.search?.trim()?.lowercase(TURKISH)?.takeIf { it.isNotEmpty() }
+        return items(forceRefresh).filter { item ->
+            (query.type.value == null || item.type == query.type.value) &&
+                (query.category.isNullOrEmpty() || item.category == query.category) &&
+                (query.language.isNullOrEmpty() || item.language == query.language) &&
+                (search == null || item.title.lowercase(TURKISH).contains(search) ||
+                    item.summary.orEmpty().lowercase(TURKISH).contains(search))
+        }
+    }
+
+    /** Gelecek Bilimde YouTube kanalının son videoları (RSS, API anahtarı gerektirmez; en fazla 15 video). */
+    suspend fun youtubeVideos(): List<RssEntry> = withContext(Dispatchers.IO) {
+        val request = Request.Builder().url(RssSources.YOUTUBE_FEED_URL).header("User-Agent", USER_AGENT).build()
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw IOException("YouTube RSS: HTTP ${response.code}")
+            RssParser.parse(response.body?.byteStream() ?: throw IOException("YouTube RSS: empty body"))
+                .filter { it.videoId != null }
+        }
+    }
+
+    fun filters(): FeedFilters = FeedFilters(
+        categories = RssCategory.values().map { FeedOption(it.name, it.label) },
+        languages = RssSources.LANGUAGE_LABELS.map { (code, label) -> FeedOption(code, label) },
+        eventCities = emptyList()
+    )
+
+    private suspend fun fetch(source: RssSource): List<FeedItem> = withContext(Dispatchers.IO) {
+        val request = Request.Builder()
+            .url(source.url)
+            .header("User-Agent", USER_AGENT)
+            .header("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8")
+            .build()
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw IOException("${source.name}: HTTP ${response.code}")
+            val body = response.body ?: throw IOException("${source.name}: empty body")
+            RssParser.parse(body.byteStream()).take(MAX_ITEMS_PER_SOURCE).map { entry -> toItem(source, entry) }
+        }
+    }
+
+    private fun toItem(source: RssSource, entry: RssEntry): FeedItem {
+        val category = RssCategory.categorize(
+            listOf(entry.title, entry.summary.orEmpty(), entry.categories.joinToString(" ")).joinToString(" "),
+            RssCategory.of(source.defaultCategory)
+        )
+        val image = entry.imageUrl ?: entry.videoId?.let { "https://i.ytimg.com/vi/$it/hqdefault.jpg" }
+        return FeedItem(
+            id = entry.link,
+            type = source.type,
+            title = entry.title,
+            summary = entry.summary,
+            url = entry.link,
+            imageUrl = image,
+            language = source.language,
+            category = category.name,
+            categoryLabel = category.label,
+            sourceName = source.name,
+            publishedAt = RssParser.formatIso(entry.published),
+            eventStartAt = null,
+            eventEndAt = null,
+            eventCity = null,
+            online = null
+        )
+    }
+
+    companion object {
+        private const val CACHE_MILLIS = 10 * 60 * 1000L
+        private const val MAX_ITEMS_PER_SOURCE = 40
+        private val TURKISH = Locale("tr")
+        const val USER_AGENT = "Mozilla/5.0 (Linux; Android 14) GelecekBilimde/2.3 (+https://www.gelecekbilimde.net)"
+    }
+}
