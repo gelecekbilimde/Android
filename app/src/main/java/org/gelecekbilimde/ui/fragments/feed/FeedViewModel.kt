@@ -12,11 +12,13 @@ import org.gelecekbilimde.data.feed.FeedApi
 import org.gelecekbilimde.data.feed.FeedFilters
 import org.gelecekbilimde.data.feed.FeedItem
 import org.gelecekbilimde.data.feed.FeedQuery
+import org.gelecekbilimde.data.rss.RssFeedRepository
 import javax.inject.Inject
 
 @HiltViewModel
 class FeedViewModel @Inject constructor(
-    private val feedApi: FeedApi
+    private val feedApi: FeedApi,
+    private val rssFeedRepository: RssFeedRepository
 ) : ViewModel() {
 
     sealed class State {
@@ -40,13 +42,18 @@ class FeedViewModel @Inject constructor(
     private var totalPages = 1
     private var loadJob: Job? = null
 
+    /** Backend adresi tanımlıysa akış backend'den, değilse kaynakların RSS akışlarından cihazda oluşturulur. */
     val isConfigured: Boolean get() = BuildConfig.FEED_API_BASE_URL.isNotBlank()
 
     fun start() {
         if (_state.value == null) reload()
-        if (_filters.value == null && isConfigured) {
-            viewModelScope.launch {
-                runCatching { feedApi.getFilters().result }.getOrNull()?.let { _filters.value = it }
+        if (_filters.value == null) {
+            if (isConfigured) {
+                viewModelScope.launch {
+                    runCatching { feedApi.getFilters().result }.getOrNull()?.let { _filters.value = it }
+                }
+            } else {
+                _filters.value = rssFeedRepository.filters()
             }
         }
     }
@@ -58,10 +65,6 @@ class FeedViewModel @Inject constructor(
     }
 
     fun reload() {
-        if (!isConfigured) {
-            _state.value = State.Error("Akış sunucusu adresi yapılandırılmamış (FEED_API_BASE_URL).")
-            return
-        }
         loadJob?.cancel()
         items.clear()
         page = 1
@@ -81,6 +84,10 @@ class FeedViewModel @Inject constructor(
     private fun load(requestedPage: Int) {
         loadJob = viewModelScope.launch {
             try {
+                if (!isConfigured) {
+                    loadFromRss(requestedPage)
+                    return@launch
+                }
                 val result = feedApi.getFeed(
                     type = query.type.value,
                     category = query.category,
@@ -105,5 +112,29 @@ class FeedViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /** RSS kipi: tüm sonuçlar cihazda filtrelenir, 20'şerli sayfalar halinde gösterilir. */
+    private suspend fun loadFromRss(requestedPage: Int) {
+        val all = rssFeedRepository.search(query, forceRefresh = requestedPage == 1 && items.isEmpty() && userRefreshed)
+        userRefreshed = false
+        totalPages = maxOf(1, (all.size + PAGE_SIZE - 1) / PAGE_SIZE)
+        page = requestedPage
+        val newItems = all.drop((requestedPage - 1) * PAGE_SIZE).take(PAGE_SIZE)
+            .filter { new -> items.none { it.id == new.id } }
+        items.addAll(newItems)
+        _state.value = if (items.isEmpty()) State.Empty else State.Content(items.toList(), isLoadingMore = false)
+    }
+
+    /** Hata mesajına dokunarak yeniden denemede önbellek atlanır. */
+    private var userRefreshed = false
+
+    fun refresh() {
+        userRefreshed = true
+        reload()
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 20
     }
 }

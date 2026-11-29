@@ -178,6 +178,8 @@ dependencies {
 
     // UnifiedPush (Sunup, ntfy, NextPush…) – yalnızca fdroid sürümünde
     "fdroidImplementation"(libs.unifiedpush.connector)
+    // Sunucusuz bildirim kipi: periyodik YouTube RSS / Kick kontrolü
+    "fdroidImplementation"(libs.androidx.work.runtime)
 
     implementation(project(":smoothbottombar"))
 

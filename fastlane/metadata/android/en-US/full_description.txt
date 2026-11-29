@@ -8,4 +8,4 @@ The official app of Gelecek Bilimde, a Turkish popular science community (conten
 </ul>
 
 <b>Notifications (F-Droid version)</b>
-This version does not use Google services. Notifications are delivered via UnifiedPush: install a distributor app such as Sunup, ntfy or NextPush, then save your notification preferences in the app.
+This version does not use Google services. When notifications are enabled, the app itself checks for new videos and Kick live streams about every 15 minutes; no extra app is needed. The Science Feed and videos come directly from the sources' public RSS feeds.

@@ -125,7 +125,7 @@ class FeedFragment : Fragment(R.layout.fragment_feed) {
                 adapter.submitList(emptyList())
                 binding.message.text = state.message
                 binding.message.visibility = View.VISIBLE
-                binding.message.setOnClickListener { viewModel.reload() }
+                binding.message.setOnClickListener { viewModel.refresh() }
             }
         }
     }

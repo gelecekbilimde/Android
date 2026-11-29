@@ -8,14 +8,17 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.util.Log
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.gelecekbilimde.BuildConfig
 import org.gelecekbilimde.R
 import org.unifiedpush.android.connector.UnifiedPush
 import java.util.concurrent.Executors
 
 /**
- * F-Droid sürümü: bildirimler Google servisleri olmadan UnifiedPush üzerinden gelir.
- * Kullanıcı cihazına bir dağıtıcı (Sunup, ntfy, NextPush…) kurar; uygulama ona kaydolur ve
- * aldığı uç noktayı backend'e bildirir. (play sürümünde aynı adlı nesne FCM kullanır.)
+ * F-Droid sürümü: bildirimler Google servisleri olmadan gelir. İki kip vardır:
+ * - Backend adresi (FEED_API_BASE_URL) tanımlıysa UnifiedPush: kullanıcı cihazına bir dağıtıcı
+ *   (Sunup, ntfy, NextPush…) kurar; uygulama ona kaydolur ve uç noktayı backend'e bildirir.
+ * - Tanımlı değilse sunucusuz kip: [UpdateCheckWorker] 15 dakikada bir YouTube RSS ve Kick'i kontrol eder.
+ * (play sürümünde aynı adlı nesne FCM kullanır.)
  */
 object PushProvider {
 
@@ -23,15 +26,26 @@ object PushProvider {
     private const val SUNUP_URL = "https://f-droid.org/packages/org.unifiedpush.distributor.sunup/"
     private val executor = Executors.newSingleThreadExecutor()
 
+    /** Backend yoksa UnifiedPush'a kayıt edilecek bir sunucu da yoktur; cihaz kendisi kontrol eder. */
+    private val usesUnifiedPush: Boolean get() = BuildConfig.FEED_API_BASE_URL.isNotBlank()
+
     /** Daha önce bir dağıtıcı seçildiyse kaydı tazeler (uç nokta değişmiş olabilir). Soru sormaz. */
     fun initialize(activity: Activity) {
         val context = activity.applicationContext
+        if (!usesUnifiedPush) {
+            if (NotificationPreferences.wantsAnyNotification(context)) UpdateCheckWorker.schedule(context)
+            return
+        }
         if (NotificationPreferences.wantsAnyNotification(context) && UnifiedPush.getAckDistributor(context) != null) {
             register(context)
         }
     }
 
     fun sync(context: Context, topics: Map<String, Boolean>) {
+        if (!usesUnifiedPush) {
+            if (topics.values.any { it }) UpdateCheckWorker.schedule(context) else UpdateCheckWorker.cancel(context)
+            return
+        }
         if (topics.values.none { it }) {
             // Tüm bildirimler kapatıldı: backend aboneliğini ve dağıtıcı kaydını sil.
             UnifiedPushBackend.upload(context, topics)
@@ -45,6 +59,10 @@ object PushProvider {
 
     /** Kullanıcı bildirimleri açtığında: dağıtıcı seç (gerekirse sor) ve kaydol. */
     fun onNotificationsEnabled(activity: Activity) {
+        if (!usesUnifiedPush) {
+            UpdateCheckWorker.schedule(activity.applicationContext)
+            return
+        }
         UnifiedPush.tryUseCurrentOrDefaultDistributor(activity) { success ->
             if (success) {
                 register(activity.applicationContext)

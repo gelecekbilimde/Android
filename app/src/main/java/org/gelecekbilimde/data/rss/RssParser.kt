@@ -1,0 +1,164 @@
+package org.gelecekbilimde.data.rss
+
+import androidx.core.text.HtmlCompat
+import org.xmlpull.v1.XmlPullParser
+import org.xmlpull.v1.XmlPullParserFactory
+import java.io.InputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
+/** RSS 2.0 / Atom kaydı (YouTube kanal akışı dahil). */
+data class RssEntry(
+    val title: String,
+    val link: String,
+    val summary: String?,
+    val imageUrl: String?,
+    val published: Date?,
+    /** Yalnızca YouTube akışlarında: <yt:videoId> */
+    val videoId: String? = null,
+    val categories: List<String> = emptyList()
+)
+
+/** Bağımlılıksız, hataya dayanıklı RSS/Atom ayrıştırıcı. */
+object RssParser {
+
+    fun parse(input: InputStream): List<RssEntry> {
+        val parser = XmlPullParserFactory.newInstance().apply { isNamespaceAware = false }.newPullParser()
+        parser.setInput(input, null)
+
+        val entries = mutableListOf<RssEntry>()
+        var inItem = false
+        var title: String? = null
+        var link: String? = null
+        var summary: String? = null
+        var image: String? = null
+        var date: String? = null
+        var videoId: String? = null
+        val categories = mutableListOf<String>()
+
+        var event = parser.eventType
+        while (event != XmlPullParser.END_DOCUMENT) {
+            val name = parser.name?.lowercase(Locale.ROOT)
+            when (event) {
+                XmlPullParser.START_TAG -> when {
+                    name == "item" || name == "entry" -> {
+                        inItem = true
+                        title = null; link = null; summary = null; image = null; date = null; videoId = null
+                        categories.clear()
+                    }
+                    !inItem -> Unit
+                    name == "title" -> title = readText(parser)
+                    name == "link" -> {
+                        // Atom: <link rel="alternate" href="…"/>, RSS: <link>…</link>
+                        val href = parser.getAttributeValue(null, "href")
+                        val rel = parser.getAttributeValue(null, "rel")
+                        if (href != null) {
+                            if (link == null || rel == null || rel == "alternate") link = href
+                        } else {
+                            readText(parser).takeIf { it.isNotBlank() }?.let { link = it }
+                        }
+                    }
+                    name == "description" || name == "summary" || name == "content:encoded" ||
+                        name == "media:description" || (name == "content" && summary == null) -> {
+                        val text = readText(parser)
+                        if (summary.isNullOrBlank()) summary = text
+                        if (image == null) image = firstImage(text)
+                    }
+                    name == "pubdate" || name == "published" || name == "dc:date" ||
+                        (name == "updated" && date == null) -> date = readText(parser)
+                    name == "yt:videoid" -> videoId = readText(parser)
+                    name == "category" -> {
+                        (parser.getAttributeValue(null, "term") ?: readText(parser))
+                            .takeIf { it.isNotBlank() }?.let { categories.add(it) }
+                    }
+                    name == "media:thumbnail" || name == "media:content" || name == "enclosure" -> {
+                        val url = parser.getAttributeValue(null, "url")
+                        val type = parser.getAttributeValue(null, "type")
+                        if (url != null && image == null && (type == null || type.startsWith("image"))) image = url
+                    }
+                }
+                XmlPullParser.END_TAG -> if (name == "item" || name == "entry") {
+                    inItem = false
+                    val itemLink = link?.trim()
+                    val itemTitle = title?.let(::cleanText)
+                    if (!itemLink.isNullOrBlank() && !itemTitle.isNullOrBlank()) {
+                        entries.add(
+                            RssEntry(
+                                title = itemTitle,
+                                link = itemLink,
+                                summary = summary?.let(::cleanText)?.let { truncate(it, 300) }?.takeIf { it.isNotBlank() },
+                                imageUrl = image,
+                                published = parseDate(date),
+                                videoId = videoId,
+                                categories = categories.toList()
+                            )
+                        )
+                    }
+                }
+            }
+            event = parser.next()
+        }
+        return entries
+    }
+
+    /** Etiketin metnini okur; iç içe etiketler (ör. XHTML içerik) atlanır. */
+    private fun readText(parser: XmlPullParser): String {
+        val builder = StringBuilder()
+        var depth = 1
+        while (depth > 0) {
+            when (parser.next()) {
+                XmlPullParser.TEXT, XmlPullParser.CDSECT -> builder.append(parser.text)
+                XmlPullParser.START_TAG -> depth++
+                XmlPullParser.END_TAG -> depth--
+                XmlPullParser.END_DOCUMENT -> return builder.toString()
+            }
+        }
+        return builder.toString()
+    }
+
+    private val IMG = Regex("<img[^>]+src=[\"']([^\"']+)[\"']", RegexOption.IGNORE_CASE)
+
+    private fun firstImage(html: String): String? = IMG.find(html)?.groupValues?.get(1)?.takeIf { it.startsWith("http") }
+
+    fun cleanText(html: String): String =
+        HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY).toString()
+            .replace('￼', ' ')
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
+    private fun truncate(text: String, max: Int): String =
+        if (text.length <= max) text else text.substring(0, max).substringBeforeLast(' ').trimEnd() + "…"
+
+    private val DATE_PATTERNS = listOf(
+        "EEE, dd MMM yyyy HH:mm:ss Z",
+        "EEE, dd MMM yyyy HH:mm:ss zzz",
+        "dd MMM yyyy HH:mm:ss Z",
+        "yyyy-MM-dd'T'HH:mm:ssXXX",
+        "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+        "yyyy-MM-dd'T'HH:mm:ss'Z'",
+        "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+        "yyyy-MM-dd"
+    )
+
+    fun parseDate(value: String?): Date? {
+        val text = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        for (pattern in DATE_PATTERNS) {
+            // "XXX" API 24 öncesinde desteklenmez; oluşturma da runCatching içinde.
+            runCatching {
+                val format = SimpleDateFormat(pattern, Locale.US).apply {
+                    isLenient = false
+                    if (pattern.endsWith("'Z'") || pattern == "yyyy-MM-dd") timeZone = TimeZone.getTimeZone("UTC")
+                }
+                return format.parse(text)
+            }
+        }
+        return null
+    }
+
+    /** Akış ekranının beklediği UTC ISO-8601 biçimi. */
+    fun formatIso(date: Date?): String? = date?.let {
+        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(it)
+    }
+}

@@ -11,6 +11,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.launch
 import org.gelecekbilimde.BuildConfig
 import org.gelecekbilimde.data.entity.Video
+import org.gelecekbilimde.data.rss.RssFeedRepository
 import org.gelecekbilimde.repository.VideoRepository
 import org.gelecekbilimde.util.NetworkUtil
 import org.gelecekbilimde.util.StringExtension.Companion.htmlToString
@@ -25,7 +26,11 @@ import javax.inject.Inject
  */
 
 @HiltViewModel
-class VideosViewModel @Inject constructor(private val videoRepository: VideoRepository, @ApplicationContext private val context: Context) : ViewModel() {
+class VideosViewModel @Inject constructor(
+    private val videoRepository: VideoRepository,
+    private val rssFeedRepository: RssFeedRepository,
+    @ApplicationContext private val context: Context
+) : ViewModel() {
 
     var isProgressBarStatus: MutableLiveData<Boolean> = MutableLiveData()
     var totalResults: MutableLiveData<Int> = MutableLiveData()
@@ -48,7 +53,17 @@ class VideosViewModel @Inject constructor(private val videoRepository: VideoRepo
     private suspend fun safeArticleData(pageToken: String?, flush: Boolean) {
         try {
             if (NetworkUtil.hasInternetConnection(context)) {
+                if (!hasYoutubeApiKey) {
+                    // API anahtarı yok (ör. F-Droid derlemesi): kanalın herkese açık RSS akışını kullan.
+                    loadFromRss(pageToken, flush)
+                    return
+                }
                 val response = videoRepository.getVideos(BuildConfig.YOUTUBE_API_KEY, BuildConfig.PLAYLIST_ID, pageToken)
+                if (!response.isSuccessful && pageToken == null) {
+                    // Geçersiz/kısıtlı anahtar veya kota: RSS'e geç.
+                    loadFromRss(pageToken, flush)
+                    return
+                }
                 if (response.isSuccessful) {
                     response.body()?.let { resultResponse ->
                         nextPageToken = resultResponse.nextPageToken
@@ -94,6 +109,37 @@ class VideosViewModel @Inject constructor(private val videoRepository: VideoRepo
                 }
             }
         }
+    }
+
+
+    private val hasYoutubeApiKey: Boolean
+        get() = BuildConfig.YOUTUBE_API_KEY.isNotBlank() &&
+            BuildConfig.YOUTUBE_API_KEY !in setOf("not-configured", "ci-placeholder", "TODO")
+
+    /** RSS yalnızca son ~15 videoyu verir; sonraki sayfa yoktur. */
+    private suspend fun loadFromRss(pageToken: String?, flush: Boolean) {
+        if (pageToken != null) {
+            isProgressBarStatus.postValue(false)
+            return
+        }
+        val bookmarks = videoRepository.getBookmarkArticle()
+        val videos = rssFeedRepository.youtubeVideos().map { entry ->
+            val id = entry.videoId!!
+            Video(
+                videoId = id,
+                videoTitle = entry.title,
+                videoDescription = entry.summary,
+                videoUrl = "https://www.youtube.com/watch?v=$id",
+                videoThumbnailUrl = entry.imageUrl ?: "https://i.ytimg.com/vi/$id/hqdefault.jpg",
+                channelTitle = "Gelecek Bilimde",
+                isBookmark = id in bookmarks,
+                videoCreateAtDate = entry.published
+            )
+        }
+        nextPageToken = null
+        totalResults.postValue(videos.size)
+        videoRepository.flushArticleInsert(videos, flush)
+        isProgressBarStatus.postValue(false)
     }
 
 }

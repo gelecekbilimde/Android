@@ -50,7 +50,10 @@ Ortak kod `app/src/main`, sürüme özel kod `app/src/play` ve `app/src/fdroid` 
 
 - Kullanıcı bildirimleri açınca uygulama cihazdaki UnifiedPush dağıtıcısına kaydolur (birden fazlaysa sorar, hiç yoksa Sunup'u kurmayı önerir).
 - Dağıtıcının verdiği uç nokta ve Web Push anahtarları backend'e (`FEED_API_BASE_URL` + `api/v1/push/unifiedpush`) konu tercihleriyle kaydedilir. Backend, YouTube/Kick bildirimlerini FCM'e ek olarak bu uç noktalara şifreli Web Push (RFC 8291 + VAPID) ile gönderir.
-- Bu yüzden F-Droid sürümünde **`FEED_API_BASE_URL` tanımlı olmalıdır**.
+- **Backend adresi yoksa** (`FEED_API_BASE_URL` boş) uygulama sunucusuz çalışır:
+  - Bilim Akışı kaynakların RSS/Atom akışlarından cihazda oluşturulur (`data/rss`, kaynak listesi backend ile aynı).
+  - `YOUTUBE_API_KEY` yoksa veya çalışmazsa Videolar sekmesi kanalın RSS akışını kullanır (son ~15 video).
+  - F-Droid sürümünde bildirimler `UpdateCheckWorker` ile ~15 dakikada bir YouTube RSS ve Kick kontrol edilerek gösterilir (UnifiedPush/dağıtıcı gerekmez).
 - Mağaza metinleri ve ekran görüntüleri `fastlane/metadata/android` altında (F-Droid bunları otomatik okur). F-Droid'e gönderilecek tarif taslağı: `docs/fdroid/com.teyyihan.gelecekbilimde.yml`.
 
 ## Kendi F-Droid depomuz
