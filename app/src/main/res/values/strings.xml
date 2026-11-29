@@ -56,4 +56,7 @@
     <string name="browser_share">Paylaş</string>
     <string name="browser_close">Kapat</string>
     <string name="browser_refresh">Yenile</string>
+    <string name="donate_patreon">Patreon</string>
+    <string name="donate_kreosus">Kreosus</string>
+    <string name="donate_website">Web sitemizden destek ol</string>
 </resources>

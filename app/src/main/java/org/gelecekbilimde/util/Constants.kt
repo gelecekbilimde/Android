@@ -9,6 +9,8 @@ package org.gelecekbilimde.util
 
 const val PER_PAGE = 10
 const val DONATION_URL = "https://gelecekbilimde.net/destekol/"
+const val PATREON_URL = "https://www.patreon.com/cw/gelecekbilimde"
+const val KREOSUS_URL = "https://kreosus.com/gelecek_bilimde/about"
 const val TWITCH_URL = "https://twitch.tv/gelecekbilimde"
 const val YOUTUBE_URL = "https://youtube.com/gelecekbilimde"
 const val TWITTER_URL = "https://www.twitter.com/gelecekbilimde"
