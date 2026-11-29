@@ -13,6 +13,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+APK_PATH="$(realpath "$APK_PATH")"
+KEYSTORE="$(realpath "$KEYSTORE")"
 KEY_ALIAS="${KEY_ALIAS:-gelecekbilimde}"
 OUTPUT_DIR="$(realpath -m "${OUTPUT_DIR:-public}")"
 APP_ID="com.teyyihan.gelecekbilimde"
