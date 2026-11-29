@@ -13,13 +13,20 @@ import com.google.firebase.messaging.FirebaseMessaging
 import org.gelecekbilimde.R
 
 /**
- * YouTube bildirim tercihleri. Seçimler cihazda saklanır ve FCM konu
+ * Bildirim tercihleri (YouTube yeni videolar, Kick ve YouTube canlı yayınlar). Seçimler cihazda saklanır ve FCM konu
  * aboneliklerine yansıtılır; backend bu konulara bildirim gönderir.
  */
 object NotificationPreferences {
 
     const val TOPIC_NEW_VIDEO = "youtube-yeni-video"
     const val TOPIC_LIVE_STREAM = "youtube-canli-yayin"
+    const val TOPIC_KICK_LIVE_STREAM = "kick-canli-yayin"
+
+    /** Bildirime tıklanınca açılmasına izin verilen adresler. */
+    private val ALLOWED_URL_PREFIXES = listOf(
+        "https://www.youtube.com/",
+        "https://kick.com/"
+    )
 
     private const val PREFS = "notification_preferences"
     private const val KEY_HAS_CHOSEN = "has_chosen"
@@ -47,8 +54,15 @@ object NotificationPreferences {
     fun syncTopics(context: Context) {
         if (!hasChosen(context)) return
         setSubscription(TOPIC_NEW_VIDEO, newVideos(context))
+        // "Canlı yayınlar" tercihi hem Kick hem YouTube yayınlarını kapsar; böylece
+        // daha önce seçim yapmış kullanıcılar da Kick bildirimlerini otomatik alır.
         setSubscription(TOPIC_LIVE_STREAM, liveStreams(context))
+        setSubscription(TOPIC_KICK_LIVE_STREAM, liveStreams(context))
     }
+
+    /** Bildirimdeki adres YouTube videosu ya da Kick yayınıysa true. */
+    fun isOpenableUrl(url: String?): Boolean =
+        url != null && ALLOWED_URL_PREFIXES.any { url.startsWith(it) }
 
     /**
      * Tercih penceresini gösterir. [isOnboarding] true ise "Şimdi değil" seçeneği

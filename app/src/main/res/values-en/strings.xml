@@ -1,11 +1,11 @@
 <resources>
     <string name="app_name">Gelecek Bilimde</string>
-    <string name="notification_dialog_title">YouTube notifications</string>
-    <string name="notification_new_videos">New videos</string>
-    <string name="notification_live_streams">Live streams</string>
+    <string name="notification_dialog_title">Notification preferences</string>
+    <string name="notification_new_videos">New YouTube videos</string>
+    <string name="notification_live_streams">Live streams (Kick and YouTube)</string>
     <string name="notification_dialog_save">Save</string>
     <string name="notification_dialog_not_now">Not now</string>
-    <string name="notification_settings">YouTube notifications</string>
+    <string name="notification_settings">Notification preferences</string>
     <string name="feed_tab">Feed</string>
     <string name="feed_title">Science Feed</string>
     <string name="feed_filters">Filters</string>
