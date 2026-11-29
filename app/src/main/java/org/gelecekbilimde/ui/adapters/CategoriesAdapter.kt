@@ -53,7 +53,7 @@ class CategoriesAdapter(var context: Context, var itemClickListener: ItemClickLi
         itemCategoriesBinding.apply {
             categoryName.text = categoriesItem.categoryName
 
-            if (categoriesItem.categoryName == "All Article") {
+            if (categoriesItem.categoryId == 0 || categoriesItem.categoryName == "All Article") {
                 categoryCount.visibility = View.GONE
             } else {
                 categoryCount.visibility = View.VISIBLE

@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="unifiedpush_choose_distributor">Which app should deliver notifications?</string>
-    <string name="unifiedpush_no_distributor_title">Notification app required</string>
-    <string name="unifiedpush_no_distributor_message">This version does not use Google services. To receive notifications, install a UnifiedPush app such as Sunup, ntfy or NextPush, then save your notification preferences again.</string>
-    <string name="unifiedpush_install_sunup">Install Sunup</string>
-</resources>

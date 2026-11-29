@@ -1,0 +1,1 @@
+Uygulama tamamen Türkçe. Videolar sekmesinde yükleniyor göstergesinin takılı kalması düzeltildi.

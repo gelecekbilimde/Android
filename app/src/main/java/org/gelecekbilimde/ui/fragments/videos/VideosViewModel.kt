@@ -92,20 +92,22 @@ class VideosViewModel @Inject constructor(
 
                         videoRepository.flushArticleInsert(tempList.toList(), flush)
                         isProgressBarStatus.postValue(false)
-                    }
+                    } ?: isProgressBarStatus.postValue(false)
+                } else {
+                    isProgressBarStatus.postValue(false)
                 }
             } else {
                 isProgressBarStatus.postValue(false)
-                Toast.makeText(context, "No Internet Connection", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "İnternet bağlantısı yok", Toast.LENGTH_SHORT).show()
             }
         } catch (ex: Exception) {
             isProgressBarStatus.postValue(false)
             when (ex) {
                 is IOException -> {
-                    Toast.makeText(context, "IOException: " + ex.message, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Bağlantı hatası, lütfen tekrar deneyin", Toast.LENGTH_SHORT).show()
                 }
                 else -> {
-                    Toast.makeText(context, "Exception: " + ex.message, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Bir hata oluştu, lütfen tekrar deneyin", Toast.LENGTH_SHORT).show()
                 }
             }
         }
