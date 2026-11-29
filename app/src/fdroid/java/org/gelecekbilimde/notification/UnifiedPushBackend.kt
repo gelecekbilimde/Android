@@ -28,7 +28,7 @@ internal object UnifiedPushBackend {
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     private fun baseUrl(): String? {
-        val configured = BuildConfig.FEED_API_BASE_URL.trim()
+        val configured = BuildConfig.PUSH_API_BASE_URL.trim().ifEmpty { BuildConfig.FEED_API_BASE_URL.trim() }
         if (configured.isEmpty()) return null
         return if (configured.endsWith("/")) configured else "$configured/"
     }
@@ -88,7 +88,7 @@ internal object UnifiedPushBackend {
 
     private fun request(method: String, path: String, body: JSONObject?): String? {
         val base = baseUrl() ?: run {
-            Log.w(TAG, "FEED_API_BASE_URL is not configured, skipping UnifiedPush backend call")
+            Log.w(TAG, "PUSH_API_BASE_URL / FEED_API_BASE_URL is not configured, skipping UnifiedPush backend call")
             return null
         }
         var connection: HttpURLConnection? = null

@@ -11,6 +11,8 @@ CHANNEL_ID=
 PLAYLIST_ID=
 # Bilim akışı için Gelecek Bilimde backend adresi (isteğe bağlı)
 FEED_API_BASE_URL=
+# F-Droid: anlık bildirim servisi (backend/push-worker) adresi (isteğe bağlı)
+PUSH_API_BASE_URL=
 
 # İsteğe bağlı: release imzası. Tanımlanmazsa release build imzasız üretilir.
 # Yol proje köküne göredir; .jks dosyası git'e eklenmez.
