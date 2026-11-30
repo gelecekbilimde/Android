@@ -154,8 +154,6 @@ class ArticleDetailFragment : Fragment(R.layout.fragment_detail_article), Reader
                     loading.visibility = View.GONE
                     pageReady = true
                     appendSourcesIfReady()
-                    // Test sürümü: görsel raporu (sayfa yüklendikten birkaç saniye sonra).
-                    if (BuildConfig.DEBUG) view.postDelayed({ view.evaluateJavascript("gbImageReport()", null) }, 6_000)
                 }
 
                 // Görselleri WebView yerine uygulama kendisi indirir (kapak görsellerini indiren yolla aynı).

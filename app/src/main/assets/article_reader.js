@@ -71,25 +71,6 @@
     if (id && id !== 'undefined') window.gbScrollTo(id);
   }, true);
 
-  // Test sürümünde (GB Test) görsel durumunu sayfanın sonuna yaz: hangi görsel yüklenmedi, neden.
-  window.gbImageReport = function () {
-    var imgs = document.querySelectorAll('img');
-    var lines = [];
-    for (var i = 0; i < imgs.length; i++) {
-      var im = imgs[i];
-      var cs = window.getComputedStyle(im);
-      var src = (im.currentSrc || im.getAttribute('src') || '').split('/').pop();
-      lines.push((i + 1) + ') ' + src + ' | yüklendi=' + (im.complete && im.naturalWidth > 0) +
-        ' doğal=' + im.naturalWidth + 'x' + im.naturalHeight + ' ekranda=' + im.offsetWidth + 'x' + im.offsetHeight +
-        ' display=' + cs.display + ' visibility=' + cs.visibility + ' opacity=' + cs.opacity +
-        (im.getAttribute('data-gb-error') ? ' HATA=' + im.getAttribute('data-gb-error') : ''));
-    }
-    var box = document.getElementById('gb-debug') || document.createElement('pre');
-    box.id = 'gb-debug';
-    box.style.cssText = 'white-space:pre-wrap;font-size:11px !important;border:1px dashed #888;padding:8px;margin-top:24px';
-    box.textContent = 'GB Test görsel raporu (' + navigator.userAgent.replace(/.*Chrome\//, 'Chrome ').split(' ').slice(0, 2).join(' ') + '):\n' + lines.join('\n');
-    document.body.appendChild(box);
-  };
   document.addEventListener('error', function (e) {
     var t = e.target;
     if (t && t.tagName === 'IMG') {
