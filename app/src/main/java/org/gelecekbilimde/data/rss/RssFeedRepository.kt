@@ -13,6 +13,7 @@ import org.gelecekbilimde.data.feed.FeedFilters
 import org.gelecekbilimde.data.feed.FeedItem
 import org.gelecekbilimde.data.feed.FeedOption
 import org.gelecekbilimde.data.feed.FeedQuery
+import org.gelecekbilimde.data.feed.FeedSource
 import java.io.IOException
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -58,6 +59,7 @@ class RssFeedRepository @Inject constructor(okHttpClient: OkHttpClient) {
             (query.type.value == null || item.type == query.type.value) &&
                 (query.category.isNullOrEmpty() || item.category == query.category) &&
                 (query.language.isNullOrEmpty() || item.language == query.language) &&
+                (item.sourceName !in query.excludedSources) &&
                 (search == null || item.title.lowercase(TURKISH).contains(search) ||
                     item.summary.orEmpty().lowercase(TURKISH).contains(search))
         }
@@ -76,7 +78,8 @@ class RssFeedRepository @Inject constructor(okHttpClient: OkHttpClient) {
     fun filters(): FeedFilters = FeedFilters(
         categories = RssCategory.values().map { FeedOption(it.name, it.label) },
         languages = RssSources.LANGUAGE_LABELS.map { (code, label) -> FeedOption(code, label) },
-        eventCities = emptyList()
+        eventCities = emptyList(),
+        sources = RssSources.ALL.map { FeedSource(null, it.name) }
     )
 
     private suspend fun fetch(source: RssSource): List<FeedItem> = withContext(Dispatchers.IO) {
@@ -121,7 +124,11 @@ class RssFeedRepository @Inject constructor(okHttpClient: OkHttpClient) {
             author = authorLine(entry.authors),
             notice = RssSources.noticeLabel(entry.title),
             authors = entry.authors.distinct().takeIf { it.isNotEmpty() }?.joinToString(", "),
-            content = RssSources.cleanSummary(entry.content)
+            content = RssSources.cleanSummary(entry.content),
+            paperInfo = if (source.categoryFromSource) {
+                listOfNotNull(RssSources.arxivId(entry.link), entry.categories.firstOrNull()).joinToString(" · ").takeIf { it.isNotEmpty() }
+            } else null,
+            comment = entry.comment
         )
     }
 

@@ -13,6 +13,13 @@ import org.gelecekbilimde.data.feed.FeedItem
 import org.gelecekbilimde.data.feed.FeedType
 import org.gelecekbilimde.databinding.ActivityFeedItemBinding
 import org.gelecekbilimde.ui.activitys.browser.InAppBrowserActivity
+import org.gelecekbilimde.ui.activitys.pdf.PdfViewerActivity
+import org.gelecekbilimde.data.paper.PaperStore
+import dagger.hilt.android.AndroidEntryPoint
+import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
@@ -22,8 +29,10 @@ import java.util.TimeZone
  * (arXiv'de özetin tamamı, bazı dergilerde yazının tamamı). Altta kaynağına, paylaşmaya ve tarayıcıya
  * giden düğmeler.
  */
+@AndroidEntryPoint
 class FeedItemActivity : AppCompatActivity() {
 
+    @Inject lateinit var paperStore: PaperStore
     private lateinit var binding: ActivityFeedItemBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,7 +50,10 @@ class FeedItemActivity : AppCompatActivity() {
         val authors = item.authors ?: item.author
         binding.authors.text = authors.orEmpty()
         binding.authors.visibility = if (authors.isNullOrBlank()) View.GONE else View.VISIBLE
-        binding.source.text = listOfNotNull(item.sourceName, formatDate(item.publishedAt)).joinToString(" · ")
+        binding.source.text = listOfNotNull(item.paperInfo, item.sourceName, formatDate(item.publishedAt)).joinToString(" · ")
+        binding.comment.text = item.comment.orEmpty()
+        binding.comment.visibility = if (item.comment.isNullOrBlank()) View.GONE else View.VISIBLE
+        setupDownload(item)
 
         val body = item.content ?: item.summary
         binding.body.text = body.orEmpty()
@@ -66,6 +78,49 @@ class FeedItemActivity : AppCompatActivity() {
                 InAppBrowserActivity.open(this, item.url, item.title)
             }
         }
+    }
+
+    /** Açık erişimli yayınlarda (arXiv, bioRxiv, medRxiv) PDF'i indirip uygulamada açar. */
+    private fun setupDownload(item: FeedItem) {
+        val available = PaperStore.pdfUrl(item.url) != null || paperStore.isDownloaded(item)
+        val visibility = if (available) View.VISIBLE else View.GONE
+        binding.downloadButton.visibility = visibility
+        binding.downloadNote.visibility = visibility
+        if (!available) {
+            binding.deleteDownloadButton.visibility = View.GONE
+            return
+        }
+        // İndirilebilen yayında asıl düğme indirme; kaynağa gitmek ikincil.
+        refreshDownloadState(item)
+        binding.downloadButton.setOnClickListener {
+            binding.downloadButton.isEnabled = false
+            binding.downloadButton.text = "İndiriliyor…"
+            lifecycleScope.launch {
+                val result = runCatching { paperStore.download(item) }
+                binding.downloadButton.isEnabled = true
+                refreshDownloadState(item)
+                result.onSuccess { PdfViewerActivity.open(this@FeedItemActivity, it, item.title) }
+                    .onFailure {
+                        Toast.makeText(
+                            this@FeedItemActivity,
+                            "İndirilemedi. İnternet bağlantını kontrol et ya da kaynağında oku.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+            }
+        }
+        binding.deleteDownloadButton.setOnClickListener {
+            paperStore.delete(item)
+            refreshDownloadState(item)
+        }
+    }
+
+    private fun refreshDownloadState(item: FeedItem) {
+        val downloaded = paperStore.isDownloaded(item)
+        binding.downloadButton.text = if (downloaded) "Oku (indirildi)" else "İndir ve oku"
+        binding.downloadNote.text =
+            if (downloaded) "Cihazında kayıtlı; çevrim dışı da açılır." else "Bir kez indirilir, çevrim dışı da açılır."
+        binding.deleteDownloadButton.visibility = if (downloaded) View.VISIBLE else View.GONE
     }
 
     private fun share(item: FeedItem) {

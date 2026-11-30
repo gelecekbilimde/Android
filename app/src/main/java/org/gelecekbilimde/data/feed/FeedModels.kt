@@ -39,7 +39,10 @@ data class FeedItem(
     val notice: String? = null,
     /** Okuma sayfası: tüm yazarlar ve paragraflı tam metin (yalnız RSS kipinde) */
     val authors: String? = null,
-    val content: String? = null
+    val content: String? = null,
+    /** Yayın künyesi, ör. "2611.35552 · astro-ph.GA" ve yazarın notu ("18 pages, 7 figures") */
+    val paperInfo: String? = null,
+    val comment: String? = null
 )
 
 @Keep
@@ -49,10 +52,17 @@ data class FeedOption(
 )
 
 @Keep
+data class FeedSource(
+    val id: String?,
+    val name: String
+)
+
+@Keep
 data class FeedFilters(
     val categories: List<FeedOption>?,
     val languages: List<FeedOption>?,
-    val eventCities: List<String>?
+    val eventCities: List<String>?,
+    val sources: List<FeedSource>? = null
 )
 
 /** Akış içerik türleri (backend'deki FeedItemType ile aynı). */
@@ -75,5 +85,9 @@ data class FeedQuery(
     val language: String? = null,
     val city: String? = null,
     val onlineOnly: Boolean = false,
-    val search: String? = null
+    val search: String? = null,
+    /** Akışta gösterilmeyecek kaynakların adları (boşsa tüm kaynaklar). Seçim cihazda saklanır. */
+    val excludedSources: Set<String> = emptySet(),
+    /** Yalnızca cihaza indirilen yayınlar (çevrim dışı çalışır). */
+    val downloadedOnly: Boolean = false
 )

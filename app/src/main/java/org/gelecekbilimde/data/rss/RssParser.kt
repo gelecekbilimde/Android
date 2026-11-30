@@ -22,7 +22,9 @@ data class RssEntry(
     /** Atom <author><name>, RSS <dc:creator> */
     val authors: List<String> = emptyList(),
     /** Okuma sayfası için paragrafları korunmuş tam metin (content:encoded, Atom content ya da özetin tamamı) */
-    val content: String? = null
+    val content: String? = null,
+    /** arXiv <arxiv:comment>: "Accepted for publication in …. 18 pages, 7 figures" */
+    val comment: String? = null
 )
 
 /** Bağımlılıksız, hataya dayanıklı RSS/Atom ayrıştırıcı. */
@@ -38,6 +40,7 @@ object RssParser {
         var link: String? = null
         var summary: String? = null
         var content: String? = null
+        var comment: String? = null
         var image: String? = null
         var date: String? = null
         var videoId: String? = null
@@ -51,7 +54,7 @@ object RssParser {
                 XmlPullParser.START_TAG -> when {
                     name == "item" || name == "entry" -> {
                         inItem = true
-                        title = null; link = null; summary = null; content = null; image = null; date = null; videoId = null
+                        title = null; link = null; summary = null; content = null; comment = null; image = null; date = null; videoId = null
                         categories.clear()
                         authors.clear()
                     }
@@ -80,6 +83,7 @@ object RssParser {
                     name == "pubdate" || name == "published" || name == "dc:date" ||
                         (name == "updated" && date == null) -> date = readText(parser)
                     name == "yt:videoid" -> videoId = readText(parser)
+                    name == "arxiv:comment" -> comment = cleanText(readText(parser)).takeIf { it.isNotBlank() }
                     name == "name" || name == "dc:creator" -> {
                         cleanText(readText(parser)).takeIf { it.isNotBlank() && it.length < 120 }?.let { authors.add(it) }
                     }
@@ -108,6 +112,7 @@ object RssParser {
                                 videoId = videoId,
                                 categories = categories.toList(),
                                 authors = authors.toList(),
+                                comment = comment,
                                 content = (content?.takeIf { it.isNotBlank() } ?: summary)
                                     ?.let(::cleanParagraphs)?.let { truncate(it, 20_000) }?.takeIf { it.isNotBlank() }
                             )

@@ -87,6 +87,11 @@ object RssSources {
         }
     }
 
+    private val ARXIV_ID = Regex("arxiv\\.org/abs/([^?#]+?)(v\\d+)?$", RegexOption.IGNORE_CASE)
+
+    /** "https://arxiv.org/abs/2611.35552v1" → "2611.35552" */
+    fun arxivId(url: String): String? = ARXIV_ID.find(url)?.groupValues?.get(1)
+
     /** Dergilerin düzeltme ve geri çekme duyuruları; akışta etiketle gösterilir. */
     private val RETRACTION = Regex(
         "^(retraction note|retraction:|retracted article|expression of concern|editorial expression of concern)",

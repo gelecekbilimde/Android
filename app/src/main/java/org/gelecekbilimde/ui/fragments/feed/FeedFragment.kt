@@ -70,11 +70,12 @@ class FeedFragment : Fragment(R.layout.fragment_feed) {
                 id = View.generateViewId()
                 text = type.label
                 isCheckable = true
-                isChecked = type == viewModel.query.type
+                isChecked = type == viewModel.query.type && !viewModel.query.downloadedOnly
                 setOnClickListener {
                     viewModel.updateQuery(
                         viewModel.query.copy(
                             type = type,
+                            downloadedOnly = false,
                             // Şehir/online filtreleri yalnızca etkinliklerde anlamlı.
                             city = if (type == FeedType.EVENT) viewModel.query.city else null,
                             onlineOnly = type == FeedType.EVENT && viewModel.query.onlineOnly
@@ -84,6 +85,20 @@ class FeedFragment : Fragment(R.layout.fragment_feed) {
             }
             binding.typeChips.addView(chip)
         }
+        // Cihaza indirilen yayınlar (çevrim dışı da açılır).
+        binding.typeChips.addView(Chip(requireContext()).apply {
+            id = R.id.downloads_chip
+            text = "İndirilenler"
+            isCheckable = true
+            isChecked = viewModel.query.downloadedOnly
+            setOnClickListener { viewModel.updateQuery(viewModel.query.copy(type = FeedType.ALL, downloadedOnly = true)) }
+        })
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Okuma sayfasında indirilen/silinen yayınlar listeye yansısın.
+        if (viewModel.query.downloadedOnly) viewModel.reload()
     }
 
     private fun setupSearch() {
@@ -129,34 +144,82 @@ class FeedFragment : Fragment(R.layout.fragment_feed) {
         }
     }
 
+    /** Filtre menüsü: Konu, Dil, Kaynaklar (ve etkinliklerde Yer). Her satır kendi seçim penceresini açar. */
     private fun showFilterDialog() {
         val filters = viewModel.filters.value
         val query = viewModel.query
         val categories = listOf(FeedOption("", getString(R.string.feed_all_categories))) + filters?.categories.orEmpty()
         val languages = listOf(FeedOption("", getString(R.string.feed_all_languages))) + filters?.languages.orEmpty()
+        val sources = filters?.sources.orEmpty().map { it.name }
+        val shownSources = sources.count { it !in query.excludedSources }
+
+        val rows = mutableListOf<Pair<String, () -> Unit>>()
+        rows += "${getString(R.string.feed_category)}: ${categories.firstOrNull { it.value == (query.category ?: "") }?.label}" to {
+            pickOne(R.string.feed_category, categories, query.category) { viewModel.updateQuery(viewModel.query.copy(category = it)) }
+        }
+        rows += "${getString(R.string.feed_language)}: ${languages.firstOrNull { it.value == (query.language ?: "") }?.label}" to {
+            pickOne(R.string.feed_language, languages, query.language) { viewModel.updateQuery(viewModel.query.copy(language = it)) }
+        }
+        if (sources.isNotEmpty()) {
+            val label = if (shownSources == sources.size) "Tümü" else "$shownSources / ${sources.size}"
+            rows += "Kaynaklar: $label" to { showSourcesDialog(sources) }
+        }
+        if (query.type == FeedType.EVENT) {
+            rows += getString(R.string.feed_place) to { showEventPlaceDialog(viewModel.query) }
+        }
+        if (query.category != null || query.language != null || query.excludedSources.isNotEmpty()) {
+            rows += "Filtreleri temizle" to {
+                viewModel.updateQuery(viewModel.query.copy(category = null, language = null, excludedSources = emptySet()))
+            }
+        }
 
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.feed_category)
+            .setTitle(R.string.feed_filters)
+            .setItems(rows.map { it.first }.toTypedArray()) { _, which -> rows[which].second() }
+            .setNegativeButton("Kapat", null)
+            .show()
+    }
+
+    private fun pickOne(title: Int, options: List<FeedOption>, current: String?, onPicked: (String?) -> Unit) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(title)
             .setSingleChoiceItems(
-                categories.map { it.label }.toTypedArray(),
-                categories.indexOfFirst { it.value == (query.category ?: "") }.coerceAtLeast(0)
+                options.map { it.label }.toTypedArray(),
+                options.indexOfFirst { it.value == (current ?: "") }.coerceAtLeast(0)
             ) { dialog, which ->
                 dialog.dismiss()
-                val category = categories[which].value.ifEmpty { null }
-                MaterialAlertDialogBuilder(requireContext())
-                    .setTitle(R.string.feed_language)
-                    .setSingleChoiceItems(
-                        languages.map { it.label }.toTypedArray(),
-                        languages.indexOfFirst { it.value == (query.language ?: "") }.coerceAtLeast(0)
-                    ) { languageDialog, languageIndex ->
-                        languageDialog.dismiss()
-                        val language = languages[languageIndex].value.ifEmpty { null }
-                        val updated = query.copy(category = category, language = language)
-                        if (query.type == FeedType.EVENT) showEventPlaceDialog(updated) else viewModel.updateQuery(updated)
-                    }
-                    .show()
+                onPicked(options[which].value.ifEmpty { null })
             }
             .show()
+    }
+
+    /** Akışta görmek istenen kaynaklar; seçim cihazda saklanır. */
+    private fun showSourcesDialog(sources: List<String>) {
+        val checked = BooleanArray(sources.size) { sources[it] !in viewModel.query.excludedSources }
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Kaynaklar")
+            .setMultiChoiceItems(sources.toTypedArray(), checked) { _, which, isChecked -> checked[which] = isChecked }
+            .setPositiveButton("Uygula") { _, _ ->
+                val excluded = sources.filterIndexed { index, _ -> !checked[index] }.toSet()
+                // Hepsi kapatılırsa akış boş kalmasın: tümü gösterilir.
+                viewModel.updateQuery(
+                    viewModel.query.copy(excludedSources = if (excluded.size == sources.size) emptySet() else excluded)
+                )
+            }
+            .setNegativeButton("Vazgeç", null)
+            .setNeutralButton("Tümünü seç", null)
+            .create()
+        dialog.setOnShowListener {
+            // Pencereyi kapatmadan hepsini seç / hepsini kaldır.
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                val selectAll = checked.any { !it }
+                for (index in checked.indices) {
+                    checked[index] = selectAll
+                    dialog.listView.setItemChecked(index, selectAll)
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun showEventPlaceDialog(base: org.gelecekbilimde.data.feed.FeedQuery) {

@@ -107,6 +107,60 @@ class ScreensE2ETest {
     }
 
     @Test
+    fun akis_filtrelerinde_kaynaklar_secilir() {
+        openTab("feedFragment")
+        waitFor(id("feed_list"), "Akış listesi görünmedi")
+        waitFor(id("filter_button"), "Filtreler düğmesi yok").click()
+        waitFor(By.textStartsWith("Konu"), "Filtre menüsünde Konu yok")
+        waitFor(By.textStartsWith("Dil"), "Filtre menüsünde Dil yok")
+        waitFor(By.textStartsWith("Kaynaklar"), "Filtre menüsünde Kaynaklar yok").click()
+        waitFor(By.text("Gelecek Bilimde"), "Kaynak listesi açılmadı")
+        waitFor(By.text("Evrim Ağacı"), "Kaynak listesinde Evrim Ağacı yok")
+        waitFor(By.text("Uygula"), "Kaynak penceresinde Uygula düğmesi yok")
+        device.pressBack()
+        waitFor(id("feed_list"), "Kaynak penceresinden akışa dönülemedi")
+    }
+
+    @Test
+    fun indirilenler_sekmesi_ve_pdf_okuyucu_acilir() {
+        openTab("feedFragment")
+        waitFor(id("feed_list"), "Akış listesi görünmedi")
+        // İndirilmiş bir yayın yokken boş durum mesajı görünür (çökmez).
+        val chips = waitFor(id("type_chips"), "Tür çipleri yok")
+        var chip = device.findObject(id("downloads_chip"))
+        var tries = 0
+        while (chip == null && tries++ < 6) {
+            chips.scroll(Direction.RIGHT, 1f)
+            chip = device.findObject(id("downloads_chip"))
+        }
+        assertNotNull("İndirilenler çipi yok", chip)
+        chip!!.click()
+        waitFor(id("feed_list"), "İndirilenler açılınca akış kayboldu")
+
+        // PDF okuyucu, uygulamanın indirdiği bir dosyayı sayfa sayfa gösterir.
+        val file = java.io.File(org.gelecekbilimde.data.paper.PaperStore.papersDir(context).apply { mkdirs() }, "e2e-test.pdf")
+        val document = android.graphics.pdf.PdfDocument()
+        val page = document.startPage(android.graphics.pdf.PdfDocument.PageInfo.Builder(595, 842, 1).create())
+        page.canvas.drawText("Gelecek Bilimde", 72f, 96f, android.graphics.Paint().apply { textSize = 24f })
+        document.finishPage(page)
+        file.outputStream().use { document.writeTo(it) }
+        document.close()
+        try {
+            org.gelecekbilimde.ui.activitys.pdf.PdfViewerActivity.open(context.applicationContext.let {
+                // Uygulama bağlamından açarken yeni görev bayrağı gerekir.
+                object : android.content.ContextWrapper(it) {
+                    override fun startActivity(intent: Intent) = super.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            }, file, "Deneme")
+            waitFor(id("pdf_pages"), "PDF okuyucu açılmadı")
+            waitFor(id("pdf_page"), "PDF sayfası çizilmedi")
+            device.pressBack()
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
     fun videolar_sekmesi_acilir() {
         openTab("videosFregment")
         waitFor(id("article_list"), "Video listesi görünmedi")

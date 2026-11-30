@@ -11,6 +11,7 @@ interface FeedApi {
         @Query("type") type: String?,
         @Query("category") category: String?,
         @Query("language") language: String?,
+        @Query("sourceId") sourceIds: List<String>?,
         @Query("city") city: String?,
         @Query("online") online: Boolean?,
         @Query("q") search: String?,

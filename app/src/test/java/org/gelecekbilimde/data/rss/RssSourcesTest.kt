@@ -1,5 +1,6 @@
 package org.gelecekbilimde.data.rss
 
+import org.gelecekbilimde.data.paper.PaperStore
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -41,6 +42,21 @@ class RssSourcesTest {
         assertEquals(RssCategory.GENERAL, RssCategory.categorize("Fresh air in the city", RssCategory.GENERAL))
         assertEquals(RssCategory.GENERAL, RssCategory.categorize("Aşırı sıcak bir gün", RssCategory.GENERAL))
         assertEquals(RssCategory.HEALTH, RssCategory.categorize("Yeni aşı denemesi", RssCategory.GENERAL))
+    }
+
+    @Test
+    fun pdf_adresi_acik_erisimli_yayinlarda_bulunur() {
+        assertEquals("https://arxiv.org/pdf/2611.35552v1", PaperStore.pdfUrl("https://arxiv.org/abs/2611.35552v1"))
+        assertEquals(
+            "https://www.biorxiv.org/content/10.1101/2026.11.27.123456v1.full.pdf",
+            PaperStore.pdfUrl("https://www.biorxiv.org/content/10.1101/2026.11.27.123456v1?rss=1")
+        )
+        assertEquals(
+            "https://www.medrxiv.org/content/10.1101/2026.11.27.654321v2.full.pdf",
+            PaperStore.pdfUrl("http://medrxiv.org/content/10.1101/2026.11.27.654321v2")
+        )
+        assertEquals(null, PaperStore.pdfUrl("https://www.nature.com/articles/d41586-026-03882-7"))
+        assertEquals("2611.35552", RssSources.arxivId("https://arxiv.org/abs/2611.35552v1"))
     }
 
     @Test
