@@ -226,6 +226,48 @@ class ScreensE2ETest {
     }
 
     @Test
+    fun yazi_gorselleri_yuklenir_ve_icindekiler_calisir() {
+        // 3.1.2 testinde bulunan hatalar: yazıdaki görseller yüklenmiyordu, içindekiler tıklanmıyordu.
+        openTab("articleFragment")
+        val loaded = device.wait(Until.hasObject(By.res(Pattern.compile(".*:id/article_list")).hasChild(By.clickable(true))), NETWORK_TIMEOUT)
+        assumeTrue("Yazılar yüklenemedi (ağ)", loaded)
+        waitForLoadingToFinish()
+        val list = waitFor(id("article_list"), "Makaleler listesi görünmedi")
+        list.children.firstOrNull { it.isClickable }?.click() ?: list.children.first().click()
+        waitFor(id("article_title"), "Yazı açılmadı", NETWORK_TIMEOUT)
+
+        // Görseller: hepsi gerçekten yüklenmiş olmalı (genişliği 0 olan görsel = yüklenmemiş).
+        var state = ""
+        val deadline = System.currentTimeMillis() + NETWORK_TIMEOUT
+        var total = -1
+        var ok = 0
+        while (System.currentTimeMillis() < deadline) {
+            state = js("(function(){var i=Array.prototype.slice.call(document.images);" +
+                "return i.length+'/'+i.filter(function(x){return x.complete&&x.naturalWidth>0}).length})()").orEmpty().trim('"')
+            val parts = state.split("/")
+            total = parts.getOrNull(0)?.toIntOrNull() ?: -1
+            ok = parts.getOrNull(1)?.toIntOrNull() ?: 0
+            if (total > 0 && ok == total) break
+            Thread.sleep(1_000)
+        }
+        assumeTrue("Yazıda görsel yok", total != 0)
+        assertEquals("Yüklenen görsel / toplam: $state", total, ok)
+
+        // İçindekiler: başlığı olan yazıda yüzen düğme görünür ve başlığa kaydırır.
+        val headings = js("document.querySelectorAll('h2,h3,h4').length").orEmpty().toIntOrNull() ?: 0
+        assumeTrue("Yazıda başlık yok", headings > 0)
+        waitFor(id("toc_button"), "İçindekiler düğmesi görünmedi").click()
+        waitFor(By.text(context.getString(R.string.toc_title)), "İçindekiler listesi açılmadı")
+        val before = scrollY()
+        val items = device.findObjects(By.clazz("android.widget.TextView").clickable(true))
+        assertNotNull("İçindekilerde başlık yok", items.lastOrNull())
+        items.last().click()
+        Thread.sleep(1_500)
+        assertEquals("Başlığa dokununca yazı kaymadı", true, scrollY() > before)
+        assertAlive()
+    }
+
+    @Test
     fun podcast_bolumu_oynaticida_bolum_notlariyla_acilir() {
         openTab("podcastFragment")
         val loaded = device.wait(Until.hasObject(id("episode_title")), NETWORK_TIMEOUT)
@@ -280,6 +322,24 @@ class ScreensE2ETest {
     private fun waitForLoadingToFinish() {
         device.wait(Until.gone(id("progressAnimationView")), NETWORK_TIMEOUT)
         device.waitForIdle()
+    }
+
+    /** Yazı sayfasındaki WebView'da JavaScript çalıştır, sonucu döndür. */
+    private fun js(script: String): String? {
+        val latch = java.util.concurrent.CountDownLatch(1)
+        var result: String? = null
+        scenario.onActivity { activity ->
+            val web = activity.findViewById<android.webkit.WebView>(R.id.article_webview)
+            if (web == null) latch.countDown() else web.evaluateJavascript(script) { result = it; latch.countDown() }
+        }
+        latch.await(10, java.util.concurrent.TimeUnit.SECONDS)
+        return result
+    }
+
+    private fun scrollY(): Int {
+        var y = 0
+        scenario.onActivity { activity -> y = activity.findViewById<android.view.View>(R.id.scroll)?.scrollY ?: 0 }
+        return y
     }
 
     /** Hata iletisi için: seçili sekme ve ekrandaki görünüm kimlikleri. */

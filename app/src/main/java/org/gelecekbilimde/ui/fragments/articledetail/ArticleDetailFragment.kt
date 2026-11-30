@@ -7,7 +7,14 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebResourceRequest
+import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import android.util.TypedValue
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import org.gelecekbilimde.data.article.ArticleSources
+import org.json.JSONArray
 import android.webkit.WebViewClient
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -65,7 +72,7 @@ class ArticleDetailFragment : Fragment(R.layout.fragment_detail_article), Reader
                 viewModel.getArticleById(articleId).observe(viewLifecycleOwner) {
                     if (it != null){
                         if (it.articleId != null){
-                            initData(it.articleTitle.toString(), it.authorName.toString(), it.articleImageUrl, it.articleContent.toString(), it.articleCreateAtDate)
+                            initData(articleId, it.articleTitle.toString(), it.authorName.toString(), it.articleImageUrl, it.articleContent.toString(), it.articleCreateAtDate)
                         }
                     }
                 }
@@ -74,7 +81,7 @@ class ArticleDetailFragment : Fragment(R.layout.fragment_detail_article), Reader
                 viewModel.getMarkedArticleById(articleId).observe(viewLifecycleOwner) {
                     if (it != null){
                         if (it.articleId != null){
-                            initData(it.articleTitle.toString(), it.authorName.toString(), it.articleImageUrl, it.articleContent.toString(), it.articleCreateAtDate)
+                            initData(articleId, it.articleTitle.toString(), it.authorName.toString(), it.articleImageUrl, it.articleContent.toString(), it.articleCreateAtDate)
                         }
                     }
                 }
@@ -86,6 +93,7 @@ class ArticleDetailFragment : Fragment(R.layout.fragment_detail_article), Reader
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun initData(
+        postId: Int,
         itemArticleTitle: String,
         itemAuthorName: String,
         itemArticleImageUrl: String,
@@ -127,7 +135,6 @@ class ArticleDetailFragment : Fragment(R.layout.fragment_detail_article), Reader
             val readerStyle = "<style id=\"gb-reader\">" +
                 ReaderPreferences.css(requireContext(), ReaderPreferences.load(requireContext())) + "</style>"
             val unencodedHtml = itemArticleContent.htmlInject(requireContext()).replace("</head>", "$readerStyle</head>")
-            val encodedHtml = Base64.encodeToString(unencodedHtml.toByteArray(), Base64.NO_PADDING)
 
             articleWebview.setBackgroundColor(android.graphics.Color.TRANSPARENT)
             articleWebview.isVerticalScrollBarEnabled = false
@@ -135,26 +142,137 @@ class ArticleDetailFragment : Fragment(R.layout.fragment_detail_article), Reader
             // Yakınlaştırma düğmeleri metnin üstünde duruyordu; parmakla yakınlaştırma açık kalır.
             articleWebview.settings.builtInZoomControls = true
             articleWebview.settings.displayZoomControls = false
+            articleWebview.addJavascriptInterface(ReaderBridge(), "GBReader")
             articleWebview.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
                     articleWebview.visibility = View.VISIBLE
                     loading.visibility = View.GONE
+                    pageReady = true
+                    appendSourcesIfReady()
                 }
 
-                // Yazıdaki bağlantılar uygulama içinde (Custom Tabs) açılır.
+                // Dış bağlantılar uygulama içinde (Custom Tabs) açılır; sayfa içi (#) bağlantıları betik işler.
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                    val link = request.url.toString()
-                    if (link.startsWith("http")) {
-                        InAppBrowserActivity.open(requireContext(), link)
+                    val uri = request.url
+                    if (uri.fragment != null && uri.host == BASE_HOST && (uri.path.isNullOrEmpty() || uri.path == "/")) return true
+                    if (uri.scheme == "http" || uri.scheme == "https") {
+                        InAppBrowserActivity.open(requireContext(), uri.toString())
                         return true
                     }
                     return false
                 }
             }
-            articleWebview.loadData(encodedHtml, "text/html", "base64")
+            tocButton.setOnClickListener { showToc() }
+            // Gerçek site adresiyle yüklenir: görseller sitenin kendi sayfasındaki gibi istenir,
+            // göreli adresler ve sayfa içi bağlantılar çalışır.
+            pageReady = false
+            articleWebview.loadDataWithBaseURL("https://$BASE_HOST/", unencodedHtml, "text/html", "UTF-8", null)
+            loadSources(postId)
         }
     }
 
+
+    // ------------------------------------------------------------------ içindekiler ve kaynakça
+
+    private data class TocEntry(val id: String, val level: Int, val text: String)
+
+    private var toc: List<TocEntry> = emptyList()
+    private var pageReady = false
+    private var sourcesHtml: String? = null
+    private var sourcesAppended = false
+
+    /** Sayfadaki betikten (assets/article_reader.js) gelen çağrılar; WebView iş parçacığında çalışır. */
+    private inner class ReaderBridge {
+        @JavascriptInterface
+        fun onToc(json: String) {
+            val entries = runCatching {
+                val array = JSONArray(json)
+                (0 until array.length()).map { i ->
+                    val o = array.getJSONObject(i)
+                    TocEntry(o.getString("id"), o.optInt("level", 2), o.getString("text"))
+                }
+            }.getOrDefault(emptyList())
+            view?.post {
+                toc = entries
+                _bindingOrNull()?.tocButton?.let { if (entries.isEmpty()) it.hide() else it.show() }
+            }
+        }
+
+        @JavascriptInterface
+        fun onScrollTarget(cssY: Double) {
+            view?.post { scrollToContent(cssY) }
+        }
+
+        @JavascriptInterface
+        fun onContentLoaded(height: Double) {
+            view?.post { _bindingOrNull()?.articleWebview?.requestLayout() }
+        }
+    }
+
+    private fun showToc() {
+        val entries = toc
+        if (entries.isEmpty()) return
+        val context = requireContext()
+        val dialog = BottomSheetDialog(context)
+        val density = resources.displayMetrics.density
+        val list = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, (8 * density).toInt(), 0, (24 * density).toInt())
+        }
+        list.addView(TextView(context).apply {
+            setText(R.string.toc_title)
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleLarge)
+            setPadding((24 * density).toInt(), (8 * density).toInt(), (24 * density).toInt(), (12 * density).toInt())
+        })
+        val minLevel = entries.minOf { it.level }
+        val selectable = TypedValue().also { context.theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true) }
+        for (entry in entries) {
+            list.addView(TextView(context).apply {
+                text = entry.text
+                setTextAppearance(
+                    if (entry.level == minLevel) com.google.android.material.R.style.TextAppearance_Material3_BodyLarge
+                    else com.google.android.material.R.style.TextAppearance_Material3_BodyMedium
+                )
+                val indent = (24 + 16 * (entry.level - minLevel)) * density
+                setPadding(indent.toInt(), (12 * density).toInt(), (24 * density).toInt(), (12 * density).toInt())
+                setBackgroundResource(selectable.resourceId)
+                setOnClickListener {
+                    dialog.dismiss()
+                    _bindingOrNull()?.articleWebview?.evaluateJavascript("gbScrollTo(${JSONObject.quote(entry.id)})", null)
+                }
+            })
+        }
+        dialog.setContentView(androidx.core.widget.NestedScrollView(context).apply { addView(list) })
+        dialog.show()
+    }
+
+    /** Sayfa içindeki konuma (CSS pikseli) git: WebView kaydırma alanının içinde. */
+    private fun scrollToContent(cssY: Double) {
+        val b = _bindingOrNull() ?: return
+        b.appBar.setExpanded(false, true)
+        val target = b.articleWebview.top + (cssY * resources.displayMetrics.density).toInt() -
+            (8 * resources.displayMetrics.density).toInt()
+        b.scroll.smoothScrollTo(0, target.coerceAtLeast(0))
+    }
+
+    private fun loadSources(postId: Int) {
+        sourcesHtml = null
+        sourcesAppended = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            val sources = runCatching { ArticleSources.load(postId) }.getOrDefault(emptyList())
+            if (sources.isNotEmpty()) {
+                sourcesHtml = ArticleSources.toHtml(getString(R.string.article_sources), sources)
+                appendSourcesIfReady()
+            }
+        }
+    }
+
+    private fun appendSourcesIfReady() {
+        val html = sourcesHtml ?: return
+        if (!pageReady || sourcesAppended) return
+        sourcesAppended = true
+        _bindingOrNull()?.articleWebview?.evaluateJavascript("gbAppendSources(${JSONObject.quote(html)})", null)
+    }
 
     // ------------------------------------------------------------------ okuma ayarları
 
@@ -263,5 +381,9 @@ class ArticleDetailFragment : Fragment(R.layout.fragment_detail_article), Reader
         disconnectPlayer?.invoke()
         disconnectPlayer = null
         super.onStop()
+    }
+
+    private companion object {
+        const val BASE_HOST = "gelecekbilimde.net"
     }
 }

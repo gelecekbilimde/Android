@@ -24,13 +24,12 @@ object HtmlHelper {
             "h1,h2,h3,h4,h5,h6,p,li,span,figcaption,blockquote,td,th{color:$text !important}" +
             "a{color:$accent !important}</style>"
 
-        var html = start.replace("</head>", "$themeCss</head>") + this + end
-
-        if (html.contains("<a href=")) {
-            html = html.replace("<a.*?>".toRegex(), "").replace("</a>", "")
-        }
-
-        return html
+        // Görselleri yükleyen, içindekileri çıkaran ve kaynakçayı ekleyen betik (assets/article_reader.js).
+        // Bağlantılar artık silinmiyor: kaynakça ve içindekiler bağlantıları çalışmalı; dış bağlantılar
+        // ArticleDetailFragment'te uygulama içi tarayıcıda açılır.
+        val script = context.assets.open("article_reader.js").bufferedReader().use { it.readText() }
+        val body = end.replace("</body>", "<script>$script</script></body>")
+        return start.replace("</head>", "$themeCss</head>") + this + body
     }
 
     private fun cssColor(color: Int): String = String.format("#%06X", 0xFFFFFF and color)
