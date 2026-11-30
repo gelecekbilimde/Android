@@ -189,6 +189,9 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
     // F-Droid: YouTube akışlarını LibreTube'un kullandığı NewPipeExtractor ile çözüp Media3'te oynatır.
     "fdroidImplementation"("com.github.libre-tube:NewPipeExtractor:894ae97")
+    // NewPipeExtractor tam protobuf-java kullanıyor; başka bağımlılıkların getirdiği protobuf-javalite ile
+    // aynı sınıflar çakışıyor. Tam sürüm lite koduyla da çalıştığı için yalnızca o (aynı sürümde) kalsın.
+    "fdroidImplementation"("com.google.protobuf:protobuf-java:4.35.1")
 
     "fdroidImplementation"(libs.unifiedpush.connector)
     // Sunucusuz bildirim kipi: periyodik YouTube RSS / Kick kontrolü
@@ -201,4 +204,9 @@ dependencies {
     // Haberleri kullanıcının kendi tarayıcısıyla uygulama içinde açmak için (Custom Tabs)
     implementation("androidx.browser:browser:1.8.0")
 
+}
+
+// F-Droid: protobuf-javalite yerine protobuf-java (bkz. NewPipeExtractor bağımlılığı).
+configurations.matching { it.name.startsWith("fdroid") }.configureEach {
+    exclude(group = "com.google.protobuf", module = "protobuf-javalite")
 }
