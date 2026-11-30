@@ -64,7 +64,7 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
                 // Material You yok (Android 12 öncesi): "Tema" grubun son öğesi olur.
                 colorsCard.visibility = View.GONE
                 themeCard.shapeAppearanceModel =
-                    ShapeAppearanceModel.builder(requireContext(), 0, R.style.ShapeAppearance_GelecekBilimde_ListBottom).build()
+                    ShapeAppearanceModel.builder(requireContext(), R.style.ShapeAppearance_GelecekBilimde_ListBottom, 0).build()
             }
             colorsCard.setOnClickListener {
                 ThemePreferences.showColorDialog(requireActivity())
