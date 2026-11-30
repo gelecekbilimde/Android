@@ -43,6 +43,7 @@ import org.gelecekbilimde.reader.ReaderPreferences
 import org.gelecekbilimde.reader.ReaderSettingsSheet
 import org.json.JSONObject
 import dagger.hilt.android.AndroidEntryPoint
+import org.gelecekbilimde.BuildConfig
 import org.gelecekbilimde.R
 import org.gelecekbilimde.data.model.SectionType
 import org.gelecekbilimde.databinding.FragmentDetailArticleBinding
@@ -142,6 +143,7 @@ class ArticleDetailFragment : Fragment(R.layout.fragment_detail_article), Reader
             // Yakınlaştırma düğmeleri metnin üstünde duruyordu; parmakla yakınlaştırma açık kalır.
             articleWebview.settings.builtInZoomControls = true
             articleWebview.settings.displayZoomControls = false
+            if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)
             articleWebview.addJavascriptInterface(ReaderBridge(), "GBReader")
             articleWebview.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
@@ -149,6 +151,8 @@ class ArticleDetailFragment : Fragment(R.layout.fragment_detail_article), Reader
                     loading.visibility = View.GONE
                     pageReady = true
                     appendSourcesIfReady()
+                    // Test sürümü: görsel raporu (sayfa yüklendikten birkaç saniye sonra).
+                    if (BuildConfig.DEBUG) view.postDelayed({ view.evaluateJavascript("gbImageReport()", null) }, 6_000)
                 }
 
                 // Dış bağlantılar uygulama içinde (Custom Tabs) açılır; sayfa içi (#) bağlantıları betik işler.
