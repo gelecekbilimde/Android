@@ -34,10 +34,30 @@ object YoutubeStreams {
         if (initialized) return
         synchronized(this) {
             if (!initialized) {
-                NewPipe.init(NewPipeDownloader())
+                // Türkçe: YouTube açıklamayı ve başlığı kullanıcının diline otomatik çevirmesin (ör. İngilizce).
+                NewPipe.init(
+                    NewPipeDownloader(),
+                    org.schabi.newpipe.extractor.localization.Localization("tr", "TR"),
+                    org.schabi.newpipe.extractor.localization.ContentCountry("TR"),
+                )
                 initialized = true
             }
         }
+    }
+
+    data class Details(val title: String, val uploader: String, val description: CharSequence, val uploadDate: Long)
+
+    /** Videonun altında gösterilecek başlık, kanal, tarih ve açıklama. */
+    suspend fun details(videoId: String): Details = withContext(Dispatchers.IO) {
+        init()
+        val info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$videoId")
+        val description = info.description
+        // YouTube açıklaması HTML olarak gelir (bağlantılar <a>, satır sonları <br>).
+        val raw = description?.content.orEmpty()
+        val text: CharSequence =
+            if (raw.contains('<')) org.gelecekbilimde.ui.activitys.videoplayer.VideoDetails.html(raw) else raw
+        val date = runCatching { info.uploadDate?.offsetDateTime()?.toInstant()?.toEpochMilli() }.getOrNull() ?: 0L
+        Details(info.name, info.uploaderName, text, date)
     }
 
     suspend fun resolve(videoId: String, audioOnly: Boolean): Streams = withContext(Dispatchers.IO) {

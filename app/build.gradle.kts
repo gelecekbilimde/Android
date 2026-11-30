@@ -135,6 +135,9 @@ androidComponents {
 
 dependencies {
 
+    // Yazıların kaynakçası sitedeki sayfadan okunur (REST yanıtında yok)
+    implementation("org.jsoup:jsoup:1.18.3")
+
     // Testler: uçtan uca ekran testleri (UI Automator) ve kaynak testleri
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:runner:1.6.2")

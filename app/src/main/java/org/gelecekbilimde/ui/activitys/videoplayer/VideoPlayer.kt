@@ -6,6 +6,8 @@ import android.app.PictureInPictureParams
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import android.os.Build
 import android.util.Rational
 import android.net.Uri
@@ -73,6 +75,7 @@ class VideoPlayer : AppCompatActivity() {
                 viewModel.getVideoById(videoId).observe(this) {
                     if(it != null){
                         if (it.videoId != null){
+                            setDetails(it.videoId!!, it.videoTitle, it.videoDescription, it.channelTitle, it.videoCreateAtDate)
                             initVideo(it.videoId!!)
                         }
                     }
@@ -82,12 +85,45 @@ class VideoPlayer : AppCompatActivity() {
                 viewModel.getMarkedVideoById(videoId).observe(this) {
                     if(it != null){
                         if (it.videoId != null){
+                            setDetails(it.videoId!!, it.videoTitle, it.videoDescription, it.channelTitle, it.videoCreateAtDate)
                             initVideo(it.videoId!!)
                         }
                     }
                 }
             }
         }
+    }
+
+    private data class Info(val title: String?, val description: String?, val channel: String?, val date: java.util.Date?)
+
+    private var details: Info? = null
+
+    /** Videonun altında başlık ve YouTube açıklaması (dikey ekranda). */
+    private fun setDetails(youtubeId: String, title: String?, description: String?, channel: String?, date: java.util.Date?) {
+        val first = details == null
+        details = Info(title, description, channel, date)
+        VideoDetails.bind(binding.details, title, description, channel, date?.time ?: 0L)
+        applyLayout(resources.configuration)
+        // Listedeki açıklama kısaltılmış olabilir; tamamını (satır sonlarıyla) YouTube'dan al.
+        if (first && !PlayerFlavor.NATIVE_YOUTUBE) lifecycleScope.launch {
+            viewModel.fullDescription(youtubeId)?.let { VideoDetails.setDescription(binding.details, it) }
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyLayout(newConfig)
+    }
+
+    private fun applyLayout(config: Configuration) {
+        val inPip = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N && isInPictureInPictureMode
+        val fullscreen = details == null || VideoDetails.isFullscreen(config, inPip)
+        binding.details.root.visibility = if (fullscreen) View.GONE else View.VISIBLE
+        binding.youtubePlayerView.layoutParams = binding.youtubePlayerView.layoutParams.apply {
+            height = if (fullscreen) android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            else (resources.displayMetrics.widthPixels.coerceAtMost(resources.displayMetrics.heightPixels) * VideoDetails.PORTRAIT_RATIO).toInt()
+        }
+        binding.youtubePlayerView.requestLayout()
     }
 
     private var isInitialized = false
@@ -98,6 +134,7 @@ class VideoPlayer : AppCompatActivity() {
         // F-Droid: uygulamanın kendi oynatıcısı (PiP + yalnızca ses). Akış çözülemezse buraya geri dönülür.
         if (PlayerFlavor.NATIVE_YOUTUBE && !intent.getBooleanExtra(EXTRA_NO_NATIVE, false)) {
             PlayerFlavor.nativeVideoIntent(this, videoId)?.let {
+                details?.let { d -> VideoDetails.putInto(it, d.title, d.description, d.channel, d.date) }
                 startActivity(it)
                 finish()
                 return
@@ -205,6 +242,7 @@ class VideoPlayer : AppCompatActivity() {
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        applyLayout(newConfig)
         val buttons = if (isInPictureInPictureMode) View.GONE else View.VISIBLE
         binding.backButton.visibility = buttons
         binding.openExternalButton.visibility = buttons
