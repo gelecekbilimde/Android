@@ -18,7 +18,9 @@ data class RssEntry(
     val published: Date?,
     /** Yalnızca YouTube akışlarında: <yt:videoId> */
     val videoId: String? = null,
-    val categories: List<String> = emptyList()
+    val categories: List<String> = emptyList(),
+    /** Atom <author><name>, RSS <dc:creator> */
+    val authors: List<String> = emptyList()
 )
 
 /** Bağımlılıksız, hataya dayanıklı RSS/Atom ayrıştırıcı. */
@@ -37,6 +39,7 @@ object RssParser {
         var date: String? = null
         var videoId: String? = null
         val categories = mutableListOf<String>()
+        val authors = mutableListOf<String>()
 
         var event = parser.eventType
         while (event != XmlPullParser.END_DOCUMENT) {
@@ -47,6 +50,7 @@ object RssParser {
                         inItem = true
                         title = null; link = null; summary = null; image = null; date = null; videoId = null
                         categories.clear()
+                        authors.clear()
                     }
                     !inItem -> Unit
                     name == "title" -> title = readText(parser)
@@ -69,6 +73,9 @@ object RssParser {
                     name == "pubdate" || name == "published" || name == "dc:date" ||
                         (name == "updated" && date == null) -> date = readText(parser)
                     name == "yt:videoid" -> videoId = readText(parser)
+                    name == "name" || name == "dc:creator" -> {
+                        cleanText(readText(parser)).takeIf { it.isNotBlank() && it.length < 120 }?.let { authors.add(it) }
+                    }
                     name == "category" -> {
                         (parser.getAttributeValue(null, "term") ?: readText(parser))
                             .takeIf { it.isNotBlank() }?.let { categories.add(it) }
@@ -92,7 +99,8 @@ object RssParser {
                                 imageUrl = image,
                                 published = parseDate(date),
                                 videoId = videoId,
-                                categories = categories.toList()
+                                categories = categories.toList(),
+                                authors = authors.toList()
                             )
                         )
                     }

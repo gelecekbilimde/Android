@@ -73,6 +73,24 @@ class ScreensE2ETest {
     }
 
     @Test
+    fun akis_kartlari_yuklenir_ve_duyurular_gosterilmez() {
+        openTab("feedFragment")
+        waitFor(id("feed_list"), "Akış listesi görünmedi")
+        val loaded = device.wait(Until.hasObject(id("title")), 45_000L)
+        assumeTrue("Akış yüklenemedi (ağ)", loaded)
+        // Her kartta konu satırı ve kaynak satırı var.
+        waitFor(id("meta"), "Akış kartında konu satırı yok")
+        waitFor(id("source"), "Akış kartında kaynak satırı yok")
+        waitFor(id("share"), "Akış kartında paylaş düğmesi yok")
+        // Dergilerin düzeltme/geri çekme duyuruları akışa girmez; özetlerde yayın künyesi kalmaz.
+        val titles = device.findObjects(id("title")).mapNotNull { it.text }
+        assertEquals("Düzeltme duyurusu akışta: $titles", false,
+            titles.any { it.startsWith("Author Correction") || it.startsWith("Publisher Correction") })
+        val summaries = device.findObjects(id("summary")).mapNotNull { it.text }
+        assertEquals("Özette yayın künyesi kaldı: $summaries", false, summaries.any { it.contains("Published online:") })
+    }
+
+    @Test
     fun videolar_sekmesi_acilir() {
         openTab("videosFregment")
         waitFor(id("article_list"), "Video listesi görünmedi")

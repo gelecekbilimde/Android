@@ -32,7 +32,9 @@ data class FeedItem(
     val eventStartAt: String?,
     val eventEndAt: String?,
     val eventCity: String?,
-    val online: Boolean?
+    val online: Boolean?,
+    /** Yazar(lar), ör. "Mattolini vd." (yalnız RSS kipinde; backend göndermezse boş) */
+    val author: String? = null
 )
 
 @Keep

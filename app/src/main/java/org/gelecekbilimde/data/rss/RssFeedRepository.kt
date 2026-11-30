@@ -27,7 +27,7 @@ import javax.inject.Singleton
 class RssFeedRepository @Inject constructor(okHttpClient: OkHttpClient) {
 
     private val client = okHttpClient.newBuilder()
-        .callTimeout(20, TimeUnit.SECONDS)
+        .callTimeout(12, TimeUnit.SECONDS)
         .build()
 
     private val mutex = Mutex()
@@ -88,13 +88,18 @@ class RssFeedRepository @Inject constructor(okHttpClient: OkHttpClient) {
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IOException("${source.name}: HTTP ${response.code}")
             val body = response.body ?: throw IOException("${source.name}: empty body")
-            RssParser.parse(body.byteStream()).take(MAX_ITEMS_PER_SOURCE).map { entry -> toItem(source, entry) }
+            RssParser.parse(body.byteStream())
+                .filterNot { RssSources.isNotice(it.title) }
+                .take(MAX_ITEMS_PER_SOURCE)
+                .map { entry -> toItem(source, entry) }
         }
     }
 
     private fun toItem(source: RssSource, entry: RssEntry): FeedItem {
-        val category = RssCategory.categorize(
-            listOf(entry.title, entry.summary.orEmpty(), entry.categories.joinToString(" ")).joinToString(" "),
+        val summary = RssSources.cleanSummary(entry.summary)
+        val sourceCategory = if (source.categoryFromSource) RssSources.arxivCategory(entry.categories.firstOrNull()) else null
+        val category = sourceCategory ?: RssCategory.categorize(
+            listOf(entry.title, summary.orEmpty(), entry.categories.joinToString(" ")).joinToString(" "),
             RssCategory.of(source.defaultCategory)
         )
         val image = entry.imageUrl ?: entry.videoId?.let { "https://i.ytimg.com/vi/$it/hqdefault.jpg" }
@@ -102,7 +107,7 @@ class RssFeedRepository @Inject constructor(okHttpClient: OkHttpClient) {
             id = entry.link,
             type = source.type,
             title = entry.title,
-            summary = entry.summary,
+            summary = summary,
             url = entry.link,
             imageUrl = image,
             language = source.language,
@@ -113,13 +118,25 @@ class RssFeedRepository @Inject constructor(okHttpClient: OkHttpClient) {
             eventStartAt = null,
             eventEndAt = null,
             eventCity = null,
-            online = null
+            online = null,
+            author = authorLine(entry.authors)
         )
+    }
+
+    /** "Ayşe Yılmaz", "A ve B", çok yazarlıysa "Mattolini vd." */
+    private fun authorLine(authors: List<String>): String? {
+        val names = authors.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        return when (names.size) {
+            0 -> null
+            1 -> names[0]
+            2 -> "${names[0]} ve ${names[1]}"
+            else -> names[0].substringAfterLast(' ') + " vd."
+        }
     }
 
     companion object {
         private const val CACHE_MILLIS = 10 * 60 * 1000L
-        private const val MAX_ITEMS_PER_SOURCE = 40
+        private const val MAX_ITEMS_PER_SOURCE = 20
         private val TURKISH = Locale("tr")
         const val USER_AGENT = "Mozilla/5.0 (Linux; Android 14) GelecekBilimde/2.3 (+https://www.gelecekbilimde.net)"
     }
