@@ -128,10 +128,10 @@ class ScreensE2ETest {
         waitFor(id("episode_list"), "Podcast açılmadı")
         device.pressBack()
         waitFor(id("article_list"), "Geri gelince Makaleler açılmadı")
-        assertEquals("Makaleler sekmesi seçili değil", true, waitFor(id("articleFragment"), "Makaleler sekmesi yok").isSelected)
+        assertEquals("Makaleler sekmesi seçili değil", true, device.wait(Until.hasObject(id("articleFragment").selected(true)), TIMEOUT))
         waitFor(id("about_button"), "Geri gelince (i) düğmesi kayboldu")
         openTab("videosFregment")
-        assertEquals("Videolar sekmesi seçili değil", true, waitFor(id("videosFregment"), "Videolar sekmesi yok").isSelected)
+        assertEquals("Videolar sekmesi seçili değil", true, device.wait(Until.hasObject(id("videosFregment").selected(true)), TIMEOUT))
         waitFor(id("article_list"), "Videolar açılmadı")
     }
 
@@ -230,6 +230,12 @@ class ScreensE2ETest {
     private fun openTab(menuId: String) {
         waitForLoadingToFinish()
         waitFor(id(menuId), "Gezinme çubuğunda $menuId yok").click()
+        // Yükleniyor penceresi (GB logolu) dokunuştan hemen sonra açılıp dokunuşu yutabiliyor;
+        // pencere kapanınca sekme seçili değilse bir kez daha dokun.
+        if (!device.wait(Until.hasObject(id(menuId).selected(true)), 3_000)) {
+            waitForLoadingToFinish()
+            waitFor(id(menuId), "Gezinme çubuğunda $menuId yok").click()
+        }
         waitForLoadingToFinish()
     }
 
