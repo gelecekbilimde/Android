@@ -1,0 +1,1 @@
+3.1.1: Hakkında sayfası açılırken uygulamanın kapanması düzeltildi. 3.1.0: Podcast artık gezinme çubuğunda kendi sekmesinde; Hakkında sağ üstteki (i) düğmesinde. Oynatıcıda podcast adı, yayın tarihi, bölüm numarası, kalan süre, bölüm notları ve uyku zamanlayıcısı. Sosyal medya bağlantılarında simgeler.
