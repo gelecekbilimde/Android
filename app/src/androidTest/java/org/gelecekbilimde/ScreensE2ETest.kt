@@ -1,0 +1,232 @@
+package org.gelecekbilimde
+
+import android.content.Intent
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import org.gelecekbilimde.notification.NotificationPreferences
+import org.gelecekbilimde.ui.activitys.MainActivity
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.util.regex.Pattern
+
+/**
+ * Uçtan uca ekran testleri: uygulamayı gerçek cihazda/emülatörde açar ve her ekrana gerçek
+ * dokunuşlarla gider. Bir ekran açılırken uygulama çökerse ya da beklenen görünüm gelmezse test düşer.
+ *
+ * ÖNEMLİ: Bu testler uygulamanın beklenen davranışını tanımlar. Bir hata düzeltilirken testler
+ * gevşetilmez ya da değiştirilmez; düzeltme uygulama kodunda yapılır. Test yalnızca davranış
+ * bilerek değiştirildiğinde (ör. yeni tasarım) güncellenir.
+ *
+ * Ağ gerektiren adımlar (yazı ayrıntısı, podcast bölümü) içerik gelmezse atlanır (Assume), düşmez.
+ */
+@RunWith(AndroidJUnit4::class)
+class ScreensE2ETest {
+
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val device = UiDevice.getInstance(instrumentation)
+    private val context = instrumentation.targetContext
+    private val pkg = context.packageName
+    private lateinit var scenario: ActivityScenario<MainActivity>
+
+    @Before
+    fun launch() {
+        // İlk açılıştaki bildirim tercihi penceresi testleri engellemesin.
+        NotificationPreferences.save(context, newArticles = false, newVideos = false, liveStreams = false)
+        scenario = ActivityScenario.launch(
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        waitFor(id("bottomNavigationView"), "Ana ekran açılmadı")
+        waitForLoadingToFinish()
+    }
+
+    @After
+    fun close() {
+        scenario.close()
+    }
+
+    // ------------------------------------------------------------------ sekmeler
+
+    @Test
+    fun makaleler_sekmesi_acilir() {
+        openTab("articleFragment")
+        waitFor(id("article_list"), "Makaleler listesi görünmedi")
+        waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi")
+    }
+
+    @Test
+    fun akis_sekmesi_acilir() {
+        openTab("feedFragment")
+        waitFor(id("feed_list"), "Akış listesi görünmedi")
+        waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi")
+    }
+
+    @Test
+    fun videolar_sekmesi_acilir() {
+        openTab("videosFregment")
+        waitFor(id("article_list"), "Video listesi görünmedi")
+    }
+
+    @Test
+    fun podcast_sekmesi_acilir_ve_podcast_bilgisini_gosterir() {
+        openTab("podcastFragment")
+        waitFor(id("episode_list"), "Podcast bölüm listesi görünmedi")
+        waitFor(id("feed_title"), "Podcast başlığı görünmedi")
+    }
+
+    @Test
+    fun kaydedilenler_sekmesi_acilir() {
+        openTab("markedFragment")
+        val found = device.wait(Until.hasObject(By.res(Pattern.compile(".*:id/(marked_list|no_data_view)"))), TIMEOUT)
+        assertAlive()
+        assertEquals("Kaydedilenler ekranı görünmedi", true, found)
+    }
+
+    // ------------------------------------------------------------------ Hakkında
+
+    @Test
+    fun hakkinda_sayfasi_acilir_ve_sosyal_medya_simgeleri_cizilir() {
+        // 3.1.0'daki çökme: (i) düğmesine basınca sosyal medya simgeleri şişirilirken uygulama kapanıyordu.
+        waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
+        waitFor(id("volunteer_button"), "Hakkında sayfası açılmadı")
+        scrollTo(id("social_chips"), "Sosyal medya bağlantıları görünmedi")
+        assertAlive()
+        // Hakkında açıkken (i) düğmesi gizlenir.
+        assertEquals(false, device.wait(Until.hasObject(id("about_button")), 1_000))
+    }
+
+    @Test
+    fun gonullu_ol_secenekleri_baglanti_olarak_gorunur() {
+        waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
+        waitFor(id("volunteer_button"), "Gönüllü ol düğmesi görünmedi").click()
+        waitFor(By.text("birlikte.gelecekbilimde.net"), "Gönüllü platform bağlantısı görünmedi")
+        waitFor(By.text("gelecekbilimde.net"), "Başvuru bağlantısının alan adı görünmedi")
+        waitFor(By.text(context.getString(R.string.dialog_cancel)), "Vazgeç düğmesi görünmedi").click()
+        assertAlive()
+    }
+
+    @Test
+    fun bizi_destekle_secenekleri_acilir() {
+        waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
+        waitFor(id("donation_card"), "Bizi destekle düğmesi görünmedi").click()
+        waitFor(By.text(context.getString(R.string.donate_patreon)), "Patreon seçeneği görünmedi")
+        device.pressBack()
+        assertAlive()
+    }
+
+    @Test
+    fun uygulama_hakkinda_sayfasi_acilir() {
+        waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
+        scrollTo(id("developer_card"), "Uygulama Hakkında satırı bulunamadı").click()
+        waitFor(id("project_links"), "Uygulama Hakkında sayfası açılmadı")
+        waitFor(By.text(context.getString(R.string.app_info_source)), "Kaynak kodu bağlantısı görünmedi")
+        scrollTo(By.text(context.getString(R.string.made_with_love)), "Sevgiyle satırı görünmedi")
+        device.pressBack()
+        assertAlive()
+    }
+
+    @Test
+    fun tema_secimi_acilir() {
+        waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
+        scrollTo(id("theme_card"), "Tema satırı bulunamadı").click()
+        waitFor(By.clazz("android.widget.CheckedTextView"), "Tema seçenekleri görünmedi")
+        device.pressBack()
+        assertAlive()
+    }
+
+    @Test
+    fun bildirim_tercihleri_acilir() {
+        waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
+        scrollTo(id("notification_card"), "Bildirim tercihleri satırı görünmedi").click()
+        waitFor(By.clazz("android.widget.CheckedTextView"), "Bildirim seçenekleri görünmedi")
+        device.pressBack()
+        assertAlive()
+    }
+
+    // ------------------------------------------------------------------ ağ gerektirenler
+
+    @Test
+    fun yazi_ayrintisi_acilir() {
+        openTab("articleFragment")
+        val list = waitFor(id("article_list"), "Makaleler listesi görünmedi")
+        val loaded = device.wait(Until.hasObject(By.res(Pattern.compile(".*:id/article_list")).hasChild(By.clickable(true))), NETWORK_TIMEOUT)
+        assumeTrue("Yazılar yüklenemedi (ağ)", loaded)
+        waitForLoadingToFinish()
+        list.children.firstOrNull { it.isClickable }?.click() ?: list.children.first().click()
+        val opened = device.wait(Until.hasObject(id("article_title")), NETWORK_TIMEOUT)
+        assertAlive()
+        assertEquals("Yazı ayrıntısı açılmadı", true, opened)
+    }
+
+    @Test
+    fun podcast_bolumu_oynaticida_bolum_notlariyla_acilir() {
+        openTab("podcastFragment")
+        val loaded = device.wait(Until.hasObject(id("episode_title")), NETWORK_TIMEOUT)
+        assumeTrue("Podcast bölümleri yüklenemedi (ağ)", loaded)
+        device.findObject(id("episode_title")).click()
+        waitFor(id("podcast_name"), "Oynatıcı açılmadı")
+        scrollTo(By.text(context.getString(R.string.player_show_notes)), "Bölüm notları görünmedi")
+        waitFor(id("sleep_timer"), "Uyku zamanlayıcısı görünmedi")
+        // Çalmayı durdur, sonraki testleri etkilemesin.
+        device.findObject(id("play_pause"))?.click()
+        device.pressBack()
+        assertAlive()
+    }
+
+    // ------------------------------------------------------------------ yardımcılar
+
+    private fun id(name: String): BySelector = By.res(Pattern.compile(".*:id/$name"))
+
+    private fun openTab(menuId: String) {
+        waitForLoadingToFinish()
+        waitFor(id(menuId), "Gezinme çubuğunda $menuId yok").click()
+        waitForLoadingToFinish()
+    }
+
+    private fun waitFor(selector: BySelector, message: String, timeout: Long = TIMEOUT): UiObject2 {
+        val obj = device.wait(Until.findObject(selector), timeout)
+        assertAlive()
+        assertNotNull(message, obj)
+        return obj!!
+    }
+
+    /** Görünür değilse kaydırılabilir alanları (en üstteki pencereden başlayarak) aşağı kaydırarak arar. */
+    private fun scrollTo(selector: BySelector, message: String): UiObject2 {
+        device.wait(Until.findObject(selector), 2_000)?.let { return it }
+        device.wait(Until.hasObject(By.scrollable(true)), TIMEOUT)
+        for (scrollable in device.findObjects(By.scrollable(true)).reversed()) {
+            val found = runCatching { scrollable.scrollUntil(Direction.DOWN, Until.findObject(selector)) }.getOrNull()
+                ?: device.findObject(selector)
+            if (found != null) return found
+        }
+        assertAlive()
+        throw AssertionError(message)
+    }
+
+    /** Yükleniyor penceresi (GB logolu) dokunuşları engeller; kapanmasını bekle. */
+    private fun waitForLoadingToFinish() {
+        device.wait(Until.gone(id("progressAnimationView")), NETWORK_TIMEOUT)
+        device.waitForIdle()
+    }
+
+    /** Uygulama çöktüyse ön plandaki paket değişir. */
+    private fun assertAlive() {
+        assertEquals("Uygulama çöktü ya da kapandı", pkg, device.currentPackageName)
+    }
+
+    private companion object {
+        const val TIMEOUT = 15_000L
+        const val NETWORK_TIMEOUT = 30_000L
+    }
+}

@@ -121,6 +121,14 @@ android {
 }
 dependencies {
 
+    // Testler: uçtan uca ekran testleri (UI Automator) ve kaynak testleri
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:rules:1.6.1")
+    androidTestImplementation("androidx.test:core-ktx:1.6.1")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
+
     // Kotlin
     implementation(libs.kotlin.stdlib)
     implementation(libs.core.ktx)

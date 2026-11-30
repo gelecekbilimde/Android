@@ -1,0 +1,82 @@
+name: E2E Tests
+
+# Her pull request'te uygulama Android emülatöründe açılır ve tüm ekranlar uçtan uca test edilir.
+# Testler düşerse PR birleştirilmemeli; düzeltme uygulama kodunda yapılır, testler gevşetilmez.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: E2E (API ${{ matrix.api-level }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # En eski desteklenen sürüm (minSdk 23) ve güncel bir sürüm.
+          - api-level: 23
+            target: default
+          - api-level: 34
+            target: google_apis
+    env:
+      # Gerçek site; YouTube anahtarı yer tutucu (video listesi boş gelir, ekran yine açılmalı).
+      BASE_URL: https://gelecekbilimde.net/
+      YOUTUBE_API: https://www.googleapis.com/youtube
+      YOUTUBE_API_KEY: ci-placeholder
+      CHANNEL_ID: ci-placeholder
+      PLAYLIST_ID: ci-placeholder
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Unit tests
+        run: ./gradlew testFdroidDebugUnitTest --stacktrace
+
+      - name: Build app and test APKs
+        run: ./gradlew assembleFdroidDebug assembleFdroidDebugAndroidTest --stacktrace
+
+      - name: Run E2E tests on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: ./gradlew connectedFdroidDebugAndroidTest --stacktrace
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report-api-${{ matrix.api-level }}
+          path: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
+          if-no-files-found: ignore
