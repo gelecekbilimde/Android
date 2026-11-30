@@ -28,4 +28,8 @@ interface AppApi {
     suspend fun getVideos(@Query("key") key: String, @Query("playlistId") playlistId: String,
                           @Query("pageToken") pageToken: String? = null): Response<VideoResult>
 
+    /** Tek videonun tam açıklaması (listede kısaltılmış ya da satır sonları kaybolmuş olabilir). */
+    @GET("${BuildConfig.YOUTUBE_API}/v3/videos?part=snippet")
+    suspend fun getVideoDetails(@Query("key") key: String, @Query("id") id: String): Response<VideoResult>
+
 }

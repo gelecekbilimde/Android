@@ -67,7 +67,9 @@ class NativeVideoPlayerActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesO
 
         // Dikeyde videonun altında başlık ve açıklama. Videolar listesinden gelince bilgiler intent'te;
         // bildirimden gelince NewPipe ile alınır.
-        if (!VideoDetails.bindFromIntent(binding.details, intent)) loadDetails(videoId!!)
+        val hasExtras = VideoDetails.bindFromIntent(binding.details, intent)
+        // Listedeki açıklama kısaltılmış olabilir; tamamı NewPipe ile alınır.
+        loadDetails(videoId!!, onlyDescription = hasExtras)
         applyLayout(resources.configuration)
 
         binding.backButton.setOnClickListener { finish() }
@@ -178,10 +180,11 @@ class NativeVideoPlayerActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesO
         binding.playerContainer.requestLayout()
     }
 
-    private fun loadDetails(id: String) {
+    private fun loadDetails(id: String, onlyDescription: Boolean) {
         lifecycleScope.launch {
             val details = runCatching { YoutubeStreams.details(id) }.getOrNull() ?: return@launch
-            VideoDetails.bind(binding.details, details.title, details.description, details.uploader, details.uploadDate)
+            if (onlyDescription) VideoDetails.setDescription(binding.details, details.description)
+            else VideoDetails.bind(binding.details, details.title, details.description, details.uploader, details.uploadDate)
         }
     }
 

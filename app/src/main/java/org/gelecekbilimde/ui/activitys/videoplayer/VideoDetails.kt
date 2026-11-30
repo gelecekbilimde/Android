@@ -34,9 +34,37 @@ object VideoDetails {
         ).joinToString(" · ")
         details.videoMeta.text = meta
         details.videoMeta.visibility = if (meta.isEmpty()) View.GONE else View.VISIBLE
-        details.videoDescription.text = description ?: ""
-        if (description !is Spanned) Linkify.addLinks(details.videoDescription, Linkify.WEB_URLS)
+        setDescription(details, description)
     }
+
+    /** Açıklamayı (tam hâli geldiğinde de) yerleştirir; uzunsa katlı başlar, "Devamı" ile açılır. */
+    fun setDescription(details: ViewVideoDetailsBinding, description: CharSequence?) {
+        val text = description?.takeIf { it.isNotBlank() }
+        details.descriptionCard.visibility = if (text == null && details.videoMeta.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        details.videoDescription.visibility = if (text == null) View.GONE else View.VISIBLE
+        details.videoDescription.text = text ?: ""
+        if (text != null && text !is Spanned) Linkify.addLinks(details.videoDescription, Linkify.WEB_URLS)
+        details.videoDescription.movementMethod = android.text.method.LinkMovementMethod.getInstance()
+        setExpanded(details, false)
+        details.videoDescription.post {
+            val layout = details.videoDescription.layout
+            val truncated = layout != null && layout.lineCount > 0 && layout.getEllipsisCount(layout.lineCount - 1) > 0
+            details.descriptionToggle.visibility = if (truncated || details.videoDescription.lineCount > COLLAPSED_LINES) View.VISIBLE else View.GONE
+        }
+        val toggle = View.OnClickListener {
+            if (details.descriptionToggle.visibility == View.VISIBLE) setExpanded(details, details.videoDescription.maxLines == COLLAPSED_LINES)
+        }
+        details.descriptionToggle.setOnClickListener(toggle)
+        details.descriptionCard.setOnClickListener(toggle)
+    }
+
+    private fun setExpanded(details: ViewVideoDetailsBinding, expanded: Boolean) {
+        details.videoDescription.maxLines = if (expanded) Int.MAX_VALUE else COLLAPSED_LINES
+        details.descriptionToggle.setText(if (expanded) org.gelecekbilimde.R.string.podcast_less else org.gelecekbilimde.R.string.podcast_more)
+        details.descriptionToggle.setIconResource(if (expanded) org.gelecekbilimde.R.drawable.ic_expand_less_24 else org.gelecekbilimde.R.drawable.ic_expand_more_24)
+    }
+
+    private const val COLLAPSED_LINES = 4
 
     fun bindFromIntent(details: ViewVideoDetailsBinding, intent: Intent): Boolean {
         val title = intent.getStringExtra(EXTRA_TITLE)

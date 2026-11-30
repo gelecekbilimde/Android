@@ -6,6 +6,8 @@ import android.app.PictureInPictureParams
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import android.os.Build
 import android.util.Rational
 import android.net.Uri
@@ -73,7 +75,7 @@ class VideoPlayer : AppCompatActivity() {
                 viewModel.getVideoById(videoId).observe(this) {
                     if(it != null){
                         if (it.videoId != null){
-                            setDetails(it.videoTitle, it.videoDescription, it.channelTitle, it.videoCreateAtDate)
+                            setDetails(it.videoId!!, it.videoTitle, it.videoDescription, it.channelTitle, it.videoCreateAtDate)
                             initVideo(it.videoId!!)
                         }
                     }
@@ -83,7 +85,7 @@ class VideoPlayer : AppCompatActivity() {
                 viewModel.getMarkedVideoById(videoId).observe(this) {
                     if(it != null){
                         if (it.videoId != null){
-                            setDetails(it.videoTitle, it.videoDescription, it.channelTitle, it.videoCreateAtDate)
+                            setDetails(it.videoId!!, it.videoTitle, it.videoDescription, it.channelTitle, it.videoCreateAtDate)
                             initVideo(it.videoId!!)
                         }
                     }
@@ -97,10 +99,15 @@ class VideoPlayer : AppCompatActivity() {
     private var details: Info? = null
 
     /** Videonun altında başlık ve YouTube açıklaması (dikey ekranda). */
-    private fun setDetails(title: String?, description: String?, channel: String?, date: java.util.Date?) {
+    private fun setDetails(youtubeId: String, title: String?, description: String?, channel: String?, date: java.util.Date?) {
+        val first = details == null
         details = Info(title, description, channel, date)
         VideoDetails.bind(binding.details, title, description, channel, date?.time ?: 0L)
         applyLayout(resources.configuration)
+        // Listedeki açıklama kısaltılmış olabilir; tamamını (satır sonlarıyla) YouTube'dan al.
+        if (first && !PlayerFlavor.NATIVE_YOUTUBE) lifecycleScope.launch {
+            viewModel.fullDescription(youtubeId)?.let { VideoDetails.setDescription(binding.details, it) }
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

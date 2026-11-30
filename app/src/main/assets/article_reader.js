@@ -92,7 +92,13 @@
   };
   document.addEventListener('error', function (e) {
     var t = e.target;
-    if (t && t.tagName === 'IMG') t.setAttribute('data-gb-error', (t.currentSrc || t.src || '').split('/').pop());
+    if (t && t.tagName === 'IMG') {
+      t.setAttribute('data-gb-error', (t.currentSrc || t.src || '').split('/').pop());
+      // Kaynağı artık olmayan (ör. başka sitede silinmiş) görsel boş bir kutu bırakmasın.
+      var fig = t.closest ? t.closest('figure') : null;
+      if (fig && fig.querySelectorAll('img').length === 1) fig.style.display = 'none';
+      else t.style.display = 'none';
+    }
   }, true);
 
   fixImages();
