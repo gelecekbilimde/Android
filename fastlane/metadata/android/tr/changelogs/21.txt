@@ -1,1 +1,0 @@
-3.0.0: Material 3 Expressive ile yeni tasarım, koyu tema ve Material You. Yeni Hakkında sayfası ve tüm sosyal medya hesaplarımız. Podcast bölümü ve arka planda çalışan oynatıcı. Videolarda küçük pencere (PiP). Yazılarda okuma ayarları (yazı boyutu, yazı tipi, satır aralığı, okuma temaları) ve sesli dinleme. Sitemizde yeni yazı yayımlanınca bildirim. Android 6.0 ve üstü gerekiyor.
