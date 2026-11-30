@@ -124,7 +124,7 @@ object NotificationPreferences {
                 save(activity, newArticles = false, newVideos = false, liveStreams = false)
             }
         } else {
-            builder.setNegativeButton(android.R.string.cancel, null)
+            builder.setNegativeButton(R.string.dialog_cancel, null)
         }
         builder.show()
     }

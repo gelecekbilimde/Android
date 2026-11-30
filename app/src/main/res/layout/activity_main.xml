@@ -25,6 +25,19 @@
             app:defaultNavHost="true"
             app:navGraph="@navigation/nav_graph" />
 
+        <!-- Hakkında: gezinme çubuğunda Podcast'e yer açmak için sekmelerin sağ üstünde -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/about_button"
+            style="@style/Widget.Material3Expressive.Button.IconButton.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="@string/contact"
+            android:tooltipText="@string/contact"
+            app:icon="@drawable/ic_info_24" />
+
     </FrameLayout>
 
     <!-- Mini oynatıcı: podcast ya da yalnızca ses kipindeki video çalarken görünür -->

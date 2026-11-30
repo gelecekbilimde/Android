@@ -35,6 +35,12 @@
     </fragment>
 
     <fragment
+        android:id="@+id/podcastFragment"
+        android:name="org.gelecekbilimde.ui.fragments.podcast.PodcastFragment"
+        android:label="Podcast Fragment"
+        tools:layout="@layout/fragment_podcast" />
+
+    <fragment
         android:id="@+id/articleDetailFragment"
         android:name="org.gelecekbilimde.ui.fragments.articledetail.ArticleDetailFragment"
         android:label="Article Detail Fragment"
