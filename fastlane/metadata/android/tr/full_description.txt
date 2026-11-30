@@ -1,7 +1,7 @@
 Gelecek Bilimde'nin resmi uygulaması.
 
-• <b>Makaleler:</b> gelecekbilimde.net yazıları; yazı boyutu, yazı tipi, satır aralığı ve okuma temaları gibi e-kitap okuyucusu tarzı ayarlar
-• <b>Sesli dinleme:</b> yazıları telefonunun metin okuma motoruyla, arka planda ve kilit ekranından kontrol ederek podcast gibi dinle
+• <b>Makaleler:</b> gelecekbilimde.net yazıları
+• <b>Sesli dinleme:</b> yazıları telefonunun metin okuma motoruyla, arka planda ve kilit ekranından kontrol ederek podcast gibi dinle.
 • <b>Videolar:</b> Gelecek Bilimde YouTube videoları; küçük pencerede (PiP) ve yalnızca ses kipinde izleme
 • <b>Podcast:</b> tüm bölümler, bölüm notları, oynatma hızı ve uyku zamanlayıcısı; arka planda çalan oynatıcı
 • <b>Bilim Akışı:</b> Türkçe ve uluslararası kaynaklardan bilim haberleri, makaleler, yayınlar ve etkinlikler
@@ -10,6 +10,6 @@ Gelecek Bilimde'nin resmi uygulaması.
 • Material 3 tasarım; açık ve koyu tema, Material You renkleri
 
 <b>Bildirimler (F-Droid sürümü)</b>
-Bu sürüm Google servisleri kullanmaz. Telefonunda bir UnifiedPush uygulaması (ör. ntfy) varsa bildirimler anında gelir. Yoksa uygulama, bildirimleri açtığında yeni yazıları, videoları ve canlı yayınları yaklaşık 15 dakikada bir kendisi kontrol eder; ek uygulama gerekmez. Bilim Akışı doğrudan kaynakların herkese açık RSS akışlarından gelir.
+Bu sürüm Google servisleri kullanmaz. Telefonunda bir UnifiedPush uygulaması (ör. ntfy) varsa, bildirimler anında gelir. Yoksa uygulama, bildirimleri açtığında yeni yazıları, videoları ve canlı yayınları yaklaşık 15 dakikada bir kendisi kontrol eder; ek bir uygulamaya gerek kalmaz. Bilim Akışı doğrudan kaynakların herkese açık RSS akışlarından gelir.
 
-Uygulama açık kaynaklıdır (GPL-3.0). İnternet sitemiz: gelecekbilimde.net
+Uygulama özgür ve açık kaynaktır (GPL-3.0). İnternet sitemiz: gelecekbilimde.net
