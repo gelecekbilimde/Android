@@ -14,6 +14,7 @@ import java.util.Locale
 
 class PodcastAdapter(
     private val onPlay: (PodcastEpisode) -> Unit,
+    private val onOpen: (PodcastEpisode) -> Unit = onPlay,
 ) : ListAdapter<PodcastEpisode, PodcastAdapter.Holder>(Diff) {
 
     var playingId: String? = null
@@ -33,17 +34,25 @@ class PodcastAdapter(
         holder.binding.apply {
             episodeTitle.text = episode.title
             episodeMeta.text = meta(episode)
+            val summary = summary(episode.description)
+            episodeSummary.text = summary
+            episodeSummary.visibility = if (summary.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE
             Glide.with(artwork).load(episode.imageUrl).placeholder(R.drawable.icon).into(artwork)
             val isPlaying = playingId == "podcast:${episode.id}"
             playButton.setIconResource(if (isPlaying) R.drawable.ic_pause_24 else R.drawable.ic_play_24)
             playButton.setOnClickListener { onPlay(episode) }
-            root.setOnClickListener { onPlay(episode) }
+            root.setOnClickListener { onOpen(episode) }
         }
     }
 
+    private fun summary(html: String): String =
+        if (html.isBlank()) "" else androidx.core.text.HtmlCompat.fromHtml(html, androidx.core.text.HtmlCompat.FROM_HTML_MODE_COMPACT)
+            .toString().replace(Regex("\\s+"), " ").trim()
+
     private fun meta(e: PodcastEpisode): String {
+        val number = e.episodeNumber?.let { "#$it" }
         val date = e.publishedAt?.let { SimpleDateFormat("d MMMM yyyy", Locale("tr")).format(it) }
-        return listOfNotNull(date, e.durationSeconds?.let(::formatDuration)).joinToString(" · ")
+        return listOfNotNull(number, date, e.durationSeconds?.let(::formatDuration)).joinToString(" · ")
     }
 
     object Diff : DiffUtil.ItemCallback<PodcastEpisode>() {

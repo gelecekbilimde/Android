@@ -46,6 +46,14 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
         PushProvider.initialize(this)
         navController = (supportFragmentManager.findFragmentById(R.id.navHostFragment) as NavHostFragment).navController
         activityMainBinding.bottomNavigationView.setupWithNavController(navController)
+        // Hakkında artık sekmelerin sağ üstündeki (i) düğmesinde; yalnızca ana sekmelerde görünür.
+        activityMainBinding.aboutButton.setOnClickListener {
+            if (navController.currentDestination?.id != R.id.contactFragment) navController.navigate(R.id.contactFragment)
+        }
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            activityMainBinding.aboutButton.visibility =
+                if (destination.id in TOP_LEVEL) android.view.View.VISIBLE else android.view.View.GONE
+        }
         // Kenardan kenara: üstte durum çubuğu kadar boşluk; alttaki boşluğu gezinme çubuğu kendisi ekler.
         ViewCompat.setOnApplyWindowInsetsListener(activityMainBinding.flFragment) { view, insets ->
             val bars = insets.getInsets(EdgeToEdgeInsets.types)
@@ -147,5 +155,11 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
 
     override fun onSupportNavigateUp(): Boolean {
         return navController.navigateUp() || super.onSupportNavigateUp()
+    }
+
+    companion object {
+        private val TOP_LEVEL = setOf(
+            R.id.articleFragment, R.id.feedFragment, R.id.videosFregment, R.id.podcastFragment, R.id.markedFragment,
+        )
     }
 }

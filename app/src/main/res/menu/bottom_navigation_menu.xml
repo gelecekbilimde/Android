@@ -17,14 +17,14 @@
         app:showAsAction="ifRoom"
         android:icon="@drawable/baseline_video_library_white_24dp" />
 
+    <item android:id="@+id/podcastFragment"
+        android:title="@string/podcast"
+        app:showAsAction="ifRoom"
+        android:icon="@drawable/ic_podcast_24" />
+
     <item android:id="@+id/markedFragment"
         android:title="@string/marked"
         app:showAsAction="ifRoom"
         android:icon="@drawable/baseline_bookmarks_white_24dp" />
-
-    <item android:id="@+id/contactFragment"
-        android:title="@string/contact"
-        app:showAsAction="ifRoom"
-        android:icon="@drawable/baseline_info_white_24dp" />
 
 </menu>

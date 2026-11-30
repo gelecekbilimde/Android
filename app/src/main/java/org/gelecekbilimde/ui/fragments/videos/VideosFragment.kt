@@ -7,17 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.lifecycleScope
-import androidx.media3.common.MediaItem
-import androidx.media3.common.Player
-import androidx.media3.session.MediaController
-import com.google.android.material.snackbar.Snackbar
-import kotlinx.coroutines.launch
-import org.gelecekbilimde.data.podcast.PodcastEpisode
-import org.gelecekbilimde.data.podcast.PodcastRepository
-import org.gelecekbilimde.player.PlayerConnection
-import org.gelecekbilimde.player.PlayerMedia
-import org.gelecekbilimde.ui.podcast.PodcastAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
@@ -56,83 +45,7 @@ class VideosFragment : Fragment(R.layout.fragment_videos) {
         binding = FragmentVideosBinding.inflate(inflater, container, false)
         initVideos()
         initView()
-        initPodcast()
         return binding.root
-    }
-
-    // ------------------------------------------------------------------ podcast
-
-    private val podcastAdapter = PodcastAdapter { playEpisode(it) }
-    private var controller: MediaController? = null
-    private var disconnect: (() -> Unit)? = null
-    private var podcastLoaded = false
-
-    private fun initPodcast() {
-        binding.podcastList.adapter = podcastAdapter
-        binding.mediaToggle.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
-            val podcast = checkedId == R.id.toggle_podcast
-            binding.articleList.visibility = if (podcast) View.GONE else View.VISIBLE
-            binding.podcastList.visibility = if (podcast) View.VISIBLE else View.GONE
-            if (podcast) loadPodcast()
-        }
-    }
-
-    private fun loadPodcast(force: Boolean = false) {
-        if (podcastLoaded && !force) return
-        binding.podcastLoading.visibility = View.VISIBLE
-        viewLifecycleOwner.lifecycleScope.launch {
-            runCatching { PodcastRepository.episodes(force) }
-                .onSuccess {
-                    podcastLoaded = true
-                    podcastAdapter.submitList(it)
-                }
-                .onFailure {
-                    Snackbar.make(binding.root, R.string.podcast_load_error, Snackbar.LENGTH_LONG)
-                        .setAction(R.string.browser_error_retry) { loadPodcast(true) }
-                        .show()
-                }
-            binding.podcastLoading.visibility = View.GONE
-        }
-    }
-
-    private fun playEpisode(episode: PodcastEpisode) {
-        val c = controller ?: return
-        val mediaId = "podcast:${episode.id}"
-        if (c.currentMediaItem?.mediaId == mediaId) {
-            if (c.isPlaying) c.pause() else c.play()
-            return
-        }
-        c.setMediaItem(PlayerMedia.podcast(episode.id, episode.audioUrl, episode.title, getString(R.string.app_name), episode.imageUrl))
-        c.prepare()
-        c.play()
-    }
-
-    private val playerListener = object : Player.Listener {
-        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = updatePlaying()
-        override fun onIsPlayingChanged(isPlaying: Boolean) = updatePlaying()
-    }
-
-    private fun updatePlaying() {
-        val c = controller
-        podcastAdapter.playingId = if (c != null && c.isPlaying) c.currentMediaItem?.mediaId else null
-    }
-
-    override fun onStart() {
-        super.onStart()
-        disconnect = PlayerConnection.connect(requireContext()) { c ->
-            controller = c
-            c.addListener(playerListener)
-            updatePlaying()
-        }
-    }
-
-    override fun onStop() {
-        controller?.removeListener(playerListener)
-        controller = null
-        disconnect?.invoke()
-        disconnect = null
-        super.onStop()
     }
 
     private fun initView() {

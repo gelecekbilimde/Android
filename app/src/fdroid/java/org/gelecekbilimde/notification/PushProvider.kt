@@ -95,7 +95,7 @@ object PushProvider {
                 MaterialAlertDialogBuilder(activity)
                     .setTitle(R.string.unifiedpush_choose_distributor)
                     .setItems(labels) { _, which -> useDistributor(activity, distributors[which]) }
-                    .setNegativeButton(android.R.string.cancel, null)
+                    .setNegativeButton(R.string.dialog_cancel, null)
                     .show()
             }
         }

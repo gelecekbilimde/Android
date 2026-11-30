@@ -16,17 +16,44 @@ object PlayerMedia {
     const val KIND_PODCAST = "podcast"
     const val KIND_YOUTUBE = "youtube"
 
-    fun podcast(id: String, audioUrl: String, title: String, artist: String, artworkUrl: String?): MediaItem =
-        MediaItem.Builder()
-            .setMediaId("podcast:$id")
+    /** Bölüm notları ve yayın tarihi gibi AntennaPod tarzı bilgiler [MediaMetadata.extras]'ta taşınır. */
+    const val EXTRA_SHOW_NOTES = "show_notes"
+    const val EXTRA_PUBLISHED_AT = "published_at"
+    const val EXTRA_DURATION_SECONDS = "duration_seconds"
+    const val EXTRA_EPISODE_NUMBER = "episode_number"
+
+    fun podcast(episode: org.gelecekbilimde.data.podcast.PodcastEpisode, podcastTitle: String, author: String): MediaItem {
+        val extras = Bundle().apply {
+            putString(EXTRA_SHOW_NOTES, episode.description)
+            episode.publishedAt?.let { putLong(EXTRA_PUBLISHED_AT, it.time) }
+            episode.durationSeconds?.let { putLong(EXTRA_DURATION_SECONDS, it) }
+            episode.episodeNumber?.let { putInt(EXTRA_EPISODE_NUMBER, it) }
+        }
+        val calendar = episode.publishedAt?.let { java.util.Calendar.getInstance().apply { time = it } }
+        val metadata = MediaMetadata.Builder()
+            .setTitle(episode.title)
+            .setArtist(author)
+            .setAlbumTitle(podcastTitle)
+            .setAlbumArtist(author)
+            .setArtworkUri(episode.imageUrl?.let(Uri::parse))
+            .setMediaType(MediaMetadata.MEDIA_TYPE_PODCAST_EPISODE)
+            .setTrackNumber(episode.episodeNumber)
+            .setReleaseYear(calendar?.get(java.util.Calendar.YEAR))
+            .setReleaseMonth(calendar?.get(java.util.Calendar.MONTH)?.plus(1))
+            .setReleaseDay(calendar?.get(java.util.Calendar.DAY_OF_MONTH))
+            .setExtras(extras)
+            .build()
+        return MediaItem.Builder()
+            .setMediaId("podcast:${episode.id}")
             .setRequestMetadata(
                 MediaItem.RequestMetadata.Builder()
-                    .setMediaUri(Uri.parse(audioUrl))
+                    .setMediaUri(Uri.parse(episode.audioUrl))
                     .setExtras(Bundle().apply { putString(EXTRA_KIND, KIND_PODCAST) })
                     .build()
             )
-            .setMediaMetadata(metadata(title, artist, artworkUrl))
+            .setMediaMetadata(metadata)
             .build()
+    }
 
     /** YouTube videosu; [audioOnly] true ise yalnızca ses akışı çalınır (F-Droid). */
     fun youtube(videoId: String, audioOnly: Boolean, title: String? = null, artworkUrl: String? = null): MediaItem =

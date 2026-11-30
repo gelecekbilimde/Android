@@ -239,7 +239,7 @@ class ArticleDetailFragment : Fragment(R.layout.fragment_detail_article), Reader
                 .setPositiveButton(R.string.tts_install) { _, _ ->
                     runCatching { startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
                 }
-                .setNegativeButton(android.R.string.cancel, null)
+                .setNegativeButton(R.string.dialog_cancel, null)
                 .show()
             ArticleSpeaker.Reason.NO_ENGINE ->
                 Toast.makeText(requireContext(), R.string.tts_unavailable, Toast.LENGTH_LONG).show()
