@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   build:
@@ -41,6 +42,34 @@ jobs:
             echo "F-Droid APK contains Firebase / Play Services classes" >&2
             exit 1
           fi
+
+      # Telefonda denemek için test APK'sı: "GB Test" adıyla asıl uygulamanın yanına kurulur.
+      - name: Upload test APK
+        id: test-apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: gb-test-apk-pr${{ github.event.pull_request.number }}
+          path: app/build/outputs/apk/fdroid/debug/*.apk
+          retention-days: 30
+
+      - name: Comment test APK link on PR
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v7
+        env:
+          APK_URL: ${{ steps.test-apk.outputs.artifact-url }}
+        with:
+          script: |
+            const marker = '<!-- gb-test-apk -->';
+            const sha = context.payload.pull_request.head.sha.substring(0, 7);
+            const body = `${marker}\n📱 **Test APK'sı** (${sha}): ${process.env.APK_URL}\n\n` +
+              `Zip'i indirip içindeki APK'yı kur. "GB Test" adıyla asıl uygulamanın yanına kurulur; ` +
+              `asıl uygulamaya dokunmaz. (YouTube videoları test sürümünde yüklenmez.)`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const old = comments.find(c => c.body && c.body.includes(marker));
+            if (old) await github.rest.issues.updateComment({ owner, repo, comment_id: old.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
 
       - name: Create placeholder google-services.json
         run: |

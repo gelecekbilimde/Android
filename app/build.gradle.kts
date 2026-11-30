@@ -58,10 +58,11 @@ android {
         minSdk = 23
         targetSdk = 36
         // Play Console'daki son yayınlanan versionCode'dan büyük olmalı (eski repoda 11 / 2.2.0 idi).
-        versionCode = 24
-        versionName = "3.1.1"
+        versionCode = 25
+        versionName = "3.1.2"
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["appLabel"] = "@string/app_name"
 
         /** Secret Properties**/
         buildConfigField("String", "BASE_URL", "\"${config("BASE_URL")}\"")
@@ -100,6 +101,13 @@ android {
         }
     }
     buildTypes {
+        // Test sürümü "GB Test" adıyla görünür. F-Droid test APK'sı ayrıca .test paketiyle asıl
+        // uygulamanın yanına kurulur (aşağıdaki androidComponents). Play debug, google-services.json
+        // paket adına bağlı olduğu için paket adını değiştirmez.
+        debug {
+            versionNameSuffix = "-test"
+            manifestPlaceholders["appLabel"] = "GB Test"
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
@@ -119,6 +127,12 @@ android {
     }
 
 }
+androidComponents {
+    onVariants(selector().withBuildType("debug").withFlavor("distribution" to "fdroid")) { variant ->
+        variant.applicationId.set("com.gelecekbilimde.test")
+    }
+}
+
 dependencies {
 
     // Testler: uçtan uca ekran testleri (UI Automator) ve kaynak testleri
