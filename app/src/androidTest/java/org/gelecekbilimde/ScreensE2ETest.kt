@@ -99,7 +99,8 @@ class ScreensE2ETest {
     fun hakkinda_sayfasi_acilir_ve_sosyal_medya_simgeleri_cizilir() {
         // 3.1.0'daki çökme: (i) düğmesine basınca sosyal medya simgeleri şişirilirken uygulama kapanıyordu.
         waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
-        waitFor(id("social_chips"), "Hakkında sayfası açılmadı")
+        waitFor(id("volunteer_button"), "Hakkında sayfası açılmadı")
+        scrollTo(id("social_chips"), "Sosyal medya bağlantıları görünmedi")
         assertAlive()
         // Hakkında açıkken (i) düğmesi gizlenir.
         assertEquals(false, device.wait(Until.hasObject(id("about_button")), 1_000))
@@ -130,7 +131,7 @@ class ScreensE2ETest {
         scrollTo(id("developer_card"), "Uygulama Hakkında satırı bulunamadı").click()
         waitFor(id("project_links"), "Uygulama Hakkında sayfası açılmadı")
         waitFor(By.text(context.getString(R.string.app_info_source)), "Kaynak kodu bağlantısı görünmedi")
-        waitFor(By.text(context.getString(R.string.made_with_love)), "Sevgiyle satırı görünmedi")
+        scrollTo(By.text(context.getString(R.string.made_with_love)), "Sevgiyle satırı görünmedi")
         device.pressBack()
         assertAlive()
     }
@@ -147,7 +148,7 @@ class ScreensE2ETest {
     @Test
     fun bildirim_tercihleri_acilir() {
         waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
-        waitFor(id("notification_card"), "Bildirim tercihleri satırı görünmedi").click()
+        scrollTo(id("notification_card"), "Bildirim tercihleri satırı görünmedi").click()
         waitFor(By.clazz("android.widget.CheckedTextView"), "Bildirim seçenekleri görünmedi")
         device.pressBack()
         assertAlive()
@@ -200,16 +201,17 @@ class ScreensE2ETest {
         return obj!!
     }
 
-    /** Görünür değilse ekranı aşağı kaydırarak arar. */
+    /** Görünür değilse kaydırılabilir alanları (en üstteki pencereden başlayarak) aşağı kaydırarak arar. */
     private fun scrollTo(selector: BySelector, message: String): UiObject2 {
         device.wait(Until.findObject(selector), 2_000)?.let { return it }
-        val scrollable = device.wait(Until.findObject(By.scrollable(true)), TIMEOUT)
-        assertNotNull("Kaydırılabilir alan yok: $message", scrollable)
-        val found = scrollable!!.scrollUntil(Direction.DOWN, Until.findObject(selector))
-            ?: device.findObject(selector)
+        device.wait(Until.hasObject(By.scrollable(true)), TIMEOUT)
+        for (scrollable in device.findObjects(By.scrollable(true)).reversed()) {
+            val found = runCatching { scrollable.scrollUntil(Direction.DOWN, Until.findObject(selector)) }.getOrNull()
+                ?: device.findObject(selector)
+            if (found != null) return found
+        }
         assertAlive()
-        assertNotNull(message, found)
-        return found!!
+        throw AssertionError(message)
     }
 
     /** Yükleniyor penceresi (GB logolu) dokunuşları engeller; kapanmasını bekle. */
