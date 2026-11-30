@@ -9,6 +9,7 @@ import androidx.navigation.NavController
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -46,6 +47,13 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
         PushProvider.initialize(this)
         navController = (supportFragmentManager.findFragmentById(R.id.navHostFragment) as NavHostFragment).navController
         activityMainBinding.bottomNavigationView.setupWithNavController(navController)
+        // Hakkında hiçbir sekmeye ait değil: sekme değişince kapanır, o sekmenin geçmişine kaydedilmez.
+        // (Yoksa Hakkında'yı açtığın sekmeye geri dönünce yine Hakkında açılıyordu.)
+        activityMainBinding.bottomNavigationView.setOnItemSelectedListener { item ->
+            closeAbout()
+            NavigationUI.onNavDestinationSelected(item, navController)
+        }
+        activityMainBinding.bottomNavigationView.setOnItemReselectedListener { closeAbout() }
         // Hakkında artık sekmelerin sağ üstündeki (i) düğmesinde; yalnızca ana sekmelerde görünür.
         activityMainBinding.aboutButton.setOnClickListener {
             if (navController.currentDestination?.id != R.id.contactFragment) navController.navigate(R.id.contactFragment)
@@ -155,6 +163,12 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
 
     override fun onSupportNavigateUp(): Boolean {
         return navController.navigateUp() || super.onSupportNavigateUp()
+    }
+
+    private fun closeAbout() {
+        if (navController.currentDestination?.id == R.id.contactFragment) {
+            navController.popBackStack(R.id.contactFragment, true)
+        }
     }
 
     companion object {

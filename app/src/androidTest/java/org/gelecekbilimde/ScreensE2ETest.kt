@@ -107,6 +107,29 @@ class ScreensE2ETest {
     }
 
     @Test
+    fun hakkinda_sekme_degisince_kapanir_ve_geri_gelmez() {
+        // 3.1.2 testinde görülen hata: Hakkında'yı Akış'tan açıp başka sekmeye geçince,
+        // Akış'a dönüldüğünde Akış yerine yine Hakkında açılıyordu.
+        openTab("feedFragment")
+        waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
+        waitFor(id("volunteer_button"), "Hakkında sayfası açılmadı")
+        openTab("videosFregment")
+        waitFor(id("article_list"), "Videolar açılmadı")
+        openTab("feedFragment")
+        waitFor(id("feed_list"), "Akış'a dönünce Akış açılmadı")
+        assertEquals("Akış'a dönünce Hakkında yeniden açıldı", false, device.hasObject(id("volunteer_button")))
+    }
+
+    @Test
+    fun hakkinda_acikken_ayni_sekmeye_dokununca_sekmeye_doner() {
+        openTab("feedFragment")
+        waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
+        waitFor(id("volunteer_button"), "Hakkında sayfası açılmadı")
+        openTab("feedFragment")
+        waitFor(id("feed_list"), "Seçili sekmeye dokununca sekme açılmadı")
+    }
+
+    @Test
     fun gonullu_ol_secenekleri_baglanti_olarak_gorunur() {
         waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
         waitFor(id("volunteer_button"), "Gönüllü ol düğmesi görünmedi").click()
