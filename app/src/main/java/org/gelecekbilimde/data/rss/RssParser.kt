@@ -20,7 +20,9 @@ data class RssEntry(
     val videoId: String? = null,
     val categories: List<String> = emptyList(),
     /** Atom <author><name>, RSS <dc:creator> */
-    val authors: List<String> = emptyList()
+    val authors: List<String> = emptyList(),
+    /** Okuma sayfası için paragrafları korunmuş tam metin (content:encoded, Atom content ya da özetin tamamı) */
+    val content: String? = null
 )
 
 /** Bağımlılıksız, hataya dayanıklı RSS/Atom ayrıştırıcı. */
@@ -35,6 +37,7 @@ object RssParser {
         var title: String? = null
         var link: String? = null
         var summary: String? = null
+        var content: String? = null
         var image: String? = null
         var date: String? = null
         var videoId: String? = null
@@ -48,7 +51,7 @@ object RssParser {
                 XmlPullParser.START_TAG -> when {
                     name == "item" || name == "entry" -> {
                         inItem = true
-                        title = null; link = null; summary = null; image = null; date = null; videoId = null
+                        title = null; link = null; summary = null; content = null; image = null; date = null; videoId = null
                         categories.clear()
                         authors.clear()
                     }
@@ -64,10 +67,14 @@ object RssParser {
                             readText(parser).takeIf { it.isNotBlank() }?.let { link = it }
                         }
                     }
-                    name == "description" || name == "summary" || name == "content:encoded" ||
-                        name == "media:description" || (name == "content" && summary == null) -> {
+                    name == "description" || name == "summary" || name == "media:description" -> {
                         val text = readText(parser)
                         if (summary.isNullOrBlank()) summary = text
+                        if (image == null) image = firstImage(text)
+                    }
+                    name == "content:encoded" || name == "content" -> {
+                        val text = readText(parser)
+                        if (content.isNullOrBlank()) content = text
                         if (image == null) image = firstImage(text)
                     }
                     name == "pubdate" || name == "published" || name == "dc:date" ||
@@ -95,12 +102,14 @@ object RssParser {
                             RssEntry(
                                 title = itemTitle,
                                 link = itemLink,
-                                summary = summary?.let(::cleanText)?.let { truncate(it, 300) }?.takeIf { it.isNotBlank() },
+                                summary = (summary ?: content)?.let(::cleanText)?.let { truncate(it, 300) }?.takeIf { it.isNotBlank() },
                                 imageUrl = image,
                                 published = parseDate(date),
                                 videoId = videoId,
                                 categories = categories.toList(),
-                                authors = authors.toList()
+                                authors = authors.toList(),
+                                content = (content?.takeIf { it.isNotBlank() } ?: summary)
+                                    ?.let(::cleanParagraphs)?.let { truncate(it, 20_000) }?.takeIf { it.isNotBlank() }
                             )
                         )
                     }
@@ -134,6 +143,16 @@ object RssParser {
         HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY).toString()
             .replace('￼', ' ')
             .replace(Regex("\\s+"), " ")
+            .trim()
+
+    /** HTML'i paragrafları koruyarak düz metne çevirir. */
+    fun cleanParagraphs(html: String): String =
+        HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY).toString()
+            .replace('￼', ' ')
+            .lines()
+            .map { it.replace(Regex("\\s+"), " ").trim() }
+            .joinToString("\n")
+            .replace(Regex("\n{2,}"), "\n\n")
             .trim()
 
     private fun truncate(text: String, max: Int): String =

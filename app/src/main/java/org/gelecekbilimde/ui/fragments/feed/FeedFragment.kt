@@ -14,6 +14,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import org.gelecekbilimde.R
 import org.gelecekbilimde.ui.activitys.browser.InAppBrowserActivity
+import org.gelecekbilimde.ui.activitys.feed.FeedItemActivity
 import org.gelecekbilimde.data.feed.FeedItem
 import org.gelecekbilimde.data.feed.FeedOption
 import org.gelecekbilimde.data.feed.FeedType
@@ -182,7 +183,12 @@ class FeedFragment : Fragment(R.layout.fragment_feed) {
     }
 
     /** Haberler uygulama içi tarayıcıda, YouTube videoları uygulamanın oynatıcısında açılır. */
+    /** Videolar ve etkinlikler doğrudan açılır; diğerleri önce uygulamanın okuma sayfasında. */
     private fun openItem(item: FeedItem) {
-        InAppBrowserActivity.open(requireContext(), item.url, item.title)
+        if (item.type == FeedType.VIDEO.value || item.type == FeedType.EVENT.value) {
+            InAppBrowserActivity.open(requireContext(), item.url, item.title)
+        } else {
+            FeedItemActivity.open(requireContext(), item)
+        }
     }
 }

@@ -119,7 +119,9 @@ class RssFeedRepository @Inject constructor(okHttpClient: OkHttpClient) {
             eventCity = null,
             online = null,
             author = authorLine(entry.authors),
-            notice = RssSources.noticeLabel(entry.title)
+            notice = RssSources.noticeLabel(entry.title),
+            authors = entry.authors.distinct().takeIf { it.isNotEmpty() }?.joinToString(", "),
+            content = RssSources.cleanSummary(entry.content)
         )
     }
 

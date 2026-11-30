@@ -88,6 +88,25 @@ class ScreensE2ETest {
     }
 
     @Test
+    fun akis_ogesi_okuma_sayfasinda_acilir() {
+        openTab("feedFragment")
+        waitFor(id("feed_list"), "Akış listesi görünmedi")
+        // Haberler okuma sayfasında açılır (videolar doğrudan oynatıcıda).
+        waitFor(By.text("Haber"), "Haber filtresi yok").click()
+        val loaded = device.wait(Until.hasObject(id("title")), 45_000L)
+        assumeTrue("Akış yüklenemedi (ağ)", loaded)
+        val title = waitFor(id("title"), "Akış kartı yok").text
+        device.findObject(id("title")).click()
+        waitFor(id("feed_item_screen"), "Okuma sayfası açılmadı")
+        assertEquals("Okuma sayfasında başlık farklı", title, waitFor(id("title"), "Okuma sayfasında başlık yok").text)
+        waitFor(id("source"), "Okuma sayfasında kaynak satırı yok")
+        device.findObject(id("feed_item_screen")).scroll(Direction.DOWN, 1f)
+        waitFor(id("read_button"), "Kaynağında oku düğmesi yok")
+        device.pressBack()
+        waitFor(id("feed_list"), "Okuma sayfasından akışa dönülemedi")
+    }
+
+    @Test
     fun videolar_sekmesi_acilir() {
         openTab("videosFregment")
         waitFor(id("article_list"), "Video listesi görünmedi")

@@ -1,0 +1,97 @@
+package org.gelecekbilimde.ui.activitys.feed
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import androidx.appcompat.app.AppCompatActivity
+import com.bumptech.glide.Glide
+import com.google.gson.Gson
+import org.gelecekbilimde.data.feed.FeedItem
+import org.gelecekbilimde.data.feed.FeedType
+import org.gelecekbilimde.databinding.ActivityFeedItemBinding
+import org.gelecekbilimde.ui.activitys.browser.InAppBrowserActivity
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * Bilim Akışı öğesinin okuma sayfası: başlık, yazarlar, künye ve kaynağın akışta paylaştığı metin
+ * (arXiv'de özetin tamamı, bazı dergilerde yazının tamamı). Altta kaynağına, paylaşmaya ve tarayıcıya
+ * giden düğmeler.
+ */
+class FeedItemActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityFeedItemBinding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val item = intent.getStringExtra(EXTRA_ITEM)?.let { runCatching { Gson().fromJson(it, FeedItem::class.java) }.getOrNull() }
+        if (item == null) {
+            finish()
+            return
+        }
+        binding = ActivityFeedItemBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        binding.meta.text = listOfNotNull(item.notice, item.categoryLabel, FeedType.labelOf(item.type)).joinToString(" · ")
+        binding.title.text = item.title
+        val authors = item.authors ?: item.author
+        binding.authors.text = authors.orEmpty()
+        binding.authors.visibility = if (authors.isNullOrBlank()) View.GONE else View.VISIBLE
+        binding.source.text = listOfNotNull(item.sourceName, formatDate(item.publishedAt)).joinToString(" · ")
+
+        val body = item.content ?: item.summary
+        binding.body.text = body.orEmpty()
+        binding.body.visibility = if (body.isNullOrBlank()) View.GONE else View.VISIBLE
+        // Kısa metinler (akıştaki özet) için kaynağa yönlendiren not.
+        binding.excerptNote.visibility = if ((body?.length ?: 0) < 1500 && item.type != FeedType.PAPER.value) View.VISIBLE else View.GONE
+
+        if (item.imageUrl.isNullOrBlank()) {
+            binding.image.visibility = View.GONE
+        } else {
+            Glide.with(binding.image).load(item.imageUrl).into(binding.image)
+        }
+
+        binding.backButton.setOnClickListener { finish() }
+        binding.shareButton.setOnClickListener { share(item) }
+        binding.shareChip.setOnClickListener { share(item) }
+        binding.readButton.setOnClickListener { InAppBrowserActivity.open(this, item.url, item.title) }
+        binding.browserButton.setOnClickListener {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.url)))
+            } catch (_: ActivityNotFoundException) {
+                InAppBrowserActivity.open(this, item.url, item.title)
+            }
+        }
+    }
+
+    private fun share(item: FeedItem) {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, item.title)
+            putExtra(Intent.EXTRA_TEXT, "${item.title}\n${item.url}")
+        }
+        startActivity(Intent.createChooser(intent, "Paylaş"))
+    }
+
+    private fun formatDate(value: String?): String? {
+        if (value.isNullOrBlank()) return null
+        val date = listOf("yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").firstNotNullOfOrNull { pattern ->
+            runCatching { SimpleDateFormat(pattern, Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.parse(value) }.getOrNull()
+        } ?: return null
+        return SimpleDateFormat("d MMMM yyyy", Locale("tr")).format(date)
+    }
+
+    companion object {
+        private const val EXTRA_ITEM = "feed_item"
+
+        fun open(context: Context, item: FeedItem) {
+            context.startActivity(
+                Intent(context, FeedItemActivity::class.java).putExtra(EXTRA_ITEM, Gson().toJson(item))
+            )
+        }
+    }
+}

@@ -36,7 +36,10 @@ data class FeedItem(
     /** Yazar(lar), ör. "Mattolini vd." (yalnız RSS kipinde; backend göndermezse boş) */
     val author: String? = null,
     /** Dergi duyurusuysa "Düzeltme" / "Geri çekme" */
-    val notice: String? = null
+    val notice: String? = null,
+    /** Okuma sayfası: tüm yazarlar ve paragraflı tam metin (yalnız RSS kipinde) */
+    val authors: String? = null,
+    val content: String? = null
 )
 
 @Keep

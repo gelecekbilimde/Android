@@ -47,6 +47,9 @@
             android:supportsPictureInPicture="true"
             android:taskAffinity="${applicationId}.video" />
         <activity
+            android:name=".ui.activitys.feed.FeedItemActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.activitys.browser.InAppBrowserActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false" />
