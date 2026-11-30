@@ -157,4 +157,6 @@
     <string name="app_info_license_name">GNU GPL-3.0</string>
     <string name="app_info_issues">Sorun bildir, öneride bulun</string>
     <string name="app_info_contributors">Katkıda bulunanlar</string>
+    <string name="made_with_love">Gelecek Bilimde Ekibi tarafından sevgiyle</string>
+    <string name="made_with_love_description">Gelecek Bilimde Ekibi tarafından sevgiyle yapıldı</string>
 </resources>
