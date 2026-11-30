@@ -22,6 +22,9 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import org.gelecekbilimde.R
 import org.gelecekbilimde.databinding.ActivityNativeVideoPlayerBinding
+import org.gelecekbilimde.ui.activitys.videoplayer.VideoDetails
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import org.gelecekbilimde.theme.EdgeToEdgeInsets
 import org.gelecekbilimde.ui.activitys.videoplayer.VideoPlayer
 
@@ -61,6 +64,11 @@ class NativeVideoPlayerActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesO
                 if (!isInPip()) binding.topBar.visibility = visibility
             }
         )
+
+        // Dikeyde videonun altında başlık ve açıklama. Videolar listesinden gelince bilgiler intent'te;
+        // bildirimden gelince NewPipe ile alınır.
+        if (!VideoDetails.bindFromIntent(binding.details, intent)) loadDetails(videoId!!)
+        applyLayout(resources.configuration)
 
         binding.backButton.setOnClickListener { finish() }
         binding.openExternalButton.setOnClickListener { videoId?.let(::openInOtherApp) }
@@ -155,8 +163,31 @@ class NativeVideoPlayerActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesO
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && controller?.isPlaying == true) enterPip()
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyLayout(newConfig)
+    }
+
+    private fun applyLayout(config: Configuration) {
+        val fullscreen = VideoDetails.isFullscreen(config, isInPip())
+        binding.details.root.visibility = if (fullscreen) View.GONE else View.VISIBLE
+        binding.playerContainer.layoutParams = binding.playerContainer.layoutParams.apply {
+            height = if (fullscreen) android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            else resources.displayMetrics.widthPixels.coerceAtMost(resources.displayMetrics.heightPixels) * 9 / 16
+        }
+        binding.playerContainer.requestLayout()
+    }
+
+    private fun loadDetails(id: String) {
+        lifecycleScope.launch {
+            val details = runCatching { YoutubeStreams.details(id) }.getOrNull() ?: return@launch
+            VideoDetails.bind(binding.details, details.title, details.description, details.uploader, details.uploadDate)
+        }
+    }
+
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        applyLayout(newConfig)
         binding.playerView.useController = !isInPictureInPictureMode
         binding.topBar.visibility = if (isInPictureInPictureMode) View.GONE else View.VISIBLE
         // Küçük pencere kapatıldı (X): etkinlik görünmüyor; videoyu durdur ve kapat.

@@ -13,6 +13,14 @@
         app:autoPlay="false"
         app:enableAutomaticInitialization="false" />
 
+    <!-- Dikey ekranda videonun altında başlık ve açıklama -->
+    <include
+        android:id="@+id/details"
+        layout="@layout/view_video_details"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/youtube_player_view" />
+
     <ImageButton
         android:id="@+id/back_button"
         android:layout_width="40dp"

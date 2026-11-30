@@ -40,6 +40,22 @@ object YoutubeStreams {
         }
     }
 
+    data class Details(val title: String, val uploader: String, val description: CharSequence, val uploadDate: Long)
+
+    /** Videonun altında gösterilecek başlık, kanal, tarih ve açıklama. */
+    suspend fun details(videoId: String): Details = withContext(Dispatchers.IO) {
+        init()
+        val info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$videoId")
+        val description = info.description
+        val text: CharSequence = when (description?.type) {
+            org.schabi.newpipe.extractor.stream.Description.HTML ->
+                org.gelecekbilimde.ui.activitys.videoplayer.VideoDetails.html(description.content)
+            else -> description?.content.orEmpty()
+        }
+        val date = runCatching { info.uploadDate?.offsetDateTime()?.toInstant()?.toEpochMilli() }.getOrNull() ?: 0L
+        Details(info.name, info.uploaderName, text, date)
+    }
+
     suspend fun resolve(videoId: String, audioOnly: Boolean): Streams = withContext(Dispatchers.IO) {
         init()
         val info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$videoId")
