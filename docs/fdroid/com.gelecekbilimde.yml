@@ -1,5 +1,5 @@
 # F-Droid tarifi taslağı – https://gitlab.com/fdroid/fdroiddata adresine
-# metadata/com.teyyihan.gelecekbilimde.yml olarak merge request ile gönderilir.
+# metadata/com.gelecekbilimde.yml olarak merge request ile gönderilir.
 # TODO işaretli yerler gönderimden önce doldurulmalı.
 Categories:
   - News

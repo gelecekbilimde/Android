@@ -93,6 +93,9 @@ android {
         }
         create("fdroid") {
             dimension = "distribution"
+            // F-Droid sürümü kendi paket adını kullanır. Play'de paket adı değiştirilemediği için
+            // Play sürümü com.teyyihan.gelecekbilimde olarak kalır.
+            applicationId = "com.gelecekbilimde"
             versionNameSuffix = "-fdroid"
         }
     }

@@ -121,7 +121,7 @@ jobs:
           python3 - <<'PY'
           import json
           index = json.load(open('public/fdroid/repo/index-v1.json'))
-          app = next(a for a in index['apps'] if a['packageName'] == 'com.teyyihan.gelecekbilimde')
+          app = next(a for a in index['apps'] if a['packageName'] == 'com.gelecekbilimde')
           localized = app.get('localized', {})
           for locale, entry in sorted(localized.items()):
               print(locale, {k: (len(v) if isinstance(v, list) else str(v)[:50]) for k, v in entry.items()})
