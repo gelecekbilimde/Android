@@ -45,7 +45,7 @@
                     android:layout_marginTop="16dp"
                     android:fontFamily="@font/poppins_bold"
                     android:text="@string/app_name"
-                    android:textColor="?attr/colorOnPrimaryContainer"
+                    android:textColor="@color/gb_green"
                     android:textSize="28sp" />
 
                 <TextView
@@ -54,7 +54,18 @@
                     android:layout_height="wrap_content"
                     android:text="@string/bilim_leti_im_platformu"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textColor="?attr/colorOnPrimaryContainer" />
+                    android:textColor="@color/gb_green" />
+
+                <!-- Web sitemiz: alt başlığın hemen altında, bağlantı olduğu belli -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/website_button"
+                    style="@style/Widget.Material3.Button.TextButton.Icon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/website"
+                    android:textColor="?attr/colorOnPrimaryContainer"
+                    app:icon="@drawable/ic_language_24"
+                    app:iconTint="?attr/colorOnPrimaryContainer" />
 
                 <LinearLayout
                     android:layout_width="match_parent"

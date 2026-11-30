@@ -50,6 +50,7 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
                 showDonationOptions()
             }
             volunteerButton.setOnClickListener { showVolunteerOptions() }
+            websiteButton.setOnClickListener { UrlOpen(WEBSITE_URL) }
             addSocialChips()
             sourceValue.text = getString(R.string.source_code_desc)
             sourceCard.setOnClickListener { InAppBrowserActivity.open(requireContext(), SOURCE_CODE_URL) }
@@ -84,24 +85,24 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
 
     /** Sosyal medya hesaplarımız; her biri kendi uygulamasında (yoksa tarayıcıda) açılır. */
     private fun addSocialChips() {
+        // Sıra: ekibin belirlediği öncelik. Web sitesi üstte, alt başlığın altında.
         val accounts = listOf(
             Triple("YouTube", YOUTUBE_URL, R.drawable.ic_social_youtube),
-            Triple("TikTok", TIKTOK_URL, R.drawable.ic_social_tiktok),
             Triple("Kick", KICK_URL, R.drawable.ic_social_kick),
+            Triple("Odysee", ODYSEE_URL, R.drawable.ic_social_odysee),
             Triple("Instagram", INSTAGRAM_URL, R.drawable.ic_social_instagram),
-            Triple("Reddit", REDDIT_URL, R.drawable.ic_social_reddit),
+            Triple("Facebook", FACEBOOK_URL, R.drawable.ic_social_facebook),
+            Triple("TikTok", TIKTOK_URL, R.drawable.ic_social_tiktok),
+            Triple("LinkedIn", LINKEDIN_URL, R.drawable.ic_social_linkedin),
             Triple("X", TWITTER_URL, R.drawable.ic_social_x),
             Triple("Bluesky", BLUESKY_URL, R.drawable.ic_social_bluesky),
             Triple("Mastodon", MASTODON_URL, R.drawable.ic_social_mastodon),
+            Triple("Reddit", REDDIT_URL, R.drawable.ic_social_reddit),
+            Triple("Discord", DISCORD_URL, R.drawable.ic_social_discord),
             Triple("WhatsApp Kanalı", WHATSAPP_CHANNEL_URL, R.drawable.ic_social_whatsapp),
             Triple("Telegram", TELEGRAM_URL, R.drawable.ic_social_telegram),
-            Triple("Discord", DISCORD_URL, R.drawable.ic_social_discord),
-            Triple("Facebook", FACEBOOK_URL, R.drawable.ic_social_facebook),
-            Triple("LinkedIn", LINKEDIN_URL, R.drawable.ic_social_linkedin),
-            Triple("Odysee", ODYSEE_URL, R.drawable.ic_social_odysee),
             Triple("Spotify", SPOTIFY_URL, R.drawable.ic_social_spotify),
             Triple("Goodreads", GOODREADS_URL, R.drawable.ic_social_goodreads),
-            Triple(getString(R.string.website), WEBSITE_URL, R.drawable.ic_language_24),
         )
         val group = binding.socialChips
         group.removeAllViews()
@@ -166,13 +167,12 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
         ),
     ) { InAppBrowserActivity.open(requireContext(), it) }
 
-    /** Destek seçenekleri: Patreon, Kreosus ve sitedeki destek sayfası. */
+    /** Destek seçenekleri: Patreon ve Kreosus. */
     private fun showDonationOptions() = showLinkOptions(
         R.string.bizi_destekle,
         listOf(
             LinkOption(getString(R.string.donate_patreon), PATREON_URL, R.drawable.ic_social_patreon),
             LinkOption(getString(R.string.donate_kreosus), KREOSUS_URL, R.drawable.ic_favorite_24),
-            LinkOption(getString(R.string.donate_website), DONATION_URL, R.drawable.ic_language_24),
         ),
     ) { UrlOpen(it) }
 
