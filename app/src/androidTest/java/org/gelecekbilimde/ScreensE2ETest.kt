@@ -116,7 +116,9 @@ class ScreensE2ETest {
         openTab("videosFregment")
         waitFor(id("article_list"), "Videolar açılmadı")
         openTab("feedFragment")
-        waitFor(id("feed_list"), "Akış'a dönünce Akış açılmadı")
+        if (!device.wait(Until.hasObject(id("feed_list")), TIMEOUT)) {
+            throw AssertionError("Akış'a dönünce Akış açılmadı. Ekran: ${describeScreen()}")
+        }
         assertEquals("Akış'a dönünce Hakkında yeniden açıldı", false, device.hasObject(id("volunteer_button")))
     }
 
