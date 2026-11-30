@@ -64,10 +64,10 @@ class ArticleRepository @Inject constructor(private val appApi: AppApi, private 
     suspend fun getCategoryActive(categoryId: Int?): List<Categories> {
         if (categoryId == 0) {
             categoryDao.updateResetActive(false)
-            categoryDao.update(getCategory(categoryId)?.copy(isActive = true))
+            getCategory(categoryId)?.copy(isActive = true)?.let { categoryDao.update(it) }
         } else {
-            categoryDao.update(getCategory(0)?.copy(isActive = false))
-            categoryDao.update(getCategory(categoryId!!)?.copy(isActive = !getCategory(categoryId)?.isActive!!))
+            getCategory(0)?.copy(isActive = false)?.let { categoryDao.update(it) }
+            getCategory(categoryId!!)?.let { categoryDao.update(it.copy(isActive = !it.isActive!!)) }
         }
         return setCategoriesActive(true)
     }

@@ -62,7 +62,7 @@ Ortak kod `app/src/main`, sürüme özel kod `app/src/play` ve `app/src/fdroid` 
   - Bilim Akışı kaynakların RSS/Atom akışlarından cihazda oluşturulur (`data/rss`, kaynak listesi backend ile aynı).
   - `YOUTUBE_API_KEY` yoksa veya çalışmazsa Videolar sekmesi kanalın RSS akışını kullanır (son ~15 video).
   - F-Droid sürümünde bildirimler `UpdateCheckWorker` ile ~15 dakikada bir YouTube RSS ve Kick kontrol edilerek gösterilir (UnifiedPush/dağıtıcı gerekmez).
-- Mağaza metinleri ve ekran görüntüleri `fastlane/metadata/android` altında (F-Droid bunları otomatik okur). F-Droid'e gönderilecek tarif taslağı: `docs/fdroid/com.teyyihan.gelecekbilimde.yml`.
+- Mağaza metinleri ve ekran görüntüleri `fastlane/metadata/android` altında (F-Droid bunları otomatik okur). F-Droid'e gönderilecek tarif taslağı: `docs/fdroid/com.gelecekbilimde.yml`.
 
 ## Kendi F-Droid depomuz
 

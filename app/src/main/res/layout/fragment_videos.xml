@@ -43,28 +43,43 @@
         android:textColor="@color/color_primary_dark"
         android:textSize="12sp" />
 
-    <TextView
-        android:id="@+id/videos"
+    <!-- Videolar / Podcast seçici (Expressive bağlı düğme grubu) -->
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/media_toggle"
+        style="@style/Widget.Material3Expressive.MaterialButtonToggleGroup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/description"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentEnd="true"
-        android:layout_marginStart="20dp"
-        android:layout_marginLeft="20dp"
-        android:layout_marginTop="20dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginRight="20dp"
-        android:fontFamily="@font/poppins_bold"
-        android:text="@string/videos"
-        android:textColor="@color/color_primary_dark"
-        android:textSize="16sp" />
+        android:layout_below="@+id/imageView"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="16dp"
+        app:checkedButton="@+id/toggle_videos"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/toggle_videos"
+            style="@style/Widget.Material3Expressive.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/videos"
+            app:icon="@drawable/baseline_video_library_white_24dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/toggle_podcast"
+            style="@style/Widget.Material3Expressive.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/podcast"
+            app:icon="@drawable/ic_podcast_24" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/article_list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@+id/videos"
+        android:layout_below="@+id/media_toggle"
         android:layout_alignParentBottom="true"
         android:layout_marginLeft="12dp"
         android:layout_marginTop="8dp"
@@ -75,5 +90,28 @@
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         tools:listitem="@layout/item_video"
         tools:orientation="vertical" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/podcast_list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/media_toggle"
+        android:layout_alignParentBottom="true"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="8dp"
+        android:clipToPadding="false"
+        android:paddingBottom="12dp"
+        android:visibility="gone"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        tools:listitem="@layout/item_podcast" />
+
+    <com.google.android.material.loadingindicator.LoadingIndicator
+        android:id="@+id/podcast_loading"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/media_toggle"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="48dp"
+        android:visibility="gone" />
 
 </RelativeLayout>

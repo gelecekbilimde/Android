@@ -9,6 +9,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.shape.ShapeAppearanceModel
+import org.gelecekbilimde.ui.activitys.browser.InAppBrowserActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import dagger.hilt.android.AndroidEntryPoint
@@ -43,13 +45,14 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
 
         binding.apply {
 
-            verisonTextview.text = getString(R.string.version) + " " +  BuildConfig.VERSION_NAME
+            verisonTextview.text = getString(R.string.version) + " " + BuildConfig.VERSION_NAME
             donationCard.setOnClickListener {
                 showDonationOptions()
             }
-            youtubeCard.setOnClickListener {
-                UrlOpen(YOUTUBE_URL)
-            }
+            volunteerButton.setOnClickListener { showVolunteerOptions() }
+            addSocialChips()
+            sourceValue.text = getString(R.string.source_code_desc)
+            sourceCard.setOnClickListener { InAppBrowserActivity.open(requireContext(), SOURCE_CODE_URL) }
             notificationCard.setOnClickListener {
                 NotificationPreferences.showDialog(requireActivity() as AppCompatActivity, isOnboarding = false)
             }
@@ -57,7 +60,12 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
             themeCard.setOnClickListener {
                 ThemePreferences.showNightModeDialog(requireActivity()) { updateThemeLabels() }
             }
-            colorsCard.visibility = if (ThemePreferences.isMaterialYouAvailable()) View.VISIBLE else View.GONE
+            if (!ThemePreferences.isMaterialYouAvailable()) {
+                // Material You yok (Android 12 öncesi): "Tema" grubun son öğesi olur.
+                colorsCard.visibility = View.GONE
+                themeCard.shapeAppearanceModel =
+                    ShapeAppearanceModel.builder(requireContext(), R.style.ShapeAppearance_GelecekBilimde_ListBottom, 0).build()
+            }
             colorsCard.setOnClickListener {
                 ThemePreferences.showColorDialog(requireActivity())
             }
@@ -74,9 +82,59 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
 
     }
 
+    /** Sosyal medya hesaplarımız; her biri kendi uygulamasında (yoksa tarayıcıda) açılır. */
+    private fun addSocialChips() {
+        val accounts = listOf(
+            "YouTube" to YOUTUBE_URL,
+            "TikTok" to TIKTOK_URL,
+            "Kick" to KICK_URL,
+            "Instagram" to INSTAGRAM_URL,
+            "Reddit" to REDDIT_URL,
+            "X" to TWITTER_URL,
+            "Bluesky" to BLUESKY_URL,
+            "Mastodon" to MASTODON_URL,
+            "WhatsApp Kanalı" to WHATSAPP_CHANNEL_URL,
+            "Telegram" to TELEGRAM_URL,
+            "Discord" to DISCORD_URL,
+            "Facebook" to FACEBOOK_URL,
+            "LinkedIn" to LINKEDIN_URL,
+            "Odysee" to ODYSEE_URL,
+            "Spotify" to SPOTIFY_URL,
+            "Goodreads" to GOODREADS_URL,
+            getString(R.string.website) to WEBSITE_URL,
+        )
+        val group = binding.socialChips
+        group.removeAllViews()
+        for ((name, url) in accounts) {
+            val chip = com.google.android.material.chip.Chip(
+                requireContext(), null, com.google.android.material.R.attr.chipStyle
+            ).apply {
+                text = name
+                contentDescription = name
+                setOnClickListener { UrlOpen(url) }
+            }
+            group.addView(chip)
+        }
+    }
+
     private fun updateThemeLabels() {
         binding.themeValue.text = ThemePreferences.nightModeLabel(requireContext())
         binding.colorsValue.text = ThemePreferences.colorLabel(requireContext())
+    }
+
+    /** Gönüllülük: birlikte.gelecekbilimde.net ya da sitedeki başvuru formu. */
+    private fun showVolunteerOptions() {
+        val options = listOf(
+            getString(R.string.volunteer_platform) to VOLUNTEER_PLATFORM_URL,
+            getString(R.string.volunteer_apply) to VOLUNTEER_URL,
+        )
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.volunteer)
+            .setItems(options.map { it.first }.toTypedArray()) { _, which ->
+                InAppBrowserActivity.open(requireContext(), options[which].second)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     /** Destek seçenekleri: Patreon, Kreosus ve sitedeki destek sayfası. */
