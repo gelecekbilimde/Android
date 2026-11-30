@@ -8,6 +8,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebResourceRequest
 import android.webkit.JavascriptInterface
+import android.webkit.WebResourceResponse
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import android.webkit.WebView
 import android.util.TypedValue
 import android.widget.LinearLayout
@@ -153,6 +156,34 @@ class ArticleDetailFragment : Fragment(R.layout.fragment_detail_article), Reader
                     appendSourcesIfReady()
                     // Test sürümü: görsel raporu (sayfa yüklendikten birkaç saniye sonra).
                     if (BuildConfig.DEBUG) view.postDelayed({ view.evaluateJavascript("gbImageReport()", null) }, 6_000)
+                }
+
+                // Görselleri WebView yerine uygulama kendisi indirir (kapak görsellerini indiren yolla aynı).
+                // Bazı cihazlarda WebView'ın kendi istekleri site tarafından reddediliyor ve görseller
+                // kırık görünüyordu; liste ekranındaki kapaklar ise aynı cihazda sorunsuz yükleniyor.
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                    val uri = request.url
+                    val path = uri.path.orEmpty().lowercase(Locale.US)
+                    val isImage = IMAGE_EXTENSIONS.any { path.endsWith(it) }
+                    if (request.method != "GET" || !isImage || (uri.scheme != "https" && uri.scheme != "http")) return null
+                    return runCatching {
+                        val response = imageClient.newCall(
+                            Request.Builder().url(uri.toString())
+                                .header("User-Agent", IMAGE_USER_AGENT)
+                                .header("Accept", "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8,*/*;q=0.5")
+                                .header("Referer", "https://$BASE_HOST/")
+                                .build()
+                        ).execute()
+                        val body = response.body
+                        if (!response.isSuccessful || body == null) {
+                            response.close()
+                            return@runCatching null
+                        }
+                        val mime = body.contentType()?.let { "${it.type}/${it.subtype}" } ?: "image/*"
+                        WebResourceResponse(mime, null, body.byteStream()).apply {
+                            responseHeaders = mapOf("Cache-Control" to "max-age=86400", "Access-Control-Allow-Origin" to "*")
+                        }
+                    }.getOrNull()
                 }
 
                 // Dış bağlantılar uygulama içinde (Custom Tabs) açılır; sayfa içi (#) bağlantıları betik işler.
@@ -389,5 +420,11 @@ class ArticleDetailFragment : Fragment(R.layout.fragment_detail_article), Reader
 
     private companion object {
         const val BASE_HOST = "gelecekbilimde.net"
+        val IMAGE_EXTENSIONS = listOf(".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif", ".svg")
+        const val IMAGE_USER_AGENT =
+            "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36 GelecekBilimde"
+        val imageClient: OkHttpClient by lazy {
+            OkHttpClient.Builder().callTimeout(30, java.util.concurrent.TimeUnit.SECONDS).build()
+        }
     }
 }
