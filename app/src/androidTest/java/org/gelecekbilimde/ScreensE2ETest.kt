@@ -138,6 +138,19 @@ class ScreensE2ETest {
     }
 
     @Test
+    fun podcast_hata_iletisi_gezinme_cubugunu_kapatmaz() {
+        // Android 6 emülatöründe bulunan hata: podcast yüklenemeyince çıkan "Yeniden dene" iletisi
+        // ekranın en altına yerleşip gezinme çubuğunu kapatıyor, sekmeden çıkınca da kalıyordu.
+        openTab("podcastFragment")
+        device.wait(Until.hasObject(id("snackbar_text")), 5_000)
+        openTab("videosFregment")
+        if (!device.wait(Until.hasObject(id("videosFregment").selected(true)), TIMEOUT)) {
+            throw AssertionError("Podcast'ten sonra Videolar'a geçilemedi. Ekran: ${describeScreen()}")
+        }
+        assertEquals("Podcast hata iletisi başka sekmede de kaldı", false, device.hasObject(id("snackbar_text")))
+    }
+
+    @Test
     fun hakkinda_acikken_ayni_sekmeye_dokununca_sekmeye_doner() {
         openTab("feedFragment")
         waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()

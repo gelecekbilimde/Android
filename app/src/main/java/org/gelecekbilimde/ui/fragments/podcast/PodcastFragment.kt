@@ -38,6 +38,7 @@ class PodcastFragment : Fragment() {
     )
     private val headerAdapter = HeaderAdapter()
     private var feed: PodcastFeed? = null
+    private var errorSnackbar: Snackbar? = null
     private var controller: MediaController? = null
     private var disconnect: (() -> Unit)? = null
 
@@ -49,6 +50,7 @@ class PodcastFragment : Fragment() {
     }
 
     private fun load(force: Boolean = false) {
+        errorSnackbar?.dismiss()
         binding.loading.visibility = if (feed == null) View.VISIBLE else View.GONE
         viewLifecycleOwner.lifecycleScope.launch {
             runCatching { PodcastRepository.feed(force) }
@@ -59,9 +61,12 @@ class PodcastFragment : Fragment() {
                 }
                 .onFailure {
                     _binding?.let { b ->
-                        Snackbar.make(b.root, R.string.podcast_load_error, Snackbar.LENGTH_INDEFINITE)
+                        // Gezinme çubuğunun üstünde dursun ve sekmeden çıkınca kapansın; yoksa
+                        // ekranın en altına yerleşip gezinme çubuğunu kapatıyor, dokunuşları yutuyordu.
+                        errorSnackbar = Snackbar.make(b.root, R.string.podcast_load_error, Snackbar.LENGTH_INDEFINITE)
                             .setAction(R.string.browser_error_retry) { load(true) }
-                            .show()
+                            .setAnchorView(requireActivity().findViewById<View>(R.id.bottomNavigationView))
+                            .also { it.show() }
                     }
                 }
             _binding?.loading?.visibility = View.GONE
@@ -127,6 +132,8 @@ class PodcastFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        errorSnackbar?.dismiss()
+        errorSnackbar = null
         _binding = null
         super.onDestroyView()
     }
