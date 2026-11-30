@@ -223,7 +223,14 @@ class ScreensE2ETest {
 
     /** Uygulama çöktüyse ön plandaki paket değişir. */
     private fun assertAlive() {
-        assertEquals("Uygulama çöktü ya da kapandı", pkg, device.currentPackageName)
+        val current = device.currentPackageName
+        if (current != pkg) {
+            // Ne olduğunu CI kaydında görmek için ekrandaki yazıları da ekle (ör. "uygulama yanıt vermiyor").
+            val screen = runCatching {
+                device.findObjects(By.text(Pattern.compile(".+"))).joinToString(" | ") { it.text }
+            }.getOrDefault("?")
+            throw AssertionError("Uygulama çöktü ya da kapandı (ön planda: $current). Ekranda: $screen")
+        }
     }
 
     private companion object {
