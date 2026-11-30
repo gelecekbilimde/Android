@@ -2,7 +2,12 @@ package org.gelecekbilimde.ui.activitys.videoplayer
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.app.PictureInPictureParams
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.os.Build
+import android.util.Rational
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -22,6 +27,7 @@ import org.gelecekbilimde.R
 import org.gelecekbilimde.data.model.SectionType
 import org.gelecekbilimde.databinding.ActivityVideoPlayerBinding
 import org.gelecekbilimde.notification.PushProvider
+import org.gelecekbilimde.player.PlayerFlavor
 
 /**
  *
@@ -52,6 +58,8 @@ class VideoPlayer : AppCompatActivity() {
         binding.openExternalButton.setOnClickListener {
             currentVideoId?.let { openInOtherApp(it) }
         }
+        binding.pipButton.visibility = if (supportsPip()) View.VISIBLE else View.GONE
+        binding.pipButton.setOnClickListener { enterPip() }
 
         val sectionType = intent.extras?.getString("sectionType")
         val videoId = intent.extras?.getString("videoId")
@@ -87,6 +95,14 @@ class VideoPlayer : AppCompatActivity() {
 
     private fun initVideo(videoId: String) {
         currentVideoId = videoId
+        // F-Droid: uygulamanın kendi oynatıcısı (PiP + yalnızca ses). Akış çözülemezse buraya geri dönülür.
+        if (PlayerFlavor.NATIVE_YOUTUBE && !intent.getBooleanExtra(EXTRA_NO_NATIVE, false)) {
+            PlayerFlavor.nativeVideoIntent(this, videoId)?.let {
+                startActivity(it)
+                finish()
+                return
+            }
+        }
         // Veritabanı güncellendikçe LiveData tekrar tetiklenebilir; oynatıcı yalnızca bir kez başlatılır.
         if (isInitialized) return
         isInitialized = true
@@ -107,6 +123,11 @@ class VideoPlayer : AppCompatActivity() {
                     override fun onReady(youTubePlayer: YouTubePlayer) {
                         watchdog.removeCallbacks(showStuckMessage)
                         youTubePlayer.loadVideo(videoId, 0f)
+                    }
+
+                    override fun onStateChange(youTubePlayer: YouTubePlayer, state: PlayerConstants.PlayerState) {
+                        isPlaying = state == PlayerConstants.PlayerState.PLAYING
+                        updatePipParams()
                     }
 
                     override fun onError(youTubePlayer: YouTubePlayer, error: PlayerConstants.PlayerError) {
@@ -154,7 +175,46 @@ class VideoPlayer : AppCompatActivity() {
     }
 
 
+    // ------------------------------------------------------------------ resim içinde resim (PiP)
+
+    private var isPlaying = false
+
+    private fun supportsPip() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+        packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+
+    private fun pipParams(): PictureInPictureParams? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
+        return PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setAutoEnterEnabled(isPlaying)
+        }.build()
+    }
+
+    private fun enterPip() {
+        if (supportsPip()) pipParams()?.let { runCatching { enterPictureInPictureMode(it) } }
+    }
+
+    private fun updatePipParams() {
+        if (supportsPip()) pipParams()?.let { runCatching { setPictureInPictureParams(it) } }
+    }
+
+    /** Video oynarken ana ekrana dönülürse küçük pencerede sürsün (Android 8–11; 12+ otomatik). */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && isPlaying) enterPip()
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        val buttons = if (isInPictureInPictureMode) View.GONE else View.VISIBLE
+        binding.backButton.visibility = buttons
+        binding.openExternalButton.visibility = buttons
+        binding.pipButton.visibility = if (isInPictureInPictureMode || !supportsPip()) View.GONE else View.VISIBLE
+        if (!isInPictureInPictureMode && !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) finish()
+    }
+
     companion object {
+        /** Kendi oynatıcıda açılamadı; resmi YouTube oynatıcısında aç. */
+        const val EXTRA_NO_NATIVE = "noNative"
         const val EXTRA_YOUTUBE_ID = "youtubeId"
         private const val PLAYER_TIMEOUT_MS = 12_000L
 

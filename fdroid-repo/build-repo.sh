@@ -17,7 +17,7 @@ APK_PATH="$(realpath "$APK_PATH")"
 KEYSTORE="$(realpath "$KEYSTORE")"
 KEY_ALIAS="${KEY_ALIAS:-gelecekbilimde}"
 OUTPUT_DIR="$(realpath -m "${OUTPUT_DIR:-public}")"
-APP_ID="com.teyyihan.gelecekbilimde"
+APP_ID="com.gelecekbilimde"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -39,11 +39,14 @@ fi
 # Daha önce yayınlanmış APK'ları koru (kullanıcılar eski sürüme dönebilsin, güncelleme geçmişi kalsın).
 if [ -n "${PREVIOUS_REPO_URL:-}" ]; then
   if curl -fsSL "$PREVIOUS_REPO_URL/index-v1.json" -o previous-index.json; then
-    python3 - "$PREVIOUS_REPO_URL" <<'PY'
+    python3 - "$PREVIOUS_REPO_URL" "$APP_ID" <<'PY'
 import json, sys, urllib.request, os
 base = sys.argv[1].rstrip('/')
 index = json.load(open('previous-index.json'))
-for packages in index.get('packages', {}).values():
+# Yalnızca güncel paket adının APK'ları (eski com.teyyihan.gelecekbilimde F-Droid'de artık yayınlanmıyor).
+for package_name, packages in index.get('packages', {}).items():
+    if package_name != sys.argv[2]:
+        continue
     for package in packages:
         name = package['apkName']
         target = os.path.join('repo', name)

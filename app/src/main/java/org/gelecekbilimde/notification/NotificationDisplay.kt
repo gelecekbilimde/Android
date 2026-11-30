@@ -13,8 +13,8 @@ import org.gelecekbilimde.R
 import org.gelecekbilimde.ui.activitys.videoplayer.VideoPlayer
 
 /**
- * Gelen bildirimi (FCM ya da UnifiedPush fark etmeksizin) gösterir. Tıklanınca YouTube/Kick
- * adresi varsa onu, yoksa uygulamayı açar.
+ * Gelen bildirimi (FCM ya da UnifiedPush fark etmeksizin) gösterir. Tıklanınca YouTube videosunu,
+ * sitedeki yazıyı ya da Kick yayınını; adres yoksa uygulamayı açar.
  */
 object NotificationDisplay {
 
@@ -36,6 +36,11 @@ object NotificationDisplay {
         val intent = if (youtubeId != null) {
             // YouTube videoları uygulamanın kendi oynatıcısında açılır.
             Intent(context, VideoPlayer::class.java).putExtra(VideoPlayer.EXTRA_YOUTUBE_ID, youtubeId)
+        } else if (NotificationPreferences.isArticleUrl(url)) {
+            // Yazılar uygulamanın içinde açılır (MainActivity → Custom Tabs).
+            Intent(context, org.gelecekbilimde.ui.activitys.MainActivity::class.java)
+                .putExtra("url", url)
+                .putExtra("title", body)
         } else if (url != null && NotificationPreferences.isOpenableUrl(url)) {
             Intent(Intent.ACTION_VIEW, Uri.parse(url))
         } else {

@@ -55,11 +55,11 @@ android {
     namespace = "org.gelecekbilimde"
     defaultConfig {
         applicationId = "com.teyyihan.gelecekbilimde"
-        minSdk = 21
+        minSdk = 23
         targetSdk = 36
         // Play Console'daki son yayınlanan versionCode'dan büyük olmalı (eski repoda 11 / 2.2.0 idi).
-        versionCode = 19
-        versionName = "2.4.2"
+        versionCode = 20
+        versionName = "3.0.0"
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -93,6 +93,9 @@ android {
         }
         create("fdroid") {
             dimension = "distribution"
+            // F-Droid sürümü kendi paket adını kullanır. Play'de paket adı değiştirilemediği için
+            // Play sürümü com.teyyihan.gelecekbilimde olarak kalır.
+            applicationId = "com.gelecekbilimde"
             versionNameSuffix = "-fdroid"
         }
     }
@@ -106,11 +109,13 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+        // NewPipeExtractor java.time / java.nio kullanıyor.
+        isCoreLibraryDesugaringEnabled = true
     }
     kotlinOptions {
-        jvmTarget = "1.8"
+        jvmTarget = "17"
     }
 
 }
@@ -135,7 +140,6 @@ dependencies {
     implementation(libs.androidx.multidex)
 
     // DeSugar Use Java 8 language features and APIs
-    coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     // Dagger Hilt
     implementation(libs.hilt)
@@ -179,11 +183,23 @@ dependencies {
     // implementation(libs.user.messaging.platform)
 
     // UnifiedPush (Sunup, ntfy, NextPush…) – yalnızca fdroid sürümünde
+    // Oynatıcı (podcast, arka planda / kilit ekranında çalma; F-Droid'de videolar da): LibreTube ile aynı Media3
+    val media3 = "1.11.1"
+    implementation("androidx.media3:media3-exoplayer:$media3")
+    implementation("androidx.media3:media3-exoplayer-hls:$media3")
+    implementation("androidx.media3:media3-session:$media3")
+    implementation("androidx.media3:media3-ui:$media3")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
+    // F-Droid: YouTube akışlarını LibreTube'un kullandığı NewPipeExtractor ile çözüp Media3'te oynatır.
+    "fdroidImplementation"("com.github.libre-tube:NewPipeExtractor:894ae97")
+    // NewPipeExtractor tam protobuf-java kullanıyor; başka bağımlılıkların getirdiği protobuf-javalite ile
+    // aynı sınıflar çakışıyor. Tam sürüm lite koduyla da çalıştığı için yalnızca o (aynı sürümde) kalsın.
+    "fdroidImplementation"("com.google.protobuf:protobuf-java:4.35.1")
+
     "fdroidImplementation"(libs.unifiedpush.connector)
     // Sunucusuz bildirim kipi: periyodik YouTube RSS / Kick kontrolü
     "fdroidImplementation"(libs.androidx.work.runtime)
 
-    implementation(project(":smoothbottombar"))
 
     //Video Player
     implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:13.1.0")
@@ -191,4 +207,9 @@ dependencies {
     // Haberleri kullanıcının kendi tarayıcısıyla uygulama içinde açmak için (Custom Tabs)
     implementation("androidx.browser:browser:1.8.0")
 
+}
+
+// F-Droid: protobuf-javalite yerine protobuf-java (bkz. NewPipeExtractor bağımlılığı).
+configurations.matching { it.name.startsWith("fdroid") }.configureEach {
+    exclude(group = "com.google.protobuf", module = "protobuf-javalite")
 }
