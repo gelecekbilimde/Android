@@ -107,6 +107,61 @@ class ScreensE2ETest {
     }
 
     @Test
+    fun hakkinda_sekme_degisince_kapanir_ve_geri_gelmez() {
+        // 3.1.2 testinde görülen hata: Hakkında'yı Akış'tan açıp başka sekmeye geçince,
+        // Akış'a dönüldüğünde Akış yerine yine Hakkında açılıyordu.
+        openTab("feedFragment")
+        waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
+        waitFor(id("volunteer_button"), "Hakkında sayfası açılmadı")
+        openTab("videosFregment")
+        waitFor(id("article_list"), "Videolar açılmadı")
+        openTab("feedFragment")
+        if (!device.wait(Until.hasObject(id("feed_list")), TIMEOUT)) {
+            throw AssertionError("Akış'a dönünce Akış açılmadı. Ekran: ${describeScreen()}")
+        }
+        assertEquals("Akış'a dönünce Hakkında yeniden açıldı", false, device.hasObject(id("volunteer_button")))
+    }
+
+    @Test
+    fun geri_tusu_ana_sekmeye_doner_ve_gezinme_cubugu_eslesir() {
+        // Android 17'de görülen hata: geri hareketinden sonra Makaleler görünüyor ama gezinme
+        // çubuğunda önceki sekme seçili kalıyor, (i) düğmesi kayboluyordu.
+        openTab("podcastFragment")
+        waitFor(id("episode_list"), "Podcast açılmadı")
+        device.pressBack()
+        waitFor(id("article_list"), "Geri gelince Makaleler açılmadı")
+        assertEquals("Makaleler sekmesi seçili değil", true, device.wait(Until.hasObject(id("articleFragment").selected(true)), TIMEOUT))
+        waitFor(id("about_button"), "Geri gelince (i) düğmesi kayboldu")
+        openTab("videosFregment")
+        if (!device.wait(Until.hasObject(id("videosFregment").selected(true)), TIMEOUT)) {
+            throw AssertionError("Videolar sekmesi seçili değil. Ekran: ${describeScreen()}")
+        }
+        waitFor(id("article_list"), "Videolar açılmadı")
+    }
+
+    @Test
+    fun podcast_hata_iletisi_gezinme_cubugunu_kapatmaz() {
+        // Android 6 emülatöründe bulunan hata: podcast yüklenemeyince çıkan "Yeniden dene" iletisi
+        // ekranın en altına yerleşip gezinme çubuğunu kapatıyor, sekmeden çıkınca da kalıyordu.
+        openTab("podcastFragment")
+        device.wait(Until.hasObject(id("snackbar_text")), 5_000)
+        openTab("videosFregment")
+        if (!device.wait(Until.hasObject(id("videosFregment").selected(true)), TIMEOUT)) {
+            throw AssertionError("Podcast'ten sonra Videolar'a geçilemedi. Ekran: ${describeScreen()}")
+        }
+        assertEquals("Podcast hata iletisi başka sekmede de kaldı", false, device.hasObject(id("snackbar_text")))
+    }
+
+    @Test
+    fun hakkinda_acikken_ayni_sekmeye_dokununca_sekmeye_doner() {
+        openTab("feedFragment")
+        waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
+        waitFor(id("volunteer_button"), "Hakkında sayfası açılmadı")
+        openTab("feedFragment")
+        waitFor(id("feed_list"), "Seçili sekmeye dokununca sekme açılmadı")
+    }
+
+    @Test
     fun gonullu_ol_secenekleri_baglanti_olarak_gorunur() {
         waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
         waitFor(id("volunteer_button"), "Gönüllü ol düğmesi görünmedi").click()
@@ -192,6 +247,12 @@ class ScreensE2ETest {
     private fun openTab(menuId: String) {
         waitForLoadingToFinish()
         waitFor(id(menuId), "Gezinme çubuğunda $menuId yok").click()
+        // Yükleniyor penceresi (GB logolu) dokunuştan hemen sonra açılıp dokunuşu yutabiliyor;
+        // pencere kapanınca sekme seçili değilse bir kez daha dokun.
+        if (!device.wait(Until.hasObject(id(menuId).selected(true)), 3_000)) {
+            waitForLoadingToFinish()
+            waitFor(id(menuId), "Gezinme çubuğunda $menuId yok").click()
+        }
         waitForLoadingToFinish()
     }
 
@@ -220,6 +281,14 @@ class ScreensE2ETest {
         device.wait(Until.gone(id("progressAnimationView")), NETWORK_TIMEOUT)
         device.waitForIdle()
     }
+
+    /** Hata iletisi için: seçili sekme ve ekrandaki görünüm kimlikleri. */
+    private fun describeScreen(): String = runCatching {
+        val selected = device.findObjects(By.res(Pattern.compile(".*:id/\\w+(Fragment|Fregment)")).selected(true))
+            .joinToString { it.resourceName.substringAfter("/") }
+        val ids = device.findObjects(By.res(Pattern.compile(".+"))).map { it.resourceName.substringAfter("/") }.distinct()
+        "seçili=[$selected] görünümler=$ids paket=${device.currentPackageName}"
+    }.getOrDefault("?")
 
     /** Uygulama çöktüyse ön plandaki paket değişir. */
     private fun assertAlive() {
