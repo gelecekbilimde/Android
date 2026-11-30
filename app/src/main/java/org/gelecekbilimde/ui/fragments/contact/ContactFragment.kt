@@ -50,10 +50,7 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
                 showDonationOptions()
             }
             volunteerButton.setOnClickListener { InAppBrowserActivity.open(requireContext(), VOLUNTEER_URL) }
-            youtubeCard.setOnClickListener { UrlOpen(YOUTUBE_URL) }
-            kickChip.setOnClickListener { UrlOpen(KICK_URL) }
-            instagramChip.setOnClickListener { UrlOpen(INSTAGRAM_URL) }
-            websiteChip.setOnClickListener { InAppBrowserActivity.open(requireContext(), WEBSITE_URL) }
+            addSocialChips()
             sourceValue.text = getString(R.string.source_code_desc)
             sourceCard.setOnClickListener { InAppBrowserActivity.open(requireContext(), SOURCE_CODE_URL) }
             notificationCard.setOnClickListener {
@@ -83,6 +80,35 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
             }
         }
 
+    }
+
+    /** Sosyal medya hesaplarımız; her biri kendi uygulamasında (yoksa tarayıcıda) açılır. */
+    private fun addSocialChips() {
+        val accounts = listOf(
+            "YouTube" to YOUTUBE_URL,
+            "TikTok" to TIKTOK_URL,
+            "Kick" to KICK_URL,
+            "Instagram" to INSTAGRAM_URL,
+            "Reddit" to REDDIT_URL,
+            "X" to TWITTER_URL,
+            "Bluesky" to BLUESKY_URL,
+            "Mastodon" to MASTODON_URL,
+            "LinkedIn" to LINKEDIN_URL,
+            "Spotify" to SPOTIFY_URL,
+            getString(R.string.website) to WEBSITE_URL,
+        )
+        val group = binding.socialChips
+        group.removeAllViews()
+        for ((name, url) in accounts) {
+            val chip = com.google.android.material.chip.Chip(
+                requireContext(), null, com.google.android.material.R.attr.chipStyle
+            ).apply {
+                text = name
+                contentDescription = name
+                setOnClickListener { UrlOpen(url) }
+            }
+            group.addView(chip)
+        }
     }
 
     private fun updateThemeLabels() {

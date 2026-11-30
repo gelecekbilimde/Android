@@ -356,48 +356,12 @@
                 android:textAppearance="?attr/textAppearanceTitleSmall"
                 android:textColor="@color/color_primary" />
 
+        <!-- Sosyal medya hesapları ContactFragment'te listeden oluşturulur -->
         <com.google.android.material.chip.ChipGroup
+            android:id="@+id/social_chips"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:chipSpacingHorizontal="8dp">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/youtube_card"
-                    style="@style/Widget.Material3.Chip.Assist"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/youtube"
-                    app:chipIcon="@drawable/youtube"
-                    app:chipIconTint="@null" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/kick_chip"
-                    style="@style/Widget.Material3.Chip.Assist"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/kick"
-                    app:chipIcon="@drawable/ic_live_tv_24"
-                    app:chipIconTint="@color/color_primary" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/instagram_chip"
-                    style="@style/Widget.Material3.Chip.Assist"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/instagram"
-                    app:chipIcon="@drawable/instagram"
-                    app:chipIconTint="@null" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/website_chip"
-                    style="@style/Widget.Material3.Chip.Assist"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/website"
-                    app:chipIcon="@drawable/ic_public_24"
-                    app:chipIconTint="@color/color_primary" />
-
-        </com.google.android.material.chip.ChipGroup>
+            app:chipSpacingHorizontal="8dp" />
 
             <TextView
                 android:layout_width="match_parent"
