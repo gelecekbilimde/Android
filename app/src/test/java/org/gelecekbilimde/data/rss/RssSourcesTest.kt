@@ -1,18 +1,16 @@
 package org.gelecekbilimde.data.rss
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RssSourcesTest {
 
     @Test
-    fun duzeltme_ve_geri_cekme_duyurulari_ayiklanir() {
-        assertTrue(RssSources.isNotice("Author Correction: A cell identity switch allows residual BCC to survive"))
-        assertTrue(RssSources.isNotice("Publisher Correction: Something"))
-        assertTrue(RssSources.isNotice("Retraction Note: Something"))
-        assertFalse(RssSources.isNotice("Biologists are learning to love quantum computers. Here’s why"))
+    fun duzeltme_ve_geri_cekme_duyurulari_etiketlenir() {
+        assertEquals("Düzeltme", RssSources.noticeLabel("Author Correction: A cell identity switch allows residual BCC to survive"))
+        assertEquals("Düzeltme", RssSources.noticeLabel("Publisher Correction: Something"))
+        assertEquals("Geri çekme", RssSources.noticeLabel("Retraction Note: Something"))
+        assertEquals(null, RssSources.noticeLabel("Biologists are learning to love quantum computers. Here’s why"))
     }
 
     @Test

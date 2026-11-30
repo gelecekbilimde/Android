@@ -89,7 +89,6 @@ class RssFeedRepository @Inject constructor(okHttpClient: OkHttpClient) {
             if (!response.isSuccessful) throw IOException("${source.name}: HTTP ${response.code}")
             val body = response.body ?: throw IOException("${source.name}: empty body")
             RssParser.parse(body.byteStream())
-                .filterNot { RssSources.isNotice(it.title) }
                 .take(MAX_ITEMS_PER_SOURCE)
                 .map { entry -> toItem(source, entry) }
         }
@@ -119,7 +118,8 @@ class RssFeedRepository @Inject constructor(okHttpClient: OkHttpClient) {
             eventEndAt = null,
             eventCity = null,
             online = null,
-            author = authorLine(entry.authors)
+            author = authorLine(entry.authors),
+            notice = RssSources.noticeLabel(entry.title)
         )
     }
 

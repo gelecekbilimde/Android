@@ -87,14 +87,25 @@ object RssSources {
         }
     }
 
-    /** Bilim içeriği olmayan duyurular: düzeltme, geri çekme, yazım hatası bildirimleri. */
-    private val NOTICE = Regex(
-        "^(author correction|publisher correction|correction to|correction:|retraction note|retraction:|" +
-            "erratum|addendum|expression of concern|editorial expression of concern)",
+    /** Dergilerin düzeltme ve geri çekme duyuruları; akışta etiketle gösterilir. */
+    private val RETRACTION = Regex(
+        "^(retraction note|retraction:|retracted article|expression of concern|editorial expression of concern)",
+        RegexOption.IGNORE_CASE
+    )
+    private val CORRECTION = Regex(
+        "^(author correction|publisher correction|correction to|correction:|erratum|addendum)",
         RegexOption.IGNORE_CASE
     )
 
-    fun isNotice(title: String): Boolean = NOTICE.containsMatchIn(title.trim())
+    /** "Geri çekme", "Düzeltme" ya da duyuru değilse null. */
+    fun noticeLabel(title: String): String? {
+        val t = title.trim()
+        return when {
+            RETRACTION.containsMatchIn(t) -> "Geri çekme"
+            CORRECTION.containsMatchIn(t) -> "Düzeltme"
+            else -> null
+        }
+    }
 
     /**
      * Özetin başındaki yayın künyesi: "Nature, Published online: 30 November 2026; doi:10.1038/…" ve
