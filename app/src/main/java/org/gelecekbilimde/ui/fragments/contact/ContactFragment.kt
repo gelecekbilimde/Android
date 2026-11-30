@@ -93,6 +93,7 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
             "X" to TWITTER_URL,
             "Bluesky" to BLUESKY_URL,
             "Mastodon" to MASTODON_URL,
+            "WhatsApp Kanalı" to WHATSAPP_CHANNEL_URL,
             "LinkedIn" to LINKEDIN_URL,
             "Spotify" to SPOTIFY_URL,
             getString(R.string.website) to WEBSITE_URL,
