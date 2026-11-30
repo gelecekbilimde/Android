@@ -131,7 +131,8 @@ class ScreensE2ETest {
         scrollTo(id("developer_card"), "Uygulama Hakkında satırı bulunamadı").click()
         waitFor(id("project_links"), "Uygulama Hakkında sayfası açılmadı")
         waitFor(By.text(context.getString(R.string.app_info_source)), "Kaynak kodu bağlantısı görünmedi")
-        scrollTo(By.text(context.getString(R.string.made_with_love)), "Sevgiyle satırı görünmedi")
+        // Satır ekran okuyucuya tek parça okunur; metni değil açıklamayı ara.
+        scrollTo(By.desc(context.getString(R.string.made_with_love_description)), "Sevgiyle satırı görünmedi")
         device.pressBack()
         assertAlive()
     }
