@@ -34,7 +34,12 @@ object YoutubeStreams {
         if (initialized) return
         synchronized(this) {
             if (!initialized) {
-                NewPipe.init(NewPipeDownloader())
+                // Türkçe: YouTube açıklamayı ve başlığı kullanıcının diline otomatik çevirmesin (ör. İngilizce).
+                NewPipe.init(
+                    NewPipeDownloader(),
+                    org.schabi.newpipe.extractor.localization.Localization("tr", "TR"),
+                    org.schabi.newpipe.extractor.localization.ContentCountry("TR"),
+                )
                 initialized = true
             }
         }

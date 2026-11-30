@@ -53,9 +53,18 @@ class NativeVideoPlayerActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesO
             hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
-        ViewCompat.setOnApplyWindowInsetsListener(binding.topBar) { view, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val bars = insets.getInsets(EdgeToEdgeInsets.types)
-            view.setPadding(bars.left + PAD, bars.top + PAD, bars.right + PAD, PAD)
+            statusBarTop = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars()).top
+            // Dikeyde video durum çubuğunun altında başlar; yatayda (tam ekran) düğmeler çentiğe girmesin.
+            val portrait = !VideoDetails.isFullscreen(resources.configuration, isInPip())
+            binding.topBar.setPadding(bars.left + PAD, (if (portrait) 0 else bars.top) + PAD, bars.right + PAD, PAD)
+            val lp = binding.playerContainer.layoutParams as android.view.ViewGroup.MarginLayoutParams
+            val wanted = if (portrait) statusBarTop else 0
+            if (lp.topMargin != wanted) {
+                lp.topMargin = wanted
+                binding.playerContainer.layoutParams = lp
+            }
             insets
         }
         // Denetimler görünürken üst çubuk da görünür.
@@ -170,14 +179,26 @@ class NativeVideoPlayerActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesO
         applyLayout(newConfig)
     }
 
+    private var statusBarTop = 0
+
     private fun applyLayout(config: Configuration) {
         val fullscreen = VideoDetails.isFullscreen(config, isInPip())
         binding.details.root.visibility = if (fullscreen) View.GONE else View.VISIBLE
-        binding.playerContainer.layoutParams = binding.playerContainer.layoutParams.apply {
-            height = if (fullscreen) android.view.ViewGroup.LayoutParams.MATCH_PARENT
-            else resources.displayMetrics.widthPixels.coerceAtMost(resources.displayMetrics.heightPixels) * 9 / 16
+        // Dikeyde durum çubuğu görünür ve video onun altında, YouTube/LibreTube'daki gibi geniş bir alanda;
+        // yatayda ve küçük pencerede tam ekran.
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            if (fullscreen) hide(WindowInsetsCompat.Type.systemBars()) else {
+                show(WindowInsetsCompat.Type.statusBars())
+                hide(WindowInsetsCompat.Type.navigationBars())
+            }
+        }
+        val width = resources.displayMetrics.widthPixels.coerceAtMost(resources.displayMetrics.heightPixels)
+        (binding.playerContainer.layoutParams as android.view.ViewGroup.MarginLayoutParams).apply {
+            height = if (fullscreen) android.view.ViewGroup.LayoutParams.MATCH_PARENT else (width * VideoDetails.PORTRAIT_RATIO).toInt()
+            topMargin = if (fullscreen) 0 else statusBarTop
         }
         binding.playerContainer.requestLayout()
+        ViewCompat.requestApplyInsets(binding.root)
     }
 
     private fun loadDetails(id: String, onlyDescription: Boolean) {

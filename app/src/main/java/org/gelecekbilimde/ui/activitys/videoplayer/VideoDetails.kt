@@ -14,6 +14,9 @@ import java.util.Locale
 /** Videonun altındaki başlık / kanal / açıklama alanı; iki oynatıcıda da (Play ve F-Droid) ortak. */
 object VideoDetails {
 
+    /** Dikey ekranda video alanının yüksekliği / genişliği (16:9'dan biraz yüksek: denetimlere yer kalsın). */
+    const val PORTRAIT_RATIO = 0.66f
+
     const val EXTRA_TITLE = "videoTitle"
     const val EXTRA_DESCRIPTION = "videoDescription"
     const val EXTRA_CHANNEL = "videoChannel"

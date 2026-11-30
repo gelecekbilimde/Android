@@ -121,7 +121,7 @@ class VideoPlayer : AppCompatActivity() {
         binding.details.root.visibility = if (fullscreen) View.GONE else View.VISIBLE
         binding.youtubePlayerView.layoutParams = binding.youtubePlayerView.layoutParams.apply {
             height = if (fullscreen) android.view.ViewGroup.LayoutParams.MATCH_PARENT
-            else resources.displayMetrics.widthPixels.coerceAtMost(resources.displayMetrics.heightPixels) * 9 / 16
+            else (resources.displayMetrics.widthPixels.coerceAtMost(resources.displayMetrics.heightPixels) * VideoDetails.PORTRAIT_RATIO).toInt()
         }
         binding.youtubePlayerView.requestLayout()
     }
