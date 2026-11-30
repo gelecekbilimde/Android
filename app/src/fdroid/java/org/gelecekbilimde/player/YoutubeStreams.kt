@@ -47,11 +47,10 @@ object YoutubeStreams {
         init()
         val info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$videoId")
         val description = info.description
-        val text: CharSequence = when (description?.type) {
-            org.schabi.newpipe.extractor.stream.Description.HTML ->
-                org.gelecekbilimde.ui.activitys.videoplayer.VideoDetails.html(description.content)
-            else -> description?.content.orEmpty()
-        }
+        // YouTube açıklaması HTML olarak gelir (bağlantılar <a>, satır sonları <br>).
+        val raw = description?.content.orEmpty()
+        val text: CharSequence =
+            if (raw.contains('<')) org.gelecekbilimde.ui.activitys.videoplayer.VideoDetails.html(raw) else raw
         val date = runCatching { info.uploadDate?.offsetDateTime()?.toInstant()?.toEpochMilli() }.getOrNull() ?: 0L
         Details(info.name, info.uploaderName, text, date)
     }
