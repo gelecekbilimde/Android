@@ -69,7 +69,12 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: ./gradlew connectedFdroidDebugAndroidTest --stacktrace
+          # Yavaş CI emülatöründe sistemin "yanıt vermiyor" pencereleri testleri bölmesin.
+          # (Uygulama çökerse yine yakalanır: ön plana başlatıcı gelir.)
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            adb shell settings put secure anr_show_background 0
+            ./gradlew connectedFdroidDebugAndroidTest --stacktrace
 
       - name: Upload test report
         if: always()

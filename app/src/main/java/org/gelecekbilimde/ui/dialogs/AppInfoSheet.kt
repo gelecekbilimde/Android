@@ -28,6 +28,15 @@ class AppInfoSheet : BottomSheetDialogFragment() {
         return binding.root
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Tamamı açık gelsin: yarım açıkken Geliştiriciler ve alt satır ekranın dışında kalıyordu.
+        (dialog as? com.google.android.material.bottomsheet.BottomSheetDialog)?.behavior?.apply {
+            state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+            skipCollapsed = true
+        }
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val versionName = BuildConfig.VERSION_NAME.removeSuffix("-fdroid")
         binding.versionChip.text = getString(R.string.app_info_version, versionName)
