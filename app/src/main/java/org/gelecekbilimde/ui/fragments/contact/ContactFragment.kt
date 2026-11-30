@@ -94,8 +94,13 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
             "Bluesky" to BLUESKY_URL,
             "Mastodon" to MASTODON_URL,
             "WhatsApp Kanalı" to WHATSAPP_CHANNEL_URL,
+            "Telegram" to TELEGRAM_URL,
+            "Discord" to DISCORD_URL,
+            "Facebook" to FACEBOOK_URL,
             "LinkedIn" to LINKEDIN_URL,
+            "Odysee" to ODYSEE_URL,
             "Spotify" to SPOTIFY_URL,
+            "Goodreads" to GOODREADS_URL,
             getString(R.string.website) to WEBSITE_URL,
         )
         val group = binding.socialChips
