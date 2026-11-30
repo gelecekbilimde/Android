@@ -24,6 +24,20 @@
         app:tint="@color/color_primary_dark" />
 
     <ImageButton
+        android:id="@+id/pip_button"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="8dp"
+        android:layout_toStartOf="@+id/open_external_button"
+        android:background="@drawable/button_background"
+        android:contentDescription="@string/player_pip"
+        android:padding="8dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_pip_24"
+        app:tint="@color/color_primary_dark" />
+
+    <ImageButton
         android:id="@+id/open_external_button"
         android:layout_width="40dp"
         android:layout_height="40dp"

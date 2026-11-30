@@ -106,11 +106,13 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+        // NewPipeExtractor java.time / java.nio kullanıyor.
+        isCoreLibraryDesugaringEnabled = true
     }
     kotlinOptions {
-        jvmTarget = "1.8"
+        jvmTarget = "17"
     }
 
 }
@@ -135,7 +137,6 @@ dependencies {
     implementation(libs.androidx.multidex)
 
     // DeSugar Use Java 8 language features and APIs
-    coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     // Dagger Hilt
     implementation(libs.hilt)
@@ -179,6 +180,16 @@ dependencies {
     // implementation(libs.user.messaging.platform)
 
     // UnifiedPush (Sunup, ntfy, NextPush…) – yalnızca fdroid sürümünde
+    // Oynatıcı (podcast, arka planda / kilit ekranında çalma; F-Droid'de videolar da): LibreTube ile aynı Media3
+    val media3 = "1.11.1"
+    implementation("androidx.media3:media3-exoplayer:$media3")
+    implementation("androidx.media3:media3-exoplayer-hls:$media3")
+    implementation("androidx.media3:media3-session:$media3")
+    implementation("androidx.media3:media3-ui:$media3")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
+    // F-Droid: YouTube akışlarını LibreTube'un kullandığı NewPipeExtractor ile çözüp Media3'te oynatır.
+    "fdroidImplementation"("com.github.libre-tube:NewPipeExtractor:894ae97")
+
     "fdroidImplementation"(libs.unifiedpush.connector)
     // Sunucusuz bildirim kipi: periyodik YouTube RSS / Kick kontrolü
     "fdroidImplementation"(libs.androidx.work.runtime)

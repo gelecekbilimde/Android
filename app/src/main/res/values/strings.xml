@@ -84,4 +84,17 @@
     <string name="website">gelecekbilimde.net</string>
     <string name="source_code">Kaynak kodu</string>
     <string name="source_code_desc">Açık kaynak · GPL-3.0</string>
+    <string name="podcast">Podcast</string>
+    <string name="podcast_load_error">Podcast bölümleri yüklenemedi.</string>
+    <string name="player_play">Oynat</string>
+    <string name="player_pause">Duraklat</string>
+    <string name="player_close">Kapat</string>
+    <string name="player_rewind">15 saniye geri</string>
+    <string name="player_forward">30 saniye ileri</string>
+    <string name="player_speed">Hız</string>
+    <string name="player_open_video">Videoyu aç</string>
+    <string name="player_pip">Küçük pencerede izle</string>
+    <string name="player_audio_only">Yalnızca ses</string>
+    <string name="player_audio_only_started">Yalnızca ses: bildirimden ve kilit ekranından kontrol edebilirsin.</string>
+    <string name="player_fallback">Video bu oynatıcıda açılamadı; YouTube oynatıcısına geçiliyor.</string>
 </resources>

@@ -10,7 +10,14 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import com.bumptech.glide.Glide
 import dagger.hilt.android.AndroidEntryPoint
+import org.gelecekbilimde.player.PlayerConnection
+import org.gelecekbilimde.ui.podcast.NowPlayingSheet
 import org.gelecekbilimde.R
 import org.gelecekbilimde.databinding.ActivityMainBinding
 import org.gelecekbilimde.notification.NotificationDisplay
@@ -82,6 +89,60 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
                 else -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
             }
         }
+    }
+
+    // ------------------------------------------------------------------ mini oynatıcı
+
+    private var controller: MediaController? = null
+    private var disconnect: (() -> Unit)? = null
+
+    private val playerListener = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) = updateMiniPlayer()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        activityMainBinding.miniPlay.setOnClickListener {
+            controller?.let { if (it.isPlaying) it.pause() else it.play() }
+        }
+        activityMainBinding.miniClose.setOnClickListener {
+            controller?.run { stop(); clearMediaItems() }
+        }
+        activityMainBinding.miniPlayer.setOnClickListener {
+            if (supportFragmentManager.findFragmentByTag(NowPlayingSheet.TAG) == null) {
+                NowPlayingSheet().show(supportFragmentManager, NowPlayingSheet.TAG)
+            }
+        }
+        disconnect = PlayerConnection.connect(this) { c ->
+            controller = c
+            c.addListener(playerListener)
+            updateMiniPlayer()
+        }
+    }
+
+    override fun onStop() {
+        controller?.removeListener(playerListener)
+        controller = null
+        disconnect?.invoke()
+        disconnect = null
+        super.onStop()
+    }
+
+    private fun updateMiniPlayer() {
+        val c = controller
+        val item: MediaItem? = c?.currentMediaItem
+        // Görüntülü video kendi ekranında oynar; mini oynatıcı yalnızca ses için.
+        val visible = c != null && item != null &&
+            (org.gelecekbilimde.player.PlayerMedia.youtubeId(item) == null || org.gelecekbilimde.player.PlayerMedia.isAudioOnly(item))
+        activityMainBinding.miniPlayer.visibility = if (visible) android.view.View.VISIBLE else android.view.View.GONE
+        if (!visible) return
+        val meta: MediaMetadata = c!!.mediaMetadata
+        activityMainBinding.miniTitle.text = meta.title ?: item!!.mediaMetadata.title
+        Glide.with(this).load(meta.artworkUri ?: item!!.mediaMetadata.artworkUri)
+            .placeholder(R.drawable.icon).into(activityMainBinding.miniArtwork)
+        activityMainBinding.miniPlay.setIconResource(if (c.isPlaying) R.drawable.ic_pause_24 else R.drawable.ic_play_24)
+        activityMainBinding.miniPlay.contentDescription =
+            getString(if (c.isPlaying) R.string.player_pause else R.string.player_play)
     }
 
     override fun onSupportNavigateUp(): Boolean {
