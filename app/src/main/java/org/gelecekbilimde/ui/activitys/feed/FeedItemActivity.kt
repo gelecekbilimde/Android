@@ -15,6 +15,8 @@ import org.gelecekbilimde.databinding.ActivityFeedItemBinding
 import org.gelecekbilimde.ui.activitys.browser.InAppBrowserActivity
 import org.gelecekbilimde.ui.activitys.pdf.PdfViewerActivity
 import org.gelecekbilimde.data.paper.PaperStore
+import org.gelecekbilimde.data.interest.ZoteroExport
+import com.google.android.material.chip.Chip
 import org.gelecekbilimde.data.interest.InterestModel
 import dagger.hilt.android.AndroidEntryPoint
 import android.widget.Toast
@@ -56,6 +58,16 @@ class FeedItemActivity : AppCompatActivity() {
         binding.comment.text = item.comment.orEmpty()
         binding.comment.visibility = if (item.comment.isNullOrBlank()) View.GONE else View.VISIBLE
         setupDownload(item)
+        binding.tags.removeAllViews()
+        item.tags.orEmpty().forEach { tag ->
+            binding.tags.addView(Chip(this).apply {
+                text = tag
+                isClickable = false
+                isCheckable = false
+            })
+        }
+        binding.tags.visibility = if (item.tags.isNullOrEmpty()) View.GONE else View.VISIBLE
+        binding.zoteroButton.setOnClickListener { ZoteroExport.offer(this, listOf(item)) }
 
         // Kişisel akış: açılan içerik zayıf bir ilgi işaretidir; tepkiler güçlü.
         interestModel.noteOpened(item)

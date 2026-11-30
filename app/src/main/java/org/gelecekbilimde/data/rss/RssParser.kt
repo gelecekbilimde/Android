@@ -30,7 +30,8 @@ data class RssEntry(
 /** Bağımlılıksız, hataya dayanıklı RSS/Atom ayrıştırıcı. */
 object RssParser {
 
-    fun parse(input: InputStream): List<RssEntry> {
+    /** [maxEntries]: bu kadar kayıttan sonra okumayı bırakır (büyük akışlarda işlemciyi yormamak için). */
+    fun parse(input: InputStream, maxEntries: Int = Int.MAX_VALUE): List<RssEntry> {
         val parser = XmlPullParserFactory.newInstance().apply { isNamespaceAware = false }.newPullParser()
         parser.setInput(input, null)
 
@@ -48,7 +49,7 @@ object RssParser {
         val authors = mutableListOf<String>()
 
         var event = parser.eventType
-        while (event != XmlPullParser.END_DOCUMENT) {
+        while (event != XmlPullParser.END_DOCUMENT && entries.size < maxEntries) {
             val name = parser.name?.lowercase(Locale.ROOT)
             when (event) {
                 XmlPullParser.START_TAG -> when {

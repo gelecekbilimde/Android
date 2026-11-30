@@ -86,6 +86,32 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:fontFamily="@font/poppins_bold"
+                android:text="Zotero'ya aktar"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/poppins"
+                android:text="İndirdiğin yayınların künyesini tek bir .ris dosyası olarak dışa aktarır; Zotero bu dosyayı içe aktarır. Tek bir içeriği okuma sayfasındaki Zotero düğmesiyle gönderebilirsin."
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/export_button"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                android:text="İndirilenleri dışa aktar (.ris)" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:fontFamily="@font/poppins_bold"
                 android:text="Model"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="16sp" />

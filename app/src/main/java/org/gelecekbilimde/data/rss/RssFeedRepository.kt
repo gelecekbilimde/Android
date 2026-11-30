@@ -5,6 +5,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -41,7 +43,11 @@ class RssFeedRepository @Inject constructor(okHttpClient: OkHttpClient) {
             return cache
         }
         val results = coroutineScope {
-            RssSources.ALL.map { source -> async(Dispatchers.IO) { runCatching { fetch(source) } } }.awaitAll()
+            // Aynı anda en fazla 6 kaynak: yavaş cihazlarda arayüzü dondurmamak için.
+            val limit = Semaphore(6)
+            RssSources.ALL.map { source ->
+                async(Dispatchers.IO) { limit.withPermit { runCatching { fetch(source) } } }
+            }.awaitAll()
         }
         if (results.all { it.isFailure }) {
             throw IOException("Hiçbir akış kaynağına ulaşılamadı", results.firstOrNull()?.exceptionOrNull())
@@ -91,8 +97,7 @@ class RssFeedRepository @Inject constructor(okHttpClient: OkHttpClient) {
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IOException("${source.name}: HTTP ${response.code}")
             val body = response.body ?: throw IOException("${source.name}: empty body")
-            RssParser.parse(body.byteStream())
-                .take(MAX_ITEMS_PER_SOURCE)
+            RssParser.parse(body.byteStream(), MAX_ITEMS_PER_SOURCE)
                 .map { entry -> toItem(source, entry) }
         }
     }
@@ -125,9 +130,9 @@ class RssFeedRepository @Inject constructor(okHttpClient: OkHttpClient) {
             notice = RssSources.noticeLabel(entry.title),
             authors = entry.authors.distinct().takeIf { it.isNotEmpty() }?.joinToString(", "),
             content = RssSources.cleanSummary(entry.content),
-            paperInfo = if (source.categoryFromSource) {
-                listOfNotNull(RssSources.arxivId(entry.link), entry.categories.firstOrNull()).joinToString(" · ").takeIf { it.isNotEmpty() }
-            } else null,
+            paperInfo = if (source.categoryFromSource) RssSources.arxivId(entry.link) else null,
+            tags = entry.categories.map { it.trim() }.filter { it.isNotEmpty() && it.length <= 40 }.distinct()
+                .take(if (source.categoryFromSource) 5 else 3).takeIf { it.isNotEmpty() },
             comment = entry.comment
         )
     }

@@ -105,6 +105,7 @@ class ScreensE2ETest {
         while (!device.hasObject(id("read_button")) && scrolls++ < 8) {
             device.findObject(id("feed_item_screen")).scroll(Direction.DOWN, 1f)
         }
+        waitFor(id("zotero_button"), "Zotero düğmesi yok")
         waitFor(id("more_button"), "Daha fazla böyle düğmesi yok")
         waitFor(id("less_button"), "Daha az böyle düğmesi yok")
         waitFor(id("read_button"), "Kaynağında oku düğmesi yok")
@@ -178,6 +179,7 @@ class ScreensE2ETest {
         waitFor(By.textStartsWith("Kişisel akış"), "Filtre menüsünde Kişisel akış yok").click()
         waitFor(id("personal_feed_screen"), "Kişisel akış sayfası açılmadı")
         waitFor(id("import_button"), "Dosya seç düğmesi yok")
+        waitFor(id("export_button"), "Zotero'ya aktar düğmesi yok")
         waitFor(id("model_stats"), "Model durumu yok")
         waitFor(id("reset_button"), "Modeli sıfırla düğmesi yok")
         device.pressBack()

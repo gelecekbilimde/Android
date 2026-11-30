@@ -11,6 +11,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.gelecekbilimde.data.interest.InterestModel
+import org.gelecekbilimde.data.interest.ZoteroExport
+import org.gelecekbilimde.data.paper.PaperStore
+import android.widget.Toast
 import org.gelecekbilimde.databinding.ActivityPersonalFeedBinding
 import javax.inject.Inject
 
@@ -19,6 +22,7 @@ import javax.inject.Inject
 class PersonalFeedActivity : AppCompatActivity() {
 
     @Inject lateinit var interestModel: InterestModel
+    @Inject lateinit var paperStore: PaperStore
     private lateinit var binding: ActivityPersonalFeedBinding
 
     private val pickFile = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -31,6 +35,14 @@ class PersonalFeedActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.backButton.setOnClickListener { finish() }
         binding.importButton.setOnClickListener { pickFile.launch("*/*") }
+        binding.exportButton.setOnClickListener {
+            val papers = paperStore.list()
+            if (papers.isEmpty()) {
+                Toast.makeText(this, "Henüz indirilmiş yayın yok.", Toast.LENGTH_LONG).show()
+            } else {
+                ZoteroExport.shareRis(this, papers)
+            }
+        }
         binding.resetButton.setOnClickListener {
             MaterialAlertDialogBuilder(this)
                 .setTitle("Model sıfırlansın mı?")

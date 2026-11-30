@@ -87,7 +87,9 @@ class FeedAdapter(
         }
         val published = parseDate(item.publishedAt)?.let { relativeTime(it) }
         val author = item.author?.takeIf { withAuthor && it != item.sourceName }
-        return listOfNotNull(author, item.sourceName, published).joinToString(" · ")
+        // Yayınlarda alan etiketi (ör. astro-ph.GA) da gösterilir.
+        val tag = item.tags?.firstOrNull()?.takeIf { withAuthor && item.type == FeedType.PAPER.value }
+        return listOfNotNull(author, tag, item.sourceName, published).joinToString(" · ")
     }
 
     private fun share(view: View, item: FeedItem) {

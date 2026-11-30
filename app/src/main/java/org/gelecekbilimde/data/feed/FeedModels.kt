@@ -44,7 +44,9 @@ data class FeedItem(
     val paperInfo: String? = null,
     val comment: String? = null,
     /** Sana göre akışında: puanı yükselten kelimeler ("galaxies, star formation") */
-    val reason: String? = null
+    val reason: String? = null,
+    /** Kaynağın kendi etiketleri, ör. arXiv alanları: "astro-ph.GA", "astro-ph.CO" */
+    val tags: List<String>? = null
 )
 
 @Keep

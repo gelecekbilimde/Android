@@ -92,6 +92,25 @@ class InterestEngineTest {
     }
 
     @Test
+    fun ris_yazilir_ve_geri_okunur() {
+        val item = org.gelecekbilimde.data.feed.FeedItem(
+            id = "1", type = "PAPER", title = "The MAGPI Survey", summary = "We present a sample.",
+            url = "https://arxiv.org/abs/2611.35552v1", imageUrl = null, language = "en", category = "SPACE",
+            categoryLabel = null, sourceName = "arXiv", publishedAt = "2026-11-26T10:00:00Z", eventStartAt = null,
+            eventEndAt = null, eventCity = null, online = null, authors = "I. U. Aalia, T. Zafar",
+            paperInfo = "2611.35552", tags = listOf("astro-ph.GA")
+        )
+        val ris = RisWriter.write(listOf(item))
+        assertTrue(ris.contains("TY  - UNPB"))
+        assertTrue(ris.contains("UR  - https://arxiv.org/abs/2611.35552v1"))
+        assertTrue(ris.contains("DA  - 2026/11/26"))
+        val parsed = BibParser.parse(ris).single()
+        assertEquals("The MAGPI Survey", parsed.title)
+        assertEquals(listOf("I. U. Aalia", "T. Zafar"), parsed.authors)
+        assertEquals(listOf("astro-ph.GA"), parsed.keywords)
+    }
+
+    @Test
     fun kitaplik_ayni_yayini_iki_kez_almaz() {
         val engine = InterestEngine()
         val entries = listOf(BibEntry("Cosmos"), BibEntry("cosmos"))
