@@ -167,13 +167,12 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
         ),
     ) { InAppBrowserActivity.open(requireContext(), it) }
 
-    /** Destek seçenekleri: Patreon, Kreosus ve sitedeki destek sayfası. */
+    /** Destek seçenekleri: Patreon ve Kreosus. */
     private fun showDonationOptions() = showLinkOptions(
         R.string.bizi_destekle,
         listOf(
             LinkOption(getString(R.string.donate_patreon), PATREON_URL, R.drawable.ic_social_patreon),
             LinkOption(getString(R.string.donate_kreosus), KREOSUS_URL, R.drawable.ic_favorite_24),
-            LinkOption(getString(R.string.donate_website), DONATION_URL, R.drawable.ic_language_24),
         ),
     ) { UrlOpen(it) }
 
