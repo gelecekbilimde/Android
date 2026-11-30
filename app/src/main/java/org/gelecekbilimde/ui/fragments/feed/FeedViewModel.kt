@@ -13,6 +13,7 @@ import org.gelecekbilimde.data.feed.FeedFilters
 import org.gelecekbilimde.data.feed.FeedItem
 import org.gelecekbilimde.data.feed.FeedQuery
 import org.gelecekbilimde.data.paper.PaperStore
+import org.gelecekbilimde.data.interest.InterestModel
 import org.gelecekbilimde.data.rss.RssFeedRepository
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -25,6 +26,7 @@ class FeedViewModel @Inject constructor(
     private val feedApi: FeedApi,
     private val rssFeedRepository: RssFeedRepository,
     private val paperStore: PaperStore,
+    private val interestModel: InterestModel,
     @ApplicationContext context: Context
 ) : ViewModel() {
 
@@ -33,7 +35,7 @@ class FeedViewModel @Inject constructor(
     sealed class State {
         object Loading : State()
         data class Content(val items: List<FeedItem>, val isLoadingMore: Boolean) : State()
-        object Empty : State()
+        data class Empty(val message: String? = null) : State()
         data class Error(val message: String) : State()
     }
 
@@ -100,6 +102,10 @@ class FeedViewModel @Inject constructor(
                     loadDownloaded()
                     return@launch
                 }
+                if (query.forYou) {
+                    loadForYou(requestedPage)
+                    return@launch
+                }
                 if (!isConfigured) {
                     loadFromRss(requestedPage)
                     return@launch
@@ -118,7 +124,7 @@ class FeedViewModel @Inject constructor(
                 totalPages = result?.totalPageCount ?: requestedPage
                 val newItems = result?.content.orEmpty().filter { new -> items.none { it.id == new.id } }
                 items.addAll(newItems)
-                _state.value = if (items.isEmpty()) State.Empty else State.Content(items.toList(), isLoadingMore = false)
+                _state.value = if (items.isEmpty()) State.Empty() else State.Content(items.toList(), isLoadingMore = false)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -140,7 +146,41 @@ class FeedViewModel @Inject constructor(
         items.addAll(downloaded)
         page = 1
         totalPages = 1
-        _state.value = if (items.isEmpty()) State.Empty else State.Content(items.toList(), isLoadingMore = false)
+        _state.value = if (items.isEmpty()) State.Empty() else State.Content(items.toList(), isLoadingMore = false)
+    }
+
+    /** Sana göre: tüm kaynaklardaki içerikler ilgi modeline göre sıralanır (cihazda). */
+    private var forYouRanked: List<FeedItem> = emptyList()
+
+    private suspend fun loadForYou(requestedPage: Int) {
+        if (interestModel.isEmpty) {
+            items.clear()
+            _state.value = State.Empty(
+                "“Sana göre” henüz seni tanımıyor. Yazıları açtıkça, indirdikçe ve “Daha fazla böyle” dedikçe öğrenir. " +
+                    "Filtreler > Kişisel akış'tan Zotero kitaplığını da içe aktarabilirsin."
+            )
+            return
+        }
+        if (requestedPage == 1) {
+            val all = rssFeedRepository.search(query.copy(type = org.gelecekbilimde.data.feed.FeedType.ALL), forceRefresh = userRefreshed)
+            userRefreshed = false
+            forYouRanked = withContext(Dispatchers.Default) {
+                interestModel.rank(all) { item -> parseIso(item.publishedAt) }
+            }
+        }
+        totalPages = maxOf(1, (forYouRanked.size + PAGE_SIZE - 1) / PAGE_SIZE)
+        page = requestedPage
+        items.addAll(forYouRanked.drop((requestedPage - 1) * PAGE_SIZE).take(PAGE_SIZE).filter { new -> items.none { it.id == new.id } })
+        _state.value = if (items.isEmpty()) {
+            State.Empty("Şu an ilgine uyan yeni içerik yok. Daha fazla içeriğe tepki verdikçe burası dolar.")
+        } else State.Content(items.toList(), isLoadingMore = false)
+    }
+
+    private fun parseIso(value: String?): Long? = value?.let {
+        runCatching {
+            java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US)
+                .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.parse(it)?.time
+        }.getOrNull()
     }
 
     /** Backend kipinde: hariç tutulan kaynak varsa geri kalanların kimlikleri. */
@@ -161,7 +201,7 @@ class FeedViewModel @Inject constructor(
         val newItems = all.drop((requestedPage - 1) * PAGE_SIZE).take(PAGE_SIZE)
             .filter { new -> items.none { it.id == new.id } }
         items.addAll(newItems)
-        _state.value = if (items.isEmpty()) State.Empty else State.Content(items.toList(), isLoadingMore = false)
+        _state.value = if (items.isEmpty()) State.Empty() else State.Content(items.toList(), isLoadingMore = false)
     }
 
     /** Hata mesajına dokunarak yeniden denemede önbellek atlanır. */

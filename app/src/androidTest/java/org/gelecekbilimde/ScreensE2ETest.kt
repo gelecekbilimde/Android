@@ -100,7 +100,13 @@ class ScreensE2ETest {
         waitFor(id("feed_item_screen"), "Okuma sayfası açılmadı")
         assertEquals("Okuma sayfasında başlık farklı", title, waitFor(id("title"), "Okuma sayfasında başlık yok").text)
         waitFor(id("source"), "Okuma sayfasında kaynak satırı yok")
-        device.findObject(id("feed_item_screen")).scroll(Direction.DOWN, 1f)
+        // Tepki düğmeleri ve altta kaynağa giden düğme (sayfa uzun olabilir; sonuna kadar kaydır).
+        var scrolls = 0
+        while (!device.hasObject(id("read_button")) && scrolls++ < 8) {
+            device.findObject(id("feed_item_screen")).scroll(Direction.DOWN, 1f)
+        }
+        waitFor(id("more_button"), "Daha fazla böyle düğmesi yok")
+        waitFor(id("less_button"), "Daha az böyle düğmesi yok")
         waitFor(id("read_button"), "Kaynağında oku düğmesi yok")
         device.pressBack()
         waitFor(id("feed_list"), "Okuma sayfasından akışa dönülemedi")
@@ -158,6 +164,24 @@ class ScreensE2ETest {
         } finally {
             file.delete()
         }
+    }
+
+    @Test
+    fun sana_gore_ve_kisisel_akis_ayarlari_acilir() {
+        openTab("feedFragment")
+        waitFor(id("feed_list"), "Akış listesi görünmedi")
+        // Model boşken "Sana göre" açıklama gösterir (çökmez).
+        waitFor(id("for_you_chip"), "Sana göre çipi yok").click()
+        waitFor(id("feed_list"), "Sana göre açılınca akış kayboldu")
+        // Filtreler > Kişisel akış: Zotero içe aktarma ve model.
+        waitFor(id("filter_button"), "Filtreler düğmesi yok").click()
+        waitFor(By.textStartsWith("Kişisel akış"), "Filtre menüsünde Kişisel akış yok").click()
+        waitFor(id("personal_feed_screen"), "Kişisel akış sayfası açılmadı")
+        waitFor(id("import_button"), "Dosya seç düğmesi yok")
+        waitFor(id("model_stats"), "Model durumu yok")
+        waitFor(id("reset_button"), "Modeli sıfırla düğmesi yok")
+        device.pressBack()
+        waitFor(id("feed_list"), "Kişisel akış sayfasından akışa dönülemedi")
     }
 
     @Test

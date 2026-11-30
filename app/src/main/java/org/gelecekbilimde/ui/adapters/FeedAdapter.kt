@@ -74,7 +74,9 @@ class FeedAdapter(
     }
 
     private fun metaLine(item: FeedItem): String =
-        "● " + listOfNotNull(item.notice, item.categoryLabel, FeedType.labelOf(item.type)).joinToString(" · ")
+        "● " + listOfNotNull(
+            item.reason?.let { "eşleşen: $it" }, item.notice, item.categoryLabel, FeedType.labelOf(item.type)
+        ).joinToString(" · ")
 
     private fun secondaryLine(item: FeedItem, withAuthor: Boolean): String {
         if (item.type == FeedType.EVENT.value) {

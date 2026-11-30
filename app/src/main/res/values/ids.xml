@@ -4,4 +4,5 @@
     <item name="pdf_pages" type="id" />
     <item name="pdf_page" type="id" />
     <item name="downloads_chip" type="id" />
+    <item name="for_you_chip" type="id" />
 </resources>

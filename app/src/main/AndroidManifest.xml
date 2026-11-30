@@ -50,6 +50,9 @@
             android:name=".ui.activitys.feed.FeedItemActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.activitys.personal.PersonalFeedActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.activitys.pdf.PdfViewerActivity"
             android:exported="false" />
         <activity

@@ -15,6 +15,7 @@ import org.gelecekbilimde.databinding.ActivityFeedItemBinding
 import org.gelecekbilimde.ui.activitys.browser.InAppBrowserActivity
 import org.gelecekbilimde.ui.activitys.pdf.PdfViewerActivity
 import org.gelecekbilimde.data.paper.PaperStore
+import org.gelecekbilimde.data.interest.InterestModel
 import dagger.hilt.android.AndroidEntryPoint
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
@@ -33,6 +34,7 @@ import java.util.TimeZone
 class FeedItemActivity : AppCompatActivity() {
 
     @Inject lateinit var paperStore: PaperStore
+    @Inject lateinit var interestModel: InterestModel
     private lateinit var binding: ActivityFeedItemBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,6 +56,23 @@ class FeedItemActivity : AppCompatActivity() {
         binding.comment.text = item.comment.orEmpty()
         binding.comment.visibility = if (item.comment.isNullOrBlank()) View.GONE else View.VISIBLE
         setupDownload(item)
+
+        // Kişisel akış: açılan içerik zayıf bir ilgi işaretidir; tepkiler güçlü.
+        interestModel.noteOpened(item)
+        when (interestModel.reactionFor(item)) {
+            1 -> binding.reactionGroup.check(binding.moreButton.id)
+            -1 -> binding.reactionGroup.check(binding.lessButton.id)
+        }
+        binding.reactionGroup.addOnButtonCheckedListener { group, _, _ ->
+            interestModel.react(
+                item,
+                when (group.checkedButtonId) {
+                    binding.moreButton.id -> 1
+                    binding.lessButton.id -> -1
+                    else -> 0
+                }
+            )
+        }
 
         val body = item.content ?: item.summary
         binding.body.text = body.orEmpty()
@@ -96,10 +115,14 @@ class FeedItemActivity : AppCompatActivity() {
             binding.downloadButton.isEnabled = false
             binding.downloadButton.text = "İndiriliyor…"
             lifecycleScope.launch {
+                val alreadyDownloaded = paperStore.isDownloaded(item)
                 val result = runCatching { paperStore.download(item) }
                 binding.downloadButton.isEnabled = true
                 refreshDownloadState(item)
-                result.onSuccess { PdfViewerActivity.open(this@FeedItemActivity, it, item.title) }
+                result.onSuccess {
+                    if (!alreadyDownloaded) interestModel.noteDownloaded(item)
+                    PdfViewerActivity.open(this@FeedItemActivity, it, item.title)
+                }
                     .onFailure {
                         Toast.makeText(
                             this@FeedItemActivity,

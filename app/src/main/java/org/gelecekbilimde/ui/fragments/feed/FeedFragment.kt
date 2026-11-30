@@ -15,6 +15,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.gelecekbilimde.R
 import org.gelecekbilimde.ui.activitys.browser.InAppBrowserActivity
 import org.gelecekbilimde.ui.activitys.feed.FeedItemActivity
+import org.gelecekbilimde.ui.activitys.personal.PersonalFeedActivity
 import org.gelecekbilimde.data.feed.FeedItem
 import org.gelecekbilimde.data.feed.FeedOption
 import org.gelecekbilimde.data.feed.FeedType
@@ -70,12 +71,13 @@ class FeedFragment : Fragment(R.layout.fragment_feed) {
                 id = View.generateViewId()
                 text = type.label
                 isCheckable = true
-                isChecked = type == viewModel.query.type && !viewModel.query.downloadedOnly
+                isChecked = type == viewModel.query.type && !viewModel.query.downloadedOnly && !viewModel.query.forYou
                 setOnClickListener {
                     viewModel.updateQuery(
                         viewModel.query.copy(
                             type = type,
                             downloadedOnly = false,
+                            forYou = false,
                             // Şehir/online filtreleri yalnızca etkinliklerde anlamlı.
                             city = if (type == FeedType.EVENT) viewModel.query.city else null,
                             onlineOnly = type == FeedType.EVENT && viewModel.query.onlineOnly
@@ -85,20 +87,35 @@ class FeedFragment : Fragment(R.layout.fragment_feed) {
             }
             binding.typeChips.addView(chip)
         }
+        // İlgi modeline göre sıralı kişisel akış.
+        binding.typeChips.addView(Chip(requireContext()).apply {
+            id = R.id.for_you_chip
+            text = "Sana göre"
+            isCheckable = true
+            isChecked = viewModel.query.forYou
+            setOnClickListener {
+                viewModel.updateQuery(viewModel.query.copy(type = FeedType.ALL, downloadedOnly = false, forYou = true))
+            }
+        }, 1)
         // Cihaza indirilen yayınlar (çevrim dışı da açılır).
         binding.typeChips.addView(Chip(requireContext()).apply {
             id = R.id.downloads_chip
             text = "İndirilenler"
             isCheckable = true
             isChecked = viewModel.query.downloadedOnly
-            setOnClickListener { viewModel.updateQuery(viewModel.query.copy(type = FeedType.ALL, downloadedOnly = true)) }
+            setOnClickListener { viewModel.updateQuery(viewModel.query.copy(type = FeedType.ALL, downloadedOnly = true, forYou = false)) }
         })
     }
+
+    /** Okuma sayfası ya da Kişisel akış ayarları açıldıysa dönüşte "Sana göre" yenilenir. */
+    private var personalFeedChanged = false
 
     override fun onResume() {
         super.onResume()
         // Okuma sayfasında indirilen/silinen yayınlar listeye yansısın.
-        if (viewModel.query.downloadedOnly) viewModel.reload()
+        // Tepkiler ve içe aktarılan kitaplık "Sana göre" sıralamasını değiştirir.
+        if (viewModel.query.downloadedOnly || (viewModel.query.forYou && personalFeedChanged)) viewModel.reload()
+        personalFeedChanged = false
     }
 
     private fun setupSearch() {
@@ -132,7 +149,8 @@ class FeedFragment : Fragment(R.layout.fragment_feed) {
             }
             is FeedViewModel.State.Empty -> {
                 adapter.submitList(emptyList())
-                binding.message.text = getString(R.string.feed_empty)
+                binding.message.text = state.message ?: getString(R.string.feed_empty)
+                binding.message.setOnClickListener(null)
                 binding.message.visibility = View.VISIBLE
             }
             is FeedViewModel.State.Error -> {
@@ -163,6 +181,10 @@ class FeedFragment : Fragment(R.layout.fragment_feed) {
         if (sources.isNotEmpty()) {
             val label = if (shownSources == sources.size) "Tümü" else "$shownSources / ${sources.size}"
             rows += "Kaynaklar: $label" to { showSourcesDialog(sources) }
+        }
+        rows += "Kişisel akış ve Zotero…" to {
+            personalFeedChanged = true
+            startActivity(android.content.Intent(requireContext(), PersonalFeedActivity::class.java))
         }
         if (query.type == FeedType.EVENT) {
             rows += getString(R.string.feed_place) to { showEventPlaceDialog(viewModel.query) }
@@ -251,6 +273,7 @@ class FeedFragment : Fragment(R.layout.fragment_feed) {
         if (item.type == FeedType.VIDEO.value || item.type == FeedType.EVENT.value) {
             InAppBrowserActivity.open(requireContext(), item.url, item.title)
         } else {
+            personalFeedChanged = true
             FeedItemActivity.open(requireContext(), item)
         }
     }

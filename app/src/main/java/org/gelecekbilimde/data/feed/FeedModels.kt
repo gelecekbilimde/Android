@@ -42,7 +42,9 @@ data class FeedItem(
     val content: String? = null,
     /** Yayın künyesi, ör. "2611.35552 · astro-ph.GA" ve yazarın notu ("18 pages, 7 figures") */
     val paperInfo: String? = null,
-    val comment: String? = null
+    val comment: String? = null,
+    /** Sana göre akışında: puanı yükselten kelimeler ("galaxies, star formation") */
+    val reason: String? = null
 )
 
 @Keep
@@ -89,5 +91,7 @@ data class FeedQuery(
     /** Akışta gösterilmeyecek kaynakların adları (boşsa tüm kaynaklar). Seçim cihazda saklanır. */
     val excludedSources: Set<String> = emptySet(),
     /** Yalnızca cihaza indirilen yayınlar (çevrim dışı çalışır). */
-    val downloadedOnly: Boolean = false
+    val downloadedOnly: Boolean = false,
+    /** Sana göre: içerikler ilgi modeline göre sıralanır. */
+    val forYou: Boolean = false
 )
