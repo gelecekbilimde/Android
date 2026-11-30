@@ -60,6 +60,17 @@
                     android:contentDescription="@string/back"
                     app:icon="@drawable/baseline_arrow_back_white_24dp" />
 
+                <!-- Okuma ayarları (yazı boyutu, yazı tipi, tema) -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/reader_button"
+                    style="@style/Widget.Material3Expressive.Button.IconButton.Tonal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:contentDescription="@string/reader_settings"
+                    android:text="Aa"
+                    android:textSize="16sp" />
+
             </com.google.android.material.appbar.MaterialToolbar>
 
         </com.google.android.material.appbar.CollapsingToolbarLayout>
@@ -118,6 +129,17 @@
                     android:textColor="@color/text_secondary"
                     tools:text="22 Ekim 2026" />
             </LinearLayout>
+
+            <!-- Yazıyı sesli dinle (cihazın metin okuma motoru) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/listen_button"
+                style="@style/Widget.Material3Expressive.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="12dp"
+                android:text="@string/listen"
+                app:icon="@drawable/ic_headphones_24" />
 
             <com.google.android.material.divider.MaterialDivider
                 android:layout_width="match_parent"
