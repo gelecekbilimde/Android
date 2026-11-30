@@ -36,6 +36,19 @@ if [ -d "metadata/$APP_ID/tr" ] && [ ! -d "metadata/$APP_ID/en-US" ]; then
   cp -r "metadata/$APP_ID/tr" "metadata/$APP_ID/en-US"
 fi
 
+# Ekran görüntüsü dosya adlarına içerik özeti ekle (01.jpg -> 01-1a2b3c4d.jpg). Droid-ify gibi
+# istemciler görselleri adresine göre önbelleğe alıyor; aynı adla yeni görüntü konunca eskisini
+# göstermeye devam ediyordu. Sıra korunur (dosya adının başı aynı kalır).
+for dir in "metadata/$APP_ID"/*/images/*Screenshots; do
+  [ -d "$dir" ] || continue
+  for f in "$dir"/*; do
+    [ -f "$f" ] || continue
+    base=$(basename "$f"); stem="${base%.*}"; ext="${base##*.}"
+    hash=$(sha256sum "$f" | cut -c1-8)
+    mv "$f" "$dir/${stem}-${hash}.${ext}"
+  done
+done
+
 # Daha önce yayınlanmış APK'ları koru (kullanıcılar eski sürüme dönebilsin, güncelleme geçmişi kalsın).
 if [ -n "${PREVIOUS_REPO_URL:-}" ]; then
   if curl -fsSL "$PREVIOUS_REPO_URL/index-v1.json" -o previous-index.json; then
