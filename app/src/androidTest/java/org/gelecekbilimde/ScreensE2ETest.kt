@@ -178,9 +178,21 @@ class ScreensE2ETest {
         waitFor(id("filter_button"), "Filtreler düğmesi yok").click()
         waitFor(By.textStartsWith("Kişisel akış"), "Filtre menüsünde Kişisel akış yok").click()
         waitFor(id("personal_feed_screen"), "Kişisel akış sayfası açılmadı")
-        waitFor(id("import_button"), "Dosya seç düğmesi yok")
-        waitFor(id("export_button"), "Zotero'ya aktar düğmesi yok")
-        waitFor(id("model_stats"), "Model durumu yok")
+        // Sayfa uzun: bölümler yukarıdan aşağı sırayla, gerekirse kaydırarak aranır.
+        for ((name, message) in listOf(
+            "import_button" to "Dosya seç düğmesi yok",
+            "arxiv_fields_button" to "arXiv alanları düğmesi yok",
+            "notify_switch" to "Yeni yayın bildirimi anahtarı yok",
+            "export_button" to "Zotero'ya aktar düğmesi yok",
+            "model_stats" to "Model durumu yok"
+        )) {
+            var scrolled = 0
+            while (!device.hasObject(id(name)) && scrolled++ < 8) {
+                device.findObject(id("personal_feed_screen")).scroll(Direction.DOWN, 0.4f)
+            }
+            waitFor(id(name), message)
+        }
+        if (!device.hasObject(id("reset_button"))) device.findObject(id("personal_feed_screen")).scroll(Direction.DOWN, 1f)
         waitFor(id("reset_button"), "Modeli sıfırla düğmesi yok")
         device.pressBack()
         waitFor(id("feed_list"), "Kişisel akış sayfasından akışa dönülemedi")

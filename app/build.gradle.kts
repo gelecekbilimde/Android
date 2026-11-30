@@ -223,7 +223,8 @@ dependencies {
 
     "fdroidImplementation"(libs.unifiedpush.connector)
     // Sunucusuz bildirim kipi: periyodik YouTube RSS / Kick kontrolü
-    "fdroidImplementation"(libs.androidx.work.runtime)
+    // F-Droid: sunucusuz bildirim denetimi; tüm sürümler: arXiv yeni yayın bildirimleri.
+    implementation(libs.androidx.work.runtime)
 
 
     //Video Player

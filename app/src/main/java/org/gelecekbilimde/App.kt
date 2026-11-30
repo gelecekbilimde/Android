@@ -26,5 +26,7 @@ class App: Application() {
         ThemePreferences.apply(this)
         // Android 15+ kenardan kenara: içerik sistem çubuklarının altında kalmasın
         EdgeToEdgeInsets.register(this)
+        // Yeni bilimsel yayın bildirimi açıksa denetimi sürdür.
+        runCatching { org.gelecekbilimde.notification.NewPapersWorker.sync(this) }
     }
 }

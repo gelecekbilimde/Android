@@ -14,6 +14,14 @@ import org.gelecekbilimde.data.interest.InterestModel
 import org.gelecekbilimde.data.interest.ZoteroExport
 import org.gelecekbilimde.data.paper.PaperStore
 import android.widget.Toast
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import org.gelecekbilimde.data.rss.ArxivFields
+import org.gelecekbilimde.notification.NewPapersWorker
+import org.gelecekbilimde.data.rss.RssCategory
 import org.gelecekbilimde.databinding.ActivityPersonalFeedBinding
 import javax.inject.Inject
 
@@ -55,7 +63,85 @@ class PersonalFeedActivity : AppCompatActivity() {
                 .setNegativeButton("Vazgeç", null)
                 .show()
         }
+        setupArxiv()
         showStats()
+    }
+
+    /** arXiv alan seçimi (Akış'taki arXiv içeriğini ve arXiv bildirimlerini belirler). */
+    private fun setupArxiv() {
+        showArxivFields()
+        binding.arxivFieldsButton.setOnClickListener {
+            val fields = ArxivFields.ALL
+            pickMany("arXiv alanları", fields.map { "${it.label} (${it.code})" }, fields.map { it.code }, ArxivFields.selected(this)) {
+                ArxivFields.setSelected(this, it)
+                showArxivFields()
+            }
+        }
+        setupNotifications()
+    }
+
+    private fun showArxivFields() {
+        val selected = ArxivFields.selected(this)
+        binding.arxivFields.text = if (selected.isEmpty()) {
+            "Seçim yok: uzay, kuantum, biyoloji, yapay zekâ ve matematikten yayınlar gösteriliyor. Kendi alanlarını seçersen Akış'taki arXiv yayınları ve arXiv bildirimleri onlara göre gelir."
+        } else {
+            "Seçili: " + ArxivFields.ALL.filter { it.code in selected }.joinToString(", ") { it.code }
+        }
+    }
+
+    /** Yeni yayın bildirimleri: tüm bilimsel yayın kaynakları (arXiv, Nature, bioRxiv, medRxiv) ve konular. */
+    private fun setupNotifications() {
+        binding.notifySwitch.isChecked = ArxivFields.notify(this)
+        showNotifySummary()
+        binding.notifySwitch.setOnCheckedChangeListener { _, isChecked ->
+            ArxivFields.setNotify(this, isChecked)
+            if (isChecked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 41)
+            }
+            NewPapersWorker.sync(this)
+            showNotifySummary()
+        }
+        binding.notifySourcesButton.setOnClickListener {
+            val names = ArxivFields.paperSources.map { it.name }
+            // Boş seçim "hepsi" demektir; pencerede hepsi işaretli görünür.
+            val current = ArxivFields.notifySources(this).ifEmpty { names.toSet() }
+            pickMany("Bildirim kaynakları", names, names, current) {
+                ArxivFields.setNotifySources(this, if (it.size == names.size) emptySet() else it)
+                showNotifySummary()
+            }
+        }
+        binding.notifyTopicsButton.setOnClickListener {
+            val topics = RssCategory.values().toList()
+            val current = ArxivFields.notifyTopics(this).ifEmpty { topics.map { it.name }.toSet() }
+            pickMany("Bildirim konuları", topics.map { it.label }, topics.map { it.name }, current) {
+                ArxivFields.setNotifyTopics(this, if (it.size == topics.size) emptySet() else it)
+                showNotifySummary()
+            }
+        }
+    }
+
+    private fun showNotifySummary() {
+        val sources = ArxivFields.notifySources(this)
+        val topics = ArxivFields.notifyTopics(this)
+        val sourceText = if (sources.isEmpty()) ArxivFields.paperSources.joinToString(", ") { it.name } else sources.joinToString(", ")
+        val topicText = if (topics.isEmpty()) "tüm konular" else RssCategory.values().filter { it.name in topics }.joinToString(", ") { it.label }
+        binding.notifySummary.text = "Kaynaklar: $sourceText\nKonular: $topicText\nGünde birkaç kez denetlenir; yeni yayınlar tek bildirimde toplanır."
+    }
+
+    /** Çoklu seçim penceresi; seçilen değerleri döner. */
+    private fun pickMany(title: String, labels: List<String>, values: List<String>, current: Set<String>, onPicked: (Set<String>) -> Unit) {
+        val checked = BooleanArray(values.size) { values[it] in current }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(title)
+            .setMultiChoiceItems(labels.toTypedArray(), checked) { _, which, isChecked -> checked[which] = isChecked }
+            .setPositiveButton("Uygula") { _, _ ->
+                onPicked(values.filterIndexed { index, _ -> checked[index] }.toSet())
+                NewPapersWorker.sync(this)
+            }
+            .setNegativeButton("Vazgeç", null)
+            .show()
     }
 
     private fun showStats() {

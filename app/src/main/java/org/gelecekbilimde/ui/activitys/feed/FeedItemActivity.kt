@@ -178,10 +178,11 @@ class FeedItemActivity : AppCompatActivity() {
     companion object {
         private const val EXTRA_ITEM = "feed_item"
 
+        fun intent(context: Context, item: FeedItem): Intent =
+            Intent(context, FeedItemActivity::class.java).putExtra(EXTRA_ITEM, Gson().toJson(item))
+
         fun open(context: Context, item: FeedItem) {
-            context.startActivity(
-                Intent(context, FeedItemActivity::class.java).putExtra(EXTRA_ITEM, Gson().toJson(item))
-            )
+            context.startActivity(intent(context, item))
         }
     }
 }
