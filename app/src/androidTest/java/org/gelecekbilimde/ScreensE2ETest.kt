@@ -269,7 +269,7 @@ class ScreensE2ETest {
 
     /** Hata iletisi için: seçili sekme ve ekrandaki görünüm kimlikleri. */
     private fun describeScreen(): String = runCatching {
-        val selected = device.findObjects(By.res(Pattern.compile(".*:id/\\w+Fr?e?g?ment")).selected(true))
+        val selected = device.findObjects(By.res(Pattern.compile(".*:id/\\w+(Fragment|Fregment)")).selected(true))
             .joinToString { it.resourceName.substringAfter("/") }
         val ids = device.findObjects(By.res(Pattern.compile(".+"))).map { it.resourceName.substringAfter("/") }.distinct()
         "seçili=[$selected] görünümler=$ids paket=${device.currentPackageName}"
