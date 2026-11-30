@@ -10,4 +10,7 @@
     <color name="transparent">#00FFFFFF</color>
     <!-- GB yeşili: tema ve Material You'dan bağımsız marka rengi -->
     <color name="gb_green">#00B73B</color>
+    <!-- Hakkında kartı: GB yeşili yazının okunması için koyu GB mavisi zemin (yeşil 5.9:1, açık yazı 14:1) -->
+    <color name="gb_hero_background">#08262E</color>
+    <color name="gb_hero_on">#E3F6FC</color>
 </resources>

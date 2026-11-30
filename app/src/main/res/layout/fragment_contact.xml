@@ -19,7 +19,7 @@
             style="@style/Widget.Material3.CardView.Filled"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="?attr/colorPrimaryContainer"
+            app:cardBackgroundColor="@color/gb_hero_background"
             app:shapeAppearance="@style/ShapeAppearance.GelecekBilimde.Hero">
 
             <LinearLayout
@@ -63,9 +63,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/website"
-                    android:textColor="?attr/colorOnPrimaryContainer"
+                    android:textColor="@color/gb_hero_on"
                     app:icon="@drawable/ic_language_24"
-                    app:iconTint="?attr/colorOnPrimaryContainer" />
+                    app:iconTint="@color/gb_hero_on" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -81,17 +81,23 @@
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:text="@string/bizi_destekle"
-                        app:icon="@drawable/ic_favorite_24" />
+                        android:textColor="@color/gb_hero_background"
+                        app:backgroundTint="@color/gb_green"
+                        app:icon="@drawable/ic_favorite_24"
+                        app:iconTint="@color/gb_hero_background" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/volunteer_button"
-                        style="@style/Widget.Material3Expressive.Button.TonalButton"
+                        style="@style/Widget.Material3Expressive.Button.OutlinedButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:text="@string/volunteer"
-                        app:icon="@drawable/ic_group_24" />
+                        android:textColor="@color/gb_hero_on"
+                        app:icon="@drawable/ic_group_24"
+                        app:iconTint="@color/gb_hero_on"
+                        app:strokeColor="@color/gb_hero_on" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
