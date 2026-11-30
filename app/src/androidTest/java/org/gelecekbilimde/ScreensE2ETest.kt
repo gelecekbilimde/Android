@@ -121,6 +121,21 @@ class ScreensE2ETest {
     }
 
     @Test
+    fun geri_tusu_ana_sekmeye_doner_ve_gezinme_cubugu_eslesir() {
+        // Android 17'de görülen hata: geri hareketinden sonra Makaleler görünüyor ama gezinme
+        // çubuğunda önceki sekme seçili kalıyor, (i) düğmesi kayboluyordu.
+        openTab("podcastFragment")
+        waitFor(id("episode_list"), "Podcast açılmadı")
+        device.pressBack()
+        waitFor(id("article_list"), "Geri gelince Makaleler açılmadı")
+        assertEquals("Makaleler sekmesi seçili değil", true, waitFor(id("articleFragment"), "Makaleler sekmesi yok").isSelected)
+        waitFor(id("about_button"), "Geri gelince (i) düğmesi kayboldu")
+        openTab("videosFregment")
+        assertEquals("Videolar sekmesi seçili değil", true, waitFor(id("videosFregment"), "Videolar sekmesi yok").isSelected)
+        waitFor(id("article_list"), "Videolar açılmadı")
+    }
+
+    @Test
     fun hakkinda_acikken_ayni_sekmeye_dokununca_sekmeye_doner() {
         openTab("feedFragment")
         waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
