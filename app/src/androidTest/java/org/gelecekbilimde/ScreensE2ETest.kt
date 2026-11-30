@@ -131,7 +131,9 @@ class ScreensE2ETest {
         assertEquals("Makaleler sekmesi seçili değil", true, device.wait(Until.hasObject(id("articleFragment").selected(true)), TIMEOUT))
         waitFor(id("about_button"), "Geri gelince (i) düğmesi kayboldu")
         openTab("videosFregment")
-        assertEquals("Videolar sekmesi seçili değil", true, device.wait(Until.hasObject(id("videosFregment").selected(true)), TIMEOUT))
+        if (!device.wait(Until.hasObject(id("videosFregment").selected(true)), TIMEOUT)) {
+            throw AssertionError("Videolar sekmesi seçili değil. Ekran: ${describeScreen()}")
+        }
         waitFor(id("article_list"), "Videolar açılmadı")
     }
 
@@ -264,6 +266,14 @@ class ScreensE2ETest {
         device.wait(Until.gone(id("progressAnimationView")), NETWORK_TIMEOUT)
         device.waitForIdle()
     }
+
+    /** Hata iletisi için: seçili sekme ve ekrandaki görünüm kimlikleri. */
+    private fun describeScreen(): String = runCatching {
+        val selected = device.findObjects(By.res(Pattern.compile(".*:id/\\w+Fr?e?g?ment")).selected(true))
+            .joinToString { it.resourceName.substringAfter("/") }
+        val ids = device.findObjects(By.res(Pattern.compile(".+"))).map { it.resourceName.substringAfter("/") }.distinct()
+        "seçili=[$selected] görünümler=$ids paket=${device.currentPackageName}"
+    }.getOrDefault("?")
 
     /** Uygulama çöktüyse ön plandaki paket değişir. */
     private fun assertAlive() {
