@@ -49,7 +49,7 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
             donationCard.setOnClickListener {
                 showDonationOptions()
             }
-            volunteerButton.setOnClickListener { InAppBrowserActivity.open(requireContext(), VOLUNTEER_URL) }
+            volunteerButton.setOnClickListener { showVolunteerOptions() }
             addSocialChips()
             sourceValue.text = getString(R.string.source_code_desc)
             sourceCard.setOnClickListener { InAppBrowserActivity.open(requireContext(), SOURCE_CODE_URL) }
@@ -120,6 +120,21 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
     private fun updateThemeLabels() {
         binding.themeValue.text = ThemePreferences.nightModeLabel(requireContext())
         binding.colorsValue.text = ThemePreferences.colorLabel(requireContext())
+    }
+
+    /** Gönüllülük: birlikte.gelecekbilimde.net ya da sitedeki başvuru formu. */
+    private fun showVolunteerOptions() {
+        val options = listOf(
+            getString(R.string.volunteer_platform) to VOLUNTEER_PLATFORM_URL,
+            getString(R.string.volunteer_apply) to VOLUNTEER_URL,
+        )
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.volunteer)
+            .setItems(options.map { it.first }.toTypedArray()) { _, which ->
+                InAppBrowserActivity.open(requireContext(), options[which].second)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     /** Destek seçenekleri: Patreon, Kreosus ve sitedeki destek sayfası. */
