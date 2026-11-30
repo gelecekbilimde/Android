@@ -1,0 +1,1 @@
+3.2.0: Yazılarda görseller artık yükleniyor. Sağ alttaki düğmeden açılan İçindekiler ile başlıklara git. Yazıların sonunda tıklanabilir Kaynakça. Videoların altında başlık ve YouTube açıklaması ("Devamı" ile tamamı); dikey ekranda daha geniş video alanı.
