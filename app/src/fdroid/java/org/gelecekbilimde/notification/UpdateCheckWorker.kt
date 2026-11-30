@@ -21,6 +21,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Sunucusuz bildirim kipi (F-Droid, backend adresi yokken): 15 dakikada bir
+ * - gelecekbilimde.net'te yeni yazı var mı,
  * - YouTube kanal RSS akışında yeni video var mı,
  * - Kick kanalı canlı yayında mı
  * diye bakar ve kullanıcının tercihlerine göre bildirim gösterir.
@@ -32,6 +33,9 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
         if (!NotificationPreferences.wantsAnyNotification(context)) return@withContext Result.success()
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+        if (NotificationPreferences.newArticles(context)) {
+            runCatching { checkArticles(context, prefs) }.onFailure { Log.w(TAG, "Article check failed", it) }
+        }
         if (NotificationPreferences.newVideos(context)) {
             runCatching { checkYoutube(context, prefs) }.onFailure { Log.w(TAG, "YouTube check failed", it) }
         }
@@ -55,6 +59,22 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
                 video.title,
                 "https://www.youtube.com/watch?v=${video.videoId}"
             )
+        }
+    }
+
+    private fun checkArticles(context: Context, prefs: android.content.SharedPreferences) {
+        val posts = get(ARTICLES_URL) { org.json.JSONArray(it.bufferedReader().readText()) }
+        val items = (0 until posts.length()).mapNotNull { posts.optJSONObject(it) }
+            .map { Triple(it.optInt("id"), it.optString("link"), it.optJSONObject("title")?.optString("rendered").orEmpty()) }
+            .filter { it.first > 0 && NotificationPreferences.isArticleUrl(it.second) }
+        val newest = items.firstOrNull() ?: return
+        val lastSeen = prefs.getInt(KEY_LAST_ARTICLE, -1)
+        prefs.edit().putInt(KEY_LAST_ARTICLE, newest.first).apply()
+        if (lastSeen == -1) return // İlk çalıştırma: eski yazılar için bildirim gösterme.
+
+        items.takeWhile { it.first != lastSeen }.take(MAX_VIDEO_NOTIFICATIONS).reversed().forEach { (_, link, title) ->
+            val text = androidx.core.text.HtmlCompat.fromHtml(title, androidx.core.text.HtmlCompat.FROM_HTML_MODE_LEGACY).toString()
+            NotificationDisplay.show(context, "Yeni yazı yayımlandı", text.ifBlank { "Gelecek Bilimde" }, link)
         }
     }
 
@@ -94,6 +114,9 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
         private const val WORK_NAME = "gelecekbilimde-update-check"
         private const val PREFS = "update_check"
         private const val KEY_LAST_VIDEO = "last_video_id"
+        private const val KEY_LAST_ARTICLE = "last_article_id"
+        private const val ARTICLES_URL =
+            "https://gelecekbilimde.net/wp-json/wp/v2/posts?per_page=10&status=publish&_fields=id,link,title"
         private const val KEY_LAST_KICK = "last_kick_stream_id"
         private const val KEY_KICK_INITIALIZED = "kick_initialized"
         private const val KICK_CHANNEL = "gelecekbilimde"

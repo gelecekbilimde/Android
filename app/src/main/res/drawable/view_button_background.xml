@@ -4,8 +4,7 @@
         <layer-list>
             <item>
                 <shape android:shape="rectangle">
-                    <stroke android:width="1dp" android:color="@color/color_border" />
-                    <corners android:bottomLeftRadius="16dp" android:bottomRightRadius="16dp" android:radius="16dp" android:topLeftRadius="16dp" android:topRightRadius="16dp" />
+                    <corners android:bottomLeftRadius="24dp" android:bottomRightRadius="24dp" android:radius="24dp" android:topLeftRadius="24dp" android:topRightRadius="24dp" />
                     <solid android:color="@color/color_primary_click" />
                 </shape>
             </item>
@@ -15,8 +14,7 @@
         <layer-list>
             <item>
                 <shape android:shape="rectangle">
-                    <stroke android:width="1dp" android:color="@color/color_border" />
-                    <corners android:bottomLeftRadius="16dp" android:bottomRightRadius="16dp" android:radius="16dp" android:topLeftRadius="16dp" android:topRightRadius="16dp" />
+                    <corners android:bottomLeftRadius="24dp" android:bottomRightRadius="24dp" android:radius="24dp" android:topLeftRadius="24dp" android:topRightRadius="24dp" />
                     <solid android:color="@color/color_primary_light" />
                 </shape>
             </item>
@@ -27,8 +25,7 @@
         <layer-list>
             <item>
                 <shape android:shape="rectangle">
-                    <stroke android:width="1dp" android:color="@color/color_border" />
-                    <corners android:bottomLeftRadius="16dp" android:bottomRightRadius="16dp" android:radius="16dp" android:topLeftRadius="16dp" android:topRightRadius="16dp" />
+                    <corners android:bottomLeftRadius="24dp" android:bottomRightRadius="24dp" android:radius="24dp" android:topLeftRadius="24dp" android:topRightRadius="24dp" />
                     <solid android:color="@color/color_primary_light" />
                 </shape>
             </item>

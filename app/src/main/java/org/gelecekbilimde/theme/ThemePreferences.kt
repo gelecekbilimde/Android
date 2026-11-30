@@ -41,7 +41,6 @@ object ThemePreferences {
         DynamicColors.applyToActivitiesIfAvailable(
             app,
             DynamicColorsOptions.Builder()
-                .setThemeOverlay(R.style.ThemeOverlay_GelecekBilimde_MaterialYou)
                 .setPrecondition { activity, _ -> useMaterialYou(activity) }
                 .build()
         )

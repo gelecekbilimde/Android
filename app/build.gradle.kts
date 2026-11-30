@@ -55,11 +55,11 @@ android {
     namespace = "org.gelecekbilimde"
     defaultConfig {
         applicationId = "com.teyyihan.gelecekbilimde"
-        minSdk = 21
+        minSdk = 23
         targetSdk = 36
         // Play Console'daki son yayınlanan versionCode'dan büyük olmalı (eski repoda 11 / 2.2.0 idi).
-        versionCode = 19
-        versionName = "2.4.2"
+        versionCode = 20
+        versionName = "2.5.0"
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -183,7 +183,6 @@ dependencies {
     // Sunucusuz bildirim kipi: periyodik YouTube RSS / Kick kontrolü
     "fdroidImplementation"(libs.androidx.work.runtime)
 
-    implementation(project(":smoothbottombar"))
 
     //Video Player
     implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:13.1.0")

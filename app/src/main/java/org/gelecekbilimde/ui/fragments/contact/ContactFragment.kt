@@ -9,6 +9,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.shape.ShapeAppearanceModel
+import org.gelecekbilimde.ui.activitys.browser.InAppBrowserActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import dagger.hilt.android.AndroidEntryPoint
@@ -43,13 +45,17 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
 
         binding.apply {
 
-            verisonTextview.text = getString(R.string.version) + " " +  BuildConfig.VERSION_NAME
+            verisonTextview.text = getString(R.string.version) + " " + BuildConfig.VERSION_NAME
             donationCard.setOnClickListener {
                 showDonationOptions()
             }
-            youtubeCard.setOnClickListener {
-                UrlOpen(YOUTUBE_URL)
-            }
+            volunteerButton.setOnClickListener { InAppBrowserActivity.open(requireContext(), VOLUNTEER_URL) }
+            youtubeCard.setOnClickListener { UrlOpen(YOUTUBE_URL) }
+            kickChip.setOnClickListener { UrlOpen(KICK_URL) }
+            instagramChip.setOnClickListener { UrlOpen(INSTAGRAM_URL) }
+            websiteChip.setOnClickListener { InAppBrowserActivity.open(requireContext(), WEBSITE_URL) }
+            sourceValue.text = getString(R.string.source_code_desc)
+            sourceCard.setOnClickListener { InAppBrowserActivity.open(requireContext(), SOURCE_CODE_URL) }
             notificationCard.setOnClickListener {
                 NotificationPreferences.showDialog(requireActivity() as AppCompatActivity, isOnboarding = false)
             }
@@ -57,7 +63,12 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
             themeCard.setOnClickListener {
                 ThemePreferences.showNightModeDialog(requireActivity()) { updateThemeLabels() }
             }
-            colorsCard.visibility = if (ThemePreferences.isMaterialYouAvailable()) View.VISIBLE else View.GONE
+            if (!ThemePreferences.isMaterialYouAvailable()) {
+                // Material You yok (Android 12 öncesi): "Tema" grubun son öğesi olur.
+                colorsCard.visibility = View.GONE
+                themeCard.shapeAppearanceModel =
+                    ShapeAppearanceModel.builder(requireContext(), 0, R.style.ShapeAppearance_GelecekBilimde_ListBottom).build()
+            }
             colorsCard.setOnClickListener {
                 ThemePreferences.showColorDialog(requireActivity())
             }
