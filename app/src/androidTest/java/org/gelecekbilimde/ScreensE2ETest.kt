@@ -340,8 +340,9 @@ class ScreensE2ETest {
 
     @Test
     fun tema_secimi_acilir() {
-        waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
-        scrollTo(id("theme_card"), "Tema satırı bulunamadı").click()
+        // Tema, renkler ve bildirimler Hakkında'dan Ayarlar'a taşındı.
+        waitFor(id("settings_button"), "Ayarlar (dişli) düğmesi görünmedi").click()
+        scrollTo(id("setting_theme"), "Tema satırı bulunamadı").click()
         waitFor(By.clazz("android.widget.CheckedTextView"), "Tema seçenekleri görünmedi")
         device.pressBack()
         assertAlive()
@@ -349,8 +350,8 @@ class ScreensE2ETest {
 
     @Test
     fun bildirim_tercihleri_acilir() {
-        waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
-        scrollTo(id("notification_card"), "Bildirim tercihleri satırı görünmedi").click()
+        waitFor(id("settings_button"), "Ayarlar (dişli) düğmesi görünmedi").click()
+        scrollTo(id("setting_site_notifications"), "Bildirim tercihleri satırı görünmedi").click()
         waitFor(By.clazz("android.widget.CheckedTextView"), "Bildirim seçenekleri görünmedi")
         device.pressBack()
         assertAlive()
