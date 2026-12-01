@@ -199,11 +199,8 @@ dependencies {
 
     // Firebase / Google Play – yalnızca play sürümünde
     "playImplementation"(platform(libs.firebase.bom))
-    "playImplementation"(libs.firebase.config)
-    "playImplementation"(libs.firebase.analytics)
     "playImplementation"(libs.firebase.messaging)
     "playImplementation"(libs.firebase.crashlytics)
-    "playImplementation"(libs.firebase.inappmessaging)
     "playImplementation"(libs.app.update.ktx)
     // implementation(libs.user.messaging.platform)
 
