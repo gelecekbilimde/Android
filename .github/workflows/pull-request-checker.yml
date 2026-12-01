@@ -96,7 +96,7 @@ jobs:
       - name: Build Play debug APK
         run: ./gradlew assemblePlayDebug --stacktrace
 
-      # Reklam kimliği ve benzeri izleme izinleri istenmez (Firebase Analytics eklese bile kaldırılır).
+      # Gizlilik: reklam kimliği ve benzeri izleme izinleri, kullanım analitiği yok.
       - name: Check Play APK has no advertising ID / ad services / install referrer permissions
         run: |
           APK=$(ls app/build/outputs/apk/play/debug/*.apk | head -n1)
@@ -106,7 +106,9 @@ jobs:
             echo "Play APK reklam kimliği / reklam hizmetleri / yükleme yönlendiricisi izni istiyor" >&2
             exit 1
           fi
-          "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" > play-manifest.txt
-          for key in google_analytics_adid_collection_enabled google_analytics_default_allow_ad_personalization_signals; do
-            grep -A2 "$key" play-manifest.txt | grep -q 'false' || { echo "$key=false eksik" >&2; exit 1; }
-          done
+          # Firebase Analytics ve In-App Messaging (kullanım takibi) Play sürümünde de yok.
+          unzip -o -q "$APK" 'classes*.dex' -d play-dex
+          if grep -l -a -E 'Lcom/google/firebase/analytics/|Lcom/google/android/gms/measurement/|Lcom/google/firebase/inappmessaging/' play-dex/*.dex; then
+            echo "Play APK Firebase Analytics / In-App Messaging içeriyor" >&2
+            exit 1
+          fi
