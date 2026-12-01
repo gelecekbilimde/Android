@@ -133,7 +133,8 @@ object RssParser {
     /** Etiketin metnini okur; iç içe etiketler (ör. XHTML içerik) atlanır. */
     /** "Ayşe Yılmaz, Can Demir" → iki yazar; "yazar@site.org (Ayşe Yılmaz)" → Ayşe Yılmaz; yalnız e-posta atlanır. */
     internal fun rssAuthors(raw: String): List<String> {
-        val text = cleanText(raw)
+        // XML ayrıştırıcı varlıkları zaten çözer; yazar adında HTML olmaz, yalnız boşluklar sadeleştirilir.
+        val text = raw.replace(Regex("\\s+"), " ").trim()
         Regex("^\\S+@\\S+\\s*\\((.+)\\)$").find(text)?.let { return listOf(it.groupValues[1].trim()) }
         return text.split(',', ';').map { it.trim() }
             .filter { it.isNotEmpty() && !it.contains('@') && it.length < 120 }
