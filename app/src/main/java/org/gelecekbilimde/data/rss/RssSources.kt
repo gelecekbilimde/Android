@@ -79,6 +79,25 @@ object RssSources {
     /** Sabit kaynaklar ve seçilen DergiPark dergileri. */
     fun all(context: Context): List<RssSource> = ALL + DergiPark.sources(context)
 
+    /**
+     * Görsel adresi göreliyse (ör. Bilim Genç: "/sites/default/files/x.jpg") yazının adresine göre tam
+     * adrese çevirir; "//alan/yol" ve http adresleri https olur. Çözülemezse null.
+     */
+    fun absoluteUrl(url: String?, base: String): String? {
+        val text = url?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val absolute = when {
+            text.startsWith("http://") || text.startsWith("https://") -> text
+            text.startsWith("//") -> "https:$text"
+            else -> runCatching { java.net.URI(base.trim()).resolve(text.replace(" ", "%20")).toString() }.getOrNull()
+        } ?: return null
+        // Android düz HTTP görsellerini yüklemez; kaynaklar görselleri https ile de sunuyor.
+        return when {
+            absolute.startsWith("https://") -> absolute
+            absolute.startsWith("http://") -> "https://" + absolute.removePrefix("http://")
+            else -> null
+        }
+    }
+
     private val TURKISH_LETTERS = Regex("[çğıöşüÇĞİÖŞÜ]")
 
     fun detectLanguage(text: String): String = if (TURKISH_LETTERS.containsMatchIn(text)) "tr" else "en"

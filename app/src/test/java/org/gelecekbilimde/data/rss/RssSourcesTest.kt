@@ -87,6 +87,18 @@ class RssSourcesTest {
     }
 
     @Test
+    fun goreli_gorsel_adresi_yazinin_adresine_gore_cozulur() {
+        assertEquals(
+            "https://bilimgenc.tubitak.gov.tr/sites/default/files/uranus.jpg",
+            RssSources.absoluteUrl("/sites/default/files/uranus.jpg", "http://bilimgenc.tubitak.gov.tr/makale/aralik-2026da-gokyuzu")
+        )
+        assertEquals("https://cdn.ornek.org/a.png", RssSources.absoluteUrl("//cdn.ornek.org/a.png", "https://ornek.org/yazi"))
+        assertEquals("https://ornek.org/a.png", RssSources.absoluteUrl("https://ornek.org/a.png", "https://baska.org/"))
+        assertEquals("https://ornek.org/b.jpg", RssSources.absoluteUrl("http://ornek.org/b.jpg", "https://ornek.org/"))
+        assertEquals(null, RssSources.absoluteUrl("  ", "https://ornek.org/"))
+    }
+
+    @Test
     fun arxiv_alanlari_konuya_esler() {
         assertEquals(RssCategory.SPACE, RssSources.arxivCategory("astro-ph.GA"))
         assertEquals(RssCategory.PHYSICS, RssSources.arxivCategory("quant-ph"))

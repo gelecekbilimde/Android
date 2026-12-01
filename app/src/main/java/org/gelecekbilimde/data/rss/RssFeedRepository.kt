@@ -133,7 +133,7 @@ object RssItems {
             listOf(entry.title, summary.orEmpty(), entry.categories.joinToString(" ")).joinToString(" "),
             RssCategory.of(source.defaultCategory)
         )
-        val image = entry.imageUrl ?: entry.videoId?.let { "https://i.ytimg.com/vi/$it/hqdefault.jpg" }
+        val image = RssSources.absoluteUrl(entry.imageUrl, entry.link) ?: entry.videoId?.let { "https://i.ytimg.com/vi/$it/hqdefault.jpg" }
         return FeedItem(
             id = entry.link,
             type = source.type,
