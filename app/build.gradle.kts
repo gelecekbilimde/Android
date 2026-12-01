@@ -186,6 +186,8 @@ dependencies {
     // Retrofit
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
+    // Yedekleme JsonParser.parseString kullanıyor (Gson 2.8.6+); sürüm açıkça belirlenir.
+    implementation(libs.gson)
     implementation(libs.logging.interceptor)
 
     // Navigation
