@@ -8,8 +8,8 @@ License: GPL-3.0-or-later
 AuthorName: Gelecek Bilimde
 AuthorEmail: info@gelecekbilimde.net
 WebSite: https://www.gelecekbilimde.net
-SourceCode: https://github.com/gelecekbilimde/android-new
-IssueTracker: https://github.com/gelecekbilimde/android-new/issues
+SourceCode: https://github.com/gelecekbilimde/Android
+IssueTracker: https://github.com/gelecekbilimde/Android/issues
 Donate: https://www.patreon.com/cw/gelecekbilimde
 
 AutoName: Gelecek Bilimde
@@ -19,7 +19,7 @@ AntiFeatures:
     tr: Videolar YouTube'dan oynatılır, makale ve video listeleri YouTube Data API ile alınır.
 
 RepoType: git
-Repo: https://github.com/gelecekbilimde/android-new.git
+Repo: https://github.com/gelecekbilimde/Android.git
 
 Builds:
   - versionName: 2.3.0-fdroid
