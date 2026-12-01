@@ -2,10 +2,10 @@
 
 <p align="center">
   <a href="https://play.google.com/store/apps/details?id=com.teyyihan.gelecekbilimde"><img alt="Google Play'den alın" src="https://play.google.com/intl/en_us/badges/static/images/badges/tr_badge_web_generic.png" height="73" align="middle"></a>
-  <a href="https://gelecekbilimde.github.io/android-new/"><img alt="F-Droid deposundan edinin" src="https://f-droid.org/badge/get-it-on-tr.png" height="83" align="middle"></a>
+  <a href="https://gelecekbilimde.github.io/Android/"><img alt="F-Droid deposundan edinin" src="https://f-droid.org/badge/get-it-on-tr.png" height="83" align="middle"></a>
 </p>
 
-<p align="center"><small>F-Droid sürümü Google servisleri olmadan çalışır ve kendi F-Droid depomuzdan dağıtılır: <code>https://gelecekbilimde.github.io/android-new/fdroid/repo</code></small></p>
+<p align="center"><small>F-Droid sürümü Google servisleri olmadan çalışır ve kendi F-Droid depomuzdan dağıtılır: <code>https://gelecekbilimde.github.io/Android/fdroid/repo</code></small></p>
 
 
 Gelecek Bilimde'nin Android uygulaması. Makaleleri gelecekbilimde.net'in WordPress API'sinden, videoları YouTube Data API'den çeker; yeni içerik bildirimleri Google Play sürümünde Firebase Cloud Messaging ile gelir. F-Droid sürümü Google servisleri kullanmaz: sunucu yokken yeni video ve Kick canlı yayınlarını kendisi kontrol eder, sunucu tanımlıysa UnifiedPush (Sunup, ntfy, NextPush) kullanır.
@@ -66,8 +66,10 @@ Ortak kod `app/src/main`, sürüme özel kod `app/src/play` ve `app/src/fdroid` 
 
 ## Kendi F-Droid depomuz
 
-F-Droid.org'a kabul beklenmeden uygulama kendi depomuzdan dağıtılır: `https://gelecekbilimde.github.io/android-new/fdroid/repo`
-(bilgi sayfası: `https://gelecekbilimde.github.io/android-new/`).
+F-Droid.org'a kabul beklenmeden uygulama kendi depomuzdan dağıtılır: `https://gelecekbilimde.github.io/Android/fdroid/repo`
+(bilgi sayfası: `https://gelecekbilimde.github.io/Android/`).
+
+Depo daha önce `android-new` adını taşıyordu. Eski adres (`https://gelecekbilimde.github.io/android-new/fdroid/repo`), [gelecekbilimde/android-new](https://github.com/gelecekbilimde/android-new) deposunda 5 dakikada bir güncellenen bir ayna olarak çalışmaya devam ediyor; depoyu eski adresle eklemiş olanlar güncelleme almayı sürdürür.
 
 - `.github/workflows/fdroid-repo.yml`: `v*` tag'i atıldığında (ör. `v2.3.0`) fdroid sürümünü derler, imzalar, [fdroidserver](https://f-droid.org/docs/Setup_an_F-Droid_App_Repo/) ile depoyu üretir ve GitHub Pages'te yayınlar. Önceki sürümlerin APK'ları korunur.
 - Pull request'lerde aynı işlem geçici bir anahtarla denenir, yayınlanmaz.

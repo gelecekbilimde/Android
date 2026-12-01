@@ -89,6 +89,12 @@ repo_description: >-
   Gelecek Bilimde'nin resmi F-Droid deposu. Google servisleri olmadan çalışan
   Gelecek Bilimde uygulaması: makaleler, videolar, Bilim Akışı ve yeni video / canlı yayın bildirimleri.
 archive_older: 0
+# Depo android-new'den Android'e taşındı; eski adres gelecekbilimde/android-new deposunda ayna olarak
+# yayımlanıyor. İstemciler iki adresi de bilir, biri erişilemezse diğerini kullanır.
+# fdroid, ayna adreslerinin /repo olmadan, "fdroid" ile bitmesini istiyor.
+mirrors:
+  - ${REPO_URL%/repo}
+  - ${MIRROR_URL:-https://gelecekbilimde.github.io/android-new/fdroid}
 keystore: ${KEYSTORE}
 repo_keyalias: ${KEY_ALIAS}
 keystorepass: ${KEYSTORE_PASSWORD}
