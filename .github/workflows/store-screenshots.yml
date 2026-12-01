@@ -55,7 +55,11 @@ jobs:
             adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false
             adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 -e mobile hide
             adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
-            ./gradlew connectedFdroidDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.gelecekbilimde.screenshots.StoreScreenshots -Pandroid.testInstrumentationRunnerArguments.screenshots=true --stacktrace || true
+            adb install -r app/build/outputs/apk/fdroid/debug/*.apk
+            adb install -r app/build/outputs/apk/androidTest/fdroid/debug/*.apk
+            # Gradle'ın connected görevi testten sonra uygulamayı kaldırıp görüntüleri siler; bu yüzden doğrudan am instrument.
+            adb shell am instrument -w -r -e class org.gelecekbilimde.screenshots.StoreScreenshots -e screenshots true com.gelecekbilimde.test.test/androidx.test.runner.AndroidJUnitRunner | tail -n 40 || true
+            adb logcat -d -s StoreScreenshots | tail -n 60 || true
             mkdir -p screenshots
             adb pull /sdcard/Android/data/com.gelecekbilimde.test/files/screenshots/. screenshots/ || true
             ls -la screenshots
