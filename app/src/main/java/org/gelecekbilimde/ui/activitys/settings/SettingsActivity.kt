@@ -55,7 +55,7 @@ class SettingsActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), 0, dp(20), dp(32))
         }
-        val back = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+        val back = MaterialButton(this, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
             text = getString(R.string.settings_back)
             textSize = 16f
             setOnClickListener { finish() }
