@@ -4,12 +4,16 @@ Gelecek Bilimde'nin resmi uygulaması.
 • <b>Sesli dinleme:</b> yazıları telefonunun metin okuma motoruyla, arka planda ve kilit ekranından kontrol ederek podcast gibi dinle.
 • <b>Videolar:</b> Gelecek Bilimde YouTube videoları; küçük pencerede (PiP) ve yalnızca ses kipinde izleme
 • <b>Podcast:</b> tüm bölümler, bölüm notları, oynatma hızı ve uyku zamanlayıcısı; arka planda çalan oynatıcı
-• <b>Bilim Akışı:</b> Türkçe ve uluslararası kaynaklardan bilim haberleri, makaleler, yayınlar ve etkinlikler
-• <b>Bildirimler:</b> sitemizde yeni yazı, yeni YouTube videosu ve YouTube/Kick canlı yayınları
+• <b>Bilim Akışı:</b> Türkçe ve uluslararası 40'tan fazla kaynaktan bilim haberleri, makaleler ve bilimsel yayınlar: arXiv, Nature, bioRxiv, medRxiv, DergiPark dergileri, Bilim ve Teknik, Evrim Ağacı, NASA, ESA ve daha fazlası. Kaynakları, DergiPark dergilerini ve arXiv alanlarını sen seç.
+• <b>Okuma ve indirme:</b> yazılar uygulamanın içinde açılır; arXiv, bioRxiv ve medRxiv yayınlarını indirip çevrim dışı oku.
+• <b>Sana göre:</b> açtıklarından, indirdiklerinden ve "Daha fazla / Daha az böyle" tepkilerinden öğrenen kişisel akış. Hesap ve sunucu yok; her şey telefonunda kalır.
+• <b>Zotero:</b> Zotero kitaplığını (.bib / .ris) içe aktar, yayınları Zotero'ya gönder.
+• <b>Bildirimler:</b> sitemizde yeni yazı, yeni YouTube videosu ve YouTube/Kick canlı yayınları; seçtiğin kaynaklarda yeni bilimsel yayınlar
 • <b>Kaydedilenler:</b> yazıları ve videoları sonra okumak/izlemek için kaydet
-• Material 3 tasarım; açık ve koyu tema, Material You renkleri
+• <b>Ayarlar:</b> tema, renkler, akış ve bildirim ayarları; ayarlarını ve kaydettiklerini yedekle, başka telefona geri yükle
+• Material 3 tasarım; GB yeşili ve mavisi, açık ve koyu tema, Material You renkleri
 
 <b>Bildirimler (F-Droid sürümü)</b>
-Bu sürüm Google servisleri kullanmaz. Telefonunda bir UnifiedPush uygulaması (ör. ntfy) varsa, bildirimler anında gelir. Yoksa uygulama, bildirimleri açtığında yeni yazıları, videoları ve canlı yayınları yaklaşık 15 dakikada bir kendisi kontrol eder; ek bir uygulamaya gerek kalmaz. Bilim Akışı doğrudan kaynakların herkese açık RSS akışlarından gelir.
+Bu sürüm Google servisleri kullanmaz. Telefonunda bir UnifiedPush uygulaması (ör. ntfy) varsa, bildirimler anında gelir. Yoksa uygulama, bildirimleri açtığında yeni yazıları, videoları ve canlı yayınları yaklaşık 15 dakikada bir kendisi kontrol eder; ek bir uygulamaya gerek kalmaz. Bilim Akışı ve yeni yayın bildirimleri doğrudan kaynakların herkese açık akışlarından gelir.
 
 Uygulama özgür ve açık kaynaktır (GPL-3.0). İnternet sitemiz: gelecekbilimde.net
