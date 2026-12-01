@@ -1,13 +1,19 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older that API 31
-   See https://developer.android.com/about/versions/12/backup-restore
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android'in otomatik yedeklemesi (Android 11 ve öncesi): ayarlar, kişisel akış modeli ve Kaydedilenler.
+  Telefon değişince ya da uygulama yeniden kurulunca kendiliğinden geri gelir. Yalnızca listelenenler
+  yedeklenir: indirilen PDF'ler, hata günlüğü, bildirim jetonu ve iş kuyrukları yedeğe girmez.
+  Aynı liste data_extraction_rules.xml'de (Android 12+) de var.
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+        <include domain="sharedpref" path="feed.xml" />
+        <include domain="sharedpref" path="arxiv.xml" />
+        <include domain="sharedpref" path="dergipark.xml" />
+        <include domain="sharedpref" path="gorunum.xml" />
+        <include domain="sharedpref" path="okuma_ayarlari.xml" />
+        <include domain="sharedpref" path="notification_preferences.xml" />
+        <include domain="file" path="interest_model.json" />
+        <include domain="database" path="local_database" />
+        <include domain="database" path="local_database-wal" />
+        <include domain="database" path="local_database-shm" />
 </full-backup-content>

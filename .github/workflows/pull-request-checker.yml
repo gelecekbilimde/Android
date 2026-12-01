@@ -95,3 +95,21 @@ jobs:
 
       - name: Build Play debug APK
         run: ./gradlew assemblePlayDebug --stacktrace
+
+      # Gizlilik: reklam kimliği ve benzeri izleme izinleri, kullanım analitiği yok.
+      - name: Check Play APK has no advertising ID / ad services / install referrer permissions
+        run: |
+          APK=$(ls app/build/outputs/apk/play/debug/*.apk | head -n1)
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n1)
+          "$AAPT2" dump permissions "$APK" | tee play-permissions.txt
+          if grep -E 'permission\.AD_ID|ACCESS_ADSERVICES|BIND_GET_INSTALL_REFERRER_SERVICE' play-permissions.txt; then
+            echo "Play APK reklam kimliği / reklam hizmetleri / yükleme yönlendiricisi izni istiyor" >&2
+            exit 1
+          fi
+          # İzleyici yok (Exodus Privacy ölçütü): Firebase Analytics, In-App Messaging, Crashlytics.
+          unzip -o -q "$APK" 'classes*.dex' -d play-dex
+          # (analytics/connector yalnızca arayüz; Crashlytics ve FCM getiriyor, veri toplamaz.)
+          if grep -l -a -E 'Lcom/google/firebase/analytics/FirebaseAnalytics;|Lcom/google/android/gms/measurement/internal/|Lcom/google/firebase/inappmessaging/|Lcom/google/firebase/crashlytics/' play-dex/*.dex; then
+            echo "Play APK izleyici içeriyor (Firebase Analytics / In-App Messaging / Crashlytics)" >&2
+            exit 1
+          fi

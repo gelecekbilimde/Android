@@ -1,19 +1,33 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android'in otomatik yedeklemesi (Android 12+): ayarlar, kişisel akış modeli ve Kaydedilenler.
+  Bulut yedeği kullanıcının kendi Google hesabındadır ve ekran kilidi varsa uçtan uca şifrelenir;
+  telefondan telefona aktarımda da aynı veriler taşınır. Yalnızca listelenenler yedeklenir: indirilen
+  PDF'ler, hata günlüğü, bildirim jetonu ve iş kuyrukları yedeğe girmez. Liste backup_rules.xml ile aynı.
 -->
 <data-extraction-rules>
-    <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+            <include domain="sharedpref" path="feed.xml" />
+            <include domain="sharedpref" path="arxiv.xml" />
+            <include domain="sharedpref" path="dergipark.xml" />
+            <include domain="sharedpref" path="gorunum.xml" />
+            <include domain="sharedpref" path="okuma_ayarlari.xml" />
+            <include domain="sharedpref" path="notification_preferences.xml" />
+            <include domain="file" path="interest_model.json" />
+            <include domain="database" path="local_database" />
+            <include domain="database" path="local_database-wal" />
+            <include domain="database" path="local_database-shm" />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+            <include domain="sharedpref" path="feed.xml" />
+            <include domain="sharedpref" path="arxiv.xml" />
+            <include domain="sharedpref" path="dergipark.xml" />
+            <include domain="sharedpref" path="gorunum.xml" />
+            <include domain="sharedpref" path="okuma_ayarlari.xml" />
+            <include domain="sharedpref" path="notification_preferences.xml" />
+            <include domain="file" path="interest_model.json" />
+            <include domain="database" path="local_database" />
+            <include domain="database" path="local_database-wal" />
+            <include domain="database" path="local_database-shm" />
     </device-transfer>
-    -->
 </data-extraction-rules>

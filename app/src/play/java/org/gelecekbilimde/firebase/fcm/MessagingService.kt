@@ -4,7 +4,6 @@ import android.util.Log
 import androidx.annotation.Keep
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
-import org.gelecekbilimde.firebase.analytics.Analytics
 import org.gelecekbilimde.notification.NotificationDisplay
 import org.gelecekbilimde.notification.NotificationPreferences
 
@@ -19,7 +18,6 @@ class MessagingService : FirebaseMessagingService() {
         val body = notification.body
         if (title.isNullOrEmpty() || body.isNullOrEmpty()) return
 
-        Analytics(this).sendEventAnalytics("push_notification", "push_notification_received")
         NotificationDisplay.show(this, title, body, remoteMessage.data["url"])
     }
 
