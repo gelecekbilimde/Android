@@ -215,6 +215,10 @@ class ScreensE2ETest {
         scrollTo(id("setting_paper_notify"), "Ayarlar'da yeni yayın bildirimleri yok")
         scrollTo(id("setting_backup"), "Ayarlar'da Yedekle yok")
         scrollTo(id("setting_restore"), "Ayarlar'da Geri yükle yok")
+        // Hata günlüğü: kayıt yokken açıklama penceresi açılır.
+        scrollTo(id("setting_crash_log"), "Ayarlar'da Hata günlüğü yok").click()
+        waitFor(By.textContains("hiçbir şey kendiliğinden gönderilmez"), "Hata günlüğü penceresi açılmadı")
+        waitFor(By.text("Tamam"), "Hata günlüğü penceresinde Tamam yok").click()
         scrollTo(id("setting_about"), "Ayarlar'da Uygulama hakkında yok")
         device.pressBack()
         waitFor(id("about_button"), "Ayarlar'dan ana ekrana dönülemedi")

@@ -182,6 +182,12 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         section("Uygulama")
+        val crashes = org.gelecekbilimde.data.crash.CrashLog.read(this)
+        row(
+            R.id.setting_crash_log, "Hata günlüğü",
+            if (crashes.isEmpty()) "Kayıt yok. Uygulama çökerse ayrıntılar yalnızca bu cihazda saklanır; hiçbir şey kendiliğinden gönderilmez."
+            else "${crashes.size} çökme kaydı. Görüp istersen bize gönderebilirsin."
+        ) { showCrashLog() }
         row(R.id.setting_about, "Uygulama hakkında", "Sürüm, geliştiriciler, kaynak kodu") {
             AppInfoSheet().show(supportFragmentManager, "app_info")
         }
@@ -418,6 +424,48 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    /** Hata günlüğü: kayıtlar gösterilir; paylaşmak kullanıcının seçimidir. */
+    private fun showCrashLog() {
+        val crashes = org.gelecekbilimde.data.crash.CrashLog.read(this)
+        if (crashes.isEmpty()) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Hata günlüğü")
+                .setMessage("Kayıt yok. Uygulama çökerse hatanın türü ve kod satırları yalnızca bu cihazda saklanır; kişisel bilgi yazılmaz ve hiçbir şey kendiliğinden gönderilmez.")
+                .setPositiveButton("Tamam", null)
+                .show()
+            return
+        }
+        val text = crashes.joinToString("\n\n----------\n\n")
+        val view = android.widget.ScrollView(this).apply {
+            setPadding(dp(24), dp(8), dp(24), 0)
+            addView(TextView(context).apply {
+                this.text = text
+                textSize = 12f
+                typeface = android.graphics.Typeface.MONOSPACE
+                setTextIsSelectable(true)
+                id = R.id.crash_log_text
+            })
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Hata günlüğü")
+            .setView(view)
+            .setPositiveButton("Gönder") { _, _ ->
+                val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf("info@gelecekbilimde.net"))
+                    putExtra(android.content.Intent.EXTRA_SUBJECT, "Gelecek Bilimde Android hata günlüğü")
+                    putExtra(android.content.Intent.EXTRA_TEXT, text)
+                }
+                startActivity(android.content.Intent.createChooser(send, "Hata günlüğünü gönder"))
+            }
+            .setNeutralButton("Sil") { _, _ ->
+                org.gelecekbilimde.data.crash.CrashLog.clear(this)
+                render()
+            }
+            .setNegativeButton("Kapat", null)
+            .show()
+    }
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
 

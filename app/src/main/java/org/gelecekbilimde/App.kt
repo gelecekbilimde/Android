@@ -18,6 +18,8 @@ class App: Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Çökmeler yalnızca cihazda kaydedilir (Ayarlar > Hata günlüğü); hiçbir şey gönderilmez.
+        org.gelecekbilimde.data.crash.CrashLog.install(this)
         // Uygulama, cihaz dili ne olursa olsun Türkçe gösterilir (kütüphane ve sistem metinleri dahil).
         if (AppCompatDelegate.getApplicationLocales().toLanguageTags() != "tr") {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("tr"))
