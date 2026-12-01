@@ -108,7 +108,8 @@ jobs:
           fi
           # Firebase Analytics ve In-App Messaging (kullanım takibi) Play sürümünde de yok.
           unzip -o -q "$APK" 'classes*.dex' -d play-dex
-          if grep -l -a -E 'Lcom/google/firebase/analytics/|Lcom/google/android/gms/measurement/|Lcom/google/firebase/inappmessaging/' play-dex/*.dex; then
+          # (analytics/connector yalnızca arayüz; Crashlytics ve FCM getiriyor, veri toplamaz.)
+          if grep -l -a -E 'Lcom/google/firebase/analytics/FirebaseAnalytics;|Lcom/google/android/gms/measurement/internal/|Lcom/google/firebase/inappmessaging/' play-dex/*.dex; then
             echo "Play APK Firebase Analytics / In-App Messaging içeriyor" >&2
             exit 1
           fi
