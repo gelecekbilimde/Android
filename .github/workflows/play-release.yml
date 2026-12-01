@@ -1,7 +1,11 @@
 name: Google Play
 
-# Google Play için imzalı App Bundle (.aab) üretir.
-#  - "v*" tag'i veya elle çalıştırma → .aab'yi derler, iş akışı çıktısı ve GitHub sürümüne ekler.
+# Google Play için imzalı App Bundle (.aab) ve doğrudan kurulabilen Play APK'sı üretir.
+#  - "v*" tag'i veya elle çalıştırma → .aab ve .apk'yı derler, iş akışı çıktısı ve GitHub sürümüne ekler.
+#    Elle çalıştırırken "release_tag" verilirse o etiketin kodu derlenir ve o sürüme eklenir
+#    (ör. daha önce çıkmış bir sürüme APK eklemek için).
+#  - Play APK'sı yükleme anahtarıyla imzalıdır; Play Store'dan kurulan uygulamanın üstüne kurulamaz
+#    (Play kendi anahtarıyla imzalar). Play Store'suz cihazlar ve deneme içindir.
 #  - Pull request → geçici anahtar ve sahte google-services.json ile yalnızca derleme denemesi.
 #
 # Yükleme anahtarı: F-Droid anahtarı (FDROID_KEYSTORE_BASE64 / FDROID_KEYSTORE_PASSWORD) Play'de
@@ -18,6 +22,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Derlenip eklenecek sürüm etiketi (ör. v3.3.0); boşsa seçilen dal"
+        required: false
+        default: ""
   pull_request:
     paths:
       - '.github/workflows/play-release.yml'
@@ -42,6 +51,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -109,19 +120,21 @@ jobs:
           JSON
           fi
 
-      - name: Build signed Play bundle
+      - name: Build signed Play bundle and APK
         env:
           RELEASE_STORE_FILE: ${{ env.KEYSTORE }}
           RELEASE_STORE_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ env.KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
         run: |
-          ./gradlew bundlePlayRelease --stacktrace
+          ./gradlew bundlePlayRelease assemblePlayRelease --stacktrace
           AAB="$(ls app/build/outputs/bundle/playRelease/*.aab | head -n1)"
+          APK="$(ls app/build/outputs/apk/play/release/*.apk | head -n1)"
           VERSION="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -n1)"
           cp "$AAB" "out/gelecekbilimde-${VERSION}-play.aab"
+          cp "$APK" "out/gelecekbilimde-${VERSION}-play.apk"
           ls -la out
-          echo "- Paket: \`gelecekbilimde-${VERSION}-play.aab\` (iş akışı çıktısı: **google-play**)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Paket: \`gelecekbilimde-${VERSION}-play.aab\` ve \`gelecekbilimde-${VERSION}-play.apk\` (iş akışı çıktısı: **google-play**)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -131,7 +144,8 @@ jobs:
           retention-days: 30
 
       - name: Attach to GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${GITHUB_REF_NAME}" out/*.aab --clobber || echo "::warning::Sürüme eklenemedi (sürüm henüz yok olabilir)."
+          TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: gh release upload "$TAG" out/*.aab out/*.apk --clobber -R "$GITHUB_REPOSITORY" || echo "::warning::Sürüme eklenemedi (sürüm henüz yok olabilir)."
