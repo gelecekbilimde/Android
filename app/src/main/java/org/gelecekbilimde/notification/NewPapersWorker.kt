@@ -8,6 +8,8 @@ import androidx.core.app.NotificationCompat
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -46,7 +48,11 @@ class NewPapersWorker(context: Context, params: WorkerParameters) : CoroutineWor
         // Görüldü listesi konu süzgecinden önce güncellenir; konu sonradan değişirse eski yayınlar bildirilmez.
         val fresh = newItems(context, items)
             .filter { it.notice == null && (wantedTopics.isEmpty() || it.category in wantedTopics) }
-        if (fresh.isNotEmpty()) show(context, fresh)
+        if (fresh.isNotEmpty()) {
+            // Kişisel akış modeli varsa en uygun yayın başa alınır ("Günün yayınları").
+            val ranked = runCatching { org.gelecekbilimde.data.interest.InterestModel(context).rank(fresh) { null } }.getOrDefault(emptyList())
+            show(context, fresh, ranked)
+        }
         Result.success()
     }
 
@@ -60,8 +66,20 @@ class NewPapersWorker(context: Context, params: WorkerParameters) : CoroutineWor
     }
 
     companion object {
+        /** Ayrı bildirim kanalı: kullanıcı yeni yayın bildirimlerini telefon ayarlarından ayrıca yönetebilir. */
+        fun createChannel(context: Context) {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                manager.createNotificationChannel(
+                    android.app.NotificationChannel(CHANNEL_ID, "Yeni bilimsel yayınlar", NotificationManager.IMPORTANCE_DEFAULT)
+                        .apply { description = "Seçtiğin kaynak ve konulardaki yeni yayınlar; günün yayınları özeti" }
+                )
+            }
+        }
+
         private const val WORK_NAME = "new-papers"
-        private const val CHANNEL_ID = "1"
+        private const val SEED_WORK_NAME = "new-papers-seed"
+        private const val CHANNEL_ID = "new-papers"
         private const val NOTIFICATION_ID = 4107
         private const val MAX_SEEN = 1000
 
@@ -76,6 +94,12 @@ class NewPapersWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .build()
             manager.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
+            // Açılır açılmaz bir denetim: mevcut yayınlar "görüldü" sayılır, böylece ilk düzenli denetim
+            // (6 saat içinde) yeni çıkanları bildirebilir. Görüldü listesi zaten varsa yeni yayınları bildirir.
+            val now = OneTimeWorkRequestBuilder<NewPapersWorker>()
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .build()
+            manager.enqueueUniqueWork(SEED_WORK_NAME, ExistingWorkPolicy.KEEP, now)
         }
 
         /** Daha önce görülmemiş yayınlar. İlk çağrıda (liste boşken) hepsini görüldü sayar ve boş döner. */
@@ -90,28 +114,20 @@ class NewPapersWorker(context: Context, params: WorkerParameters) : CoroutineWor
             return fresh
         }
 
-        fun show(context: Context, items: List<FeedItem>) {
-            NotificationDisplay.createChannel(context)
-            val single = items.singleOrNull()
-            val intent = if (single != null) {
-                FeedItemActivity.intent(context, single)
-            } else {
-                Intent(context, MainActivity::class.java).putExtra("open_feed", true)
-            }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        fun show(context: Context, items: List<FeedItem>, ranked: List<FeedItem> = emptyList()) {
+            createChannel(context)
+            val digest = PaperDigest.build(items, ranked)
+            val intent = (digest.open?.let { FeedItemActivity.intent(context, it) }
+                ?: Intent(context, MainActivity::class.java).putExtra("open_feed", true))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             val pending = PendingIntent.getActivity(
                 context, NOTIFICATION_ID, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
-            val title = if (single != null) {
-                listOfNotNull(single.sourceName, single.tags?.firstOrNull() ?: single.categoryLabel).joinToString(" · ")
-            } else {
-                "${items.size} yeni bilimsel yayın"
-            }
-            val body = if (single != null) single.title else items.take(6).joinToString("\n") { "• ${it.sourceName}: ${it.title}" }
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.icon)
-                .setContentTitle(title)
-                .setContentText(items.first().title)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setContentTitle(digest.title)
+                .setContentText(digest.text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(digest.bigText))
                 .setAutoCancel(true)
                 .setContentIntent(pending)
                 .build()
