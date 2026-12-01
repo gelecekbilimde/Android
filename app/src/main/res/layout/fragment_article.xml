@@ -63,7 +63,8 @@
         android:singleLine="true"
         android:imeOptions="actionSearch"
         android:paddingRight="8dp"
-        android:textColorHint="@color/color_primary"
+        android:textColor="@color/color_primary_dark"
+        android:textColorHint="@color/text_secondary"
         android:textSize="16sp" />
 
     <RelativeLayout
@@ -85,7 +86,7 @@
             android:layout_alignParentTop="true"
             android:padding="6dp"
             app:srcCompat="@drawable/baseline_search_white_24dp"
-            app:tint="@color/color_primary" />
+            app:tint="@color/on_primary_light" />
 
     </RelativeLayout>
 

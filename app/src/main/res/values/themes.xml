@@ -67,5 +67,7 @@
     <style name="Widget.GelecekBilimde.BottomNavigation" parent="Widget.Material3Expressive.BottomNavigationView">
         <item name="backgroundTint">?attr/colorSurfaceContainer</item>
         <item name="labelVisibilityMode">labeled</item>
+        <!-- Sekme adları GB yeşili -->
+        <item name="itemTextColor">@color/color_primary</item>
     </style>
 </resources>

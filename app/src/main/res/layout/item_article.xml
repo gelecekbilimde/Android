@@ -133,7 +133,7 @@
                 android:padding="8dp"
                 android:scaleType="centerCrop"
                 app:srcCompat="@drawable/baseline_bookmarks_white_24dp"
-                app:tint="@color/on_primary" />
+                app:tint="@color/color_primary" />
 
         </RelativeLayout>
 

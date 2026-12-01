@@ -24,7 +24,7 @@
             android:paddingRight="8dp"
             android:text="@string/category"
             android:textAllCaps="false"
-            android:textColor="@color/color_primary" />
+            android:textColor="@color/color_primary_dark" />
 
         <TextView
             android:id="@+id/category_count"
@@ -39,7 +39,7 @@
             android:paddingRight="8dp"
             android:text="0000"
             android:textAllCaps="false"
-            android:textColor="@color/on_primary" />
+            android:textColor="?attr/colorOnSecondary" />
 
     </LinearLayout>
 
