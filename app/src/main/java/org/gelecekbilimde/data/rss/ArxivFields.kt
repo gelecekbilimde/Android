@@ -8,7 +8,7 @@ object ArxivFields {
     data class Field(val code: String, val label: String)
 
     val ALL = listOf(
-        Field("astro-ph.GA", "Gökadalar"),
+        Field("astro-ph.GA", "Gök adaları"),
         Field("astro-ph.CO", "Kozmoloji"),
         Field("astro-ph.EP", "Gezegenler ve ötegezegenler"),
         Field("astro-ph.SR", "Güneş ve yıldızlar"),

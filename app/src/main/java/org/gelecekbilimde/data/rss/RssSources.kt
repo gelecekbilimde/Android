@@ -143,7 +143,7 @@ object RssSources {
 /** Backend'deki FeedCategory / FeedCategorizer ile aynı konular ve anahtar kelimeler. */
 enum class RssCategory(val label: String, val keywords: List<String>) {
     SPACE("Uzay ve Astronomi", listOf(
-        "uzay", "astronom", "gezegen", "galaksi", "gökada", "yıldız", "kara delik", "karadelik", "mars", "güneş sistemi",
+        "uzay", "astronom", "gezegen", "galaksi", "gök ada", "gökada", "yıldız", "kara delik", "karadelik", "mars", "güneş sistemi",
         "teleskop", "nasa", "roket", "uydu", "kozmik", "evren", "astronot", "ay yüzeyi", "kuyruklu yıldız",
         "space", "planet", "galax", "black hole", "telescope", "rocket", "satellite", "cosmic", "cosmolog",
         "universe", "asteroid", "comet", "exoplanet", "moon", "lunar", "orbit", "stellar", "supernova",
