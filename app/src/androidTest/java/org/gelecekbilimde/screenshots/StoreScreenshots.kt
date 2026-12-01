@@ -44,8 +44,14 @@ class StoreScreenshots {
         // Makaleler ve yazı okuyucu
         step("makaleler") {
             tab("articleFragment")
-            device.wait(Until.hasObject(By.res(Pattern.compile(".*:id/article_list")).hasChild(By.clickable(true))), NETWORK)
-            settle(4_000)
+            // Site yavaş yanıt verebilir: yazılar gelene kadar birkaç kez bekle, gerekirse sekmeyi yeniden aç.
+            var loaded = false
+            var tries = 0
+            while (!loaded && tries++ < 3) {
+                loaded = device.wait(Until.hasObject(By.res(Pattern.compile(".*:id/article_list")).hasChild(By.clickable(true))), NETWORK)
+                if (!loaded) { tab("feedFragment"); tab("articleFragment") }
+            }
+            settle(5_000)
             shot()
         }
         step("yazi") {
@@ -100,12 +106,7 @@ class StoreScreenshots {
             device.wait(Until.hasObject(By.res(Pattern.compile(".*:id/article_list")).hasChild(By.clickable(true))), NETWORK)
             settle(4_000)
             shot()
-            val list = wait(id("article_list"))
-            (list.children.firstOrNull { it.isClickable } ?: list.children.first()).click()
-            wait(id("description_card"), NETWORK)
-            settle(8_000)
-            shot()
-            backToMain()
+            // Video sayfası emülatörde oynatıcıyı çizemiyor (siyah); mağaza için yalnızca liste.
         }
 
         // Podcast
@@ -118,7 +119,11 @@ class StoreScreenshots {
             wait(id("podcast_name"))
             settle(3_000)
             shot()
+            // Sonraki ekranlarda mini oynatıcı görünmesin.
+            device.findObject(id("play_pause"))?.click()
+            settle(500)
             backToMain()
+            device.findObject(id("mini_close"))?.click()
         }
 
         // Ayarlar ve DergiPark
