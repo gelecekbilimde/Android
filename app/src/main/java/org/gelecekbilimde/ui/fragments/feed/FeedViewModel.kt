@@ -12,19 +12,30 @@ import org.gelecekbilimde.data.feed.FeedApi
 import org.gelecekbilimde.data.feed.FeedFilters
 import org.gelecekbilimde.data.feed.FeedItem
 import org.gelecekbilimde.data.feed.FeedQuery
+import org.gelecekbilimde.data.paper.PaperStore
+import org.gelecekbilimde.data.interest.InterestModel
 import org.gelecekbilimde.data.rss.RssFeedRepository
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
 class FeedViewModel @Inject constructor(
     private val feedApi: FeedApi,
-    private val rssFeedRepository: RssFeedRepository
+    private val rssFeedRepository: RssFeedRepository,
+    private val paperStore: PaperStore,
+    private val interestModel: InterestModel,
+    @ApplicationContext context: Context
 ) : ViewModel() {
+
+    private val prefs = context.getSharedPreferences("feed", Context.MODE_PRIVATE)
 
     sealed class State {
         object Loading : State()
         data class Content(val items: List<FeedItem>, val isLoadingMore: Boolean) : State()
-        object Empty : State()
+        data class Empty(val message: String? = null) : State()
         data class Error(val message: String) : State()
     }
 
@@ -34,7 +45,7 @@ class FeedViewModel @Inject constructor(
     private val _filters = MutableLiveData<FeedFilters>()
     val filters: LiveData<FeedFilters> = _filters
 
-    var query = FeedQuery()
+    var query = FeedQuery(excludedSources = prefs.getStringSet(KEY_EXCLUDED_SOURCES, emptySet()).orEmpty().toSet())
         private set
 
     private val items = mutableListOf<FeedItem>()
@@ -60,7 +71,17 @@ class FeedViewModel @Inject constructor(
 
     fun updateQuery(newQuery: FeedQuery) {
         if (newQuery == query) return
+        if (newQuery.excludedSources != query.excludedSources) {
+            prefs.edit().putStringSet(KEY_EXCLUDED_SOURCES, newQuery.excludedSources).apply()
+        }
         query = newQuery
+        reload()
+    }
+
+    /** Ayarlar sayfasında akış ayarları değişince: kaynak seçimini ve kaynak listesini yeniden okur. */
+    fun applySettings() {
+        query = query.copy(excludedSources = prefs.getStringSet(KEY_EXCLUDED_SOURCES, emptySet()).orEmpty().toSet())
+        if (!isConfigured) _filters.value = rssFeedRepository.filters()
         reload()
     }
 
@@ -84,6 +105,14 @@ class FeedViewModel @Inject constructor(
     private fun load(requestedPage: Int) {
         loadJob = viewModelScope.launch {
             try {
+                if (query.downloadedOnly) {
+                    loadDownloaded()
+                    return@launch
+                }
+                if (query.forYou) {
+                    loadForYou(requestedPage)
+                    return@launch
+                }
                 if (!isConfigured) {
                     loadFromRss(requestedPage)
                     return@launch
@@ -92,6 +121,7 @@ class FeedViewModel @Inject constructor(
                     type = query.type.value,
                     category = query.category,
                     language = query.language,
+                    sourceIds = includedSourceIds(),
                     city = query.city,
                     online = if (query.onlineOnly) true else null,
                     search = query.search?.takeIf { it.isNotBlank() },
@@ -101,7 +131,7 @@ class FeedViewModel @Inject constructor(
                 totalPages = result?.totalPageCount ?: requestedPage
                 val newItems = result?.content.orEmpty().filter { new -> items.none { it.id == new.id } }
                 items.addAll(newItems)
-                _state.value = if (items.isEmpty()) State.Empty else State.Content(items.toList(), isLoadingMore = false)
+                _state.value = if (items.isEmpty()) State.Empty() else State.Content(items.toList(), isLoadingMore = false)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -114,6 +144,61 @@ class FeedViewModel @Inject constructor(
         }
     }
 
+    /** Cihaza indirilen yayınlar; internet gerektirmez. */
+    private suspend fun loadDownloaded() {
+        val search = query.search?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+        val downloaded = withContext(Dispatchers.IO) { paperStore.list() }
+            .filter { search == null || it.title.lowercase().contains(search) }
+        items.clear()
+        items.addAll(downloaded)
+        page = 1
+        totalPages = 1
+        _state.value = if (items.isEmpty()) State.Empty() else State.Content(items.toList(), isLoadingMore = false)
+    }
+
+    /** Sana göre: tüm kaynaklardaki içerikler ilgi modeline göre sıralanır (cihazda). */
+    private var forYouRanked: List<FeedItem> = emptyList()
+
+    private suspend fun loadForYou(requestedPage: Int) {
+        if (interestModel.isEmpty) {
+            items.clear()
+            _state.value = State.Empty(
+                "“Sana göre” henüz seni tanımıyor. Yazıları açtıkça, indirdikçe ve “Daha fazla böyle” dedikçe öğrenir. " +
+                    "Filtreler > Kişisel akış'tan Zotero kitaplığını da içe aktarabilirsin."
+            )
+            return
+        }
+        if (requestedPage == 1) {
+            val all = rssFeedRepository.search(query.copy(type = org.gelecekbilimde.data.feed.FeedType.ALL), forceRefresh = userRefreshed)
+            userRefreshed = false
+            forYouRanked = withContext(Dispatchers.Default) {
+                interestModel.rank(all) { item -> parseIso(item.publishedAt) }
+            }
+        }
+        totalPages = maxOf(1, (forYouRanked.size + PAGE_SIZE - 1) / PAGE_SIZE)
+        page = requestedPage
+        items.addAll(forYouRanked.drop((requestedPage - 1) * PAGE_SIZE).take(PAGE_SIZE).filter { new -> items.none { it.id == new.id } })
+        _state.value = if (items.isEmpty()) {
+            State.Empty("Şu an ilgine uyan yeni içerik yok. Daha fazla içeriğe tepki verdikçe burası dolar.")
+        } else State.Content(items.toList(), isLoadingMore = false)
+    }
+
+    private fun parseIso(value: String?): Long? = value?.let {
+        runCatching {
+            java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US)
+                .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.parse(it)?.time
+        }.getOrNull()
+    }
+
+    /** Backend kipinde: hariç tutulan kaynak varsa geri kalanların kimlikleri. */
+    private fun includedSourceIds(): List<String>? {
+        if (query.excludedSources.isEmpty()) return null
+        return _filters.value?.sources.orEmpty()
+            .filter { it.name !in query.excludedSources }
+            .mapNotNull { it.id }
+            .takeIf { it.isNotEmpty() }
+    }
+
     /** RSS kipi: tüm sonuçlar cihazda filtrelenir, 20'şerli sayfalar halinde gösterilir. */
     private suspend fun loadFromRss(requestedPage: Int) {
         val all = rssFeedRepository.search(query, forceRefresh = requestedPage == 1 && items.isEmpty() && userRefreshed)
@@ -123,7 +208,7 @@ class FeedViewModel @Inject constructor(
         val newItems = all.drop((requestedPage - 1) * PAGE_SIZE).take(PAGE_SIZE)
             .filter { new -> items.none { it.id == new.id } }
         items.addAll(newItems)
-        _state.value = if (items.isEmpty()) State.Empty else State.Content(items.toList(), isLoadingMore = false)
+        _state.value = if (items.isEmpty()) State.Empty() else State.Content(items.toList(), isLoadingMore = false)
     }
 
     /** Hata mesajına dokunarak yeniden denemede önbellek atlanır. */
@@ -136,5 +221,6 @@ class FeedViewModel @Inject constructor(
 
     private companion object {
         const val PAGE_SIZE = 20
+        const val KEY_EXCLUDED_SOURCES = "excluded_sources"
     }
 }

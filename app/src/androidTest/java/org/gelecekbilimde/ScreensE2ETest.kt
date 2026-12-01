@@ -73,6 +73,154 @@ class ScreensE2ETest {
     }
 
     @Test
+    fun akis_kartlari_yuklenir() {
+        openTab("feedFragment")
+        waitFor(id("feed_list"), "Akış listesi görünmedi")
+        val loaded = device.wait(Until.hasObject(id("title")), 45_000L)
+        assumeTrue("Akış yüklenemedi (ağ)", loaded)
+        // Her kartta konu satırı, kaynak satırı ve paylaş düğmesi var.
+        waitFor(id("meta"), "Akış kartında konu satırı yok")
+        waitFor(id("source"), "Akış kartında kaynak satırı yok")
+        waitFor(id("share"), "Akış kartında paylaş düğmesi yok")
+        // Özetlerde dergi künyesi ("Nature, Published online: …; doi:…") kalmaz.
+        val summaries = device.findObjects(id("summary")).mapNotNull { it.text }
+        assertEquals("Özette yayın künyesi kaldı: $summaries", false, summaries.any { it.contains("Published online:") })
+    }
+
+    @Test
+    fun akis_ogesi_okuma_sayfasinda_acilir() {
+        openTab("feedFragment")
+        waitFor(id("feed_list"), "Akış listesi görünmedi")
+        // Haberler okuma sayfasında açılır (videolar doğrudan oynatıcıda).
+        waitFor(By.text("Haber"), "Haber filtresi yok").click()
+        val loaded = device.wait(Until.hasObject(id("title")), 45_000L)
+        assumeTrue("Akış yüklenemedi (ağ)", loaded)
+        val title = waitFor(id("title"), "Akış kartı yok").text
+        device.findObject(id("title")).click()
+        waitFor(id("feed_item_screen"), "Okuma sayfası açılmadı")
+        assertEquals("Okuma sayfasında başlık farklı", title, waitFor(id("title"), "Okuma sayfasında başlık yok").text)
+        waitFor(id("source"), "Okuma sayfasında kaynak satırı yok")
+        // Tepki düğmeleri ve altta kaynağa giden düğme (sayfa uzun olabilir; sonuna kadar kaydır).
+        var scrolls = 0
+        while (!device.hasObject(id("read_button")) && scrolls++ < 8) {
+            device.findObject(id("feed_item_screen")).scroll(Direction.DOWN, 1f)
+        }
+        waitFor(id("zotero_button"), "Zotero düğmesi yok")
+        waitFor(id("more_button"), "Daha fazla böyle düğmesi yok")
+        waitFor(id("less_button"), "Daha az böyle düğmesi yok")
+        waitFor(id("read_button"), "Kaynağında oku düğmesi yok")
+        device.pressBack()
+        waitFor(id("feed_list"), "Okuma sayfasından akışa dönülemedi")
+    }
+
+    @Test
+    fun akis_filtrelerinde_kaynaklar_secilir() {
+        openTab("feedFragment")
+        waitFor(id("feed_list"), "Akış listesi görünmedi")
+        waitFor(id("filter_button"), "Filtreler düğmesi yok").click()
+        waitFor(By.textStartsWith("Konu"), "Filtre menüsünde Konu yok")
+        waitFor(By.textStartsWith("Dil"), "Filtre menüsünde Dil yok")
+        waitFor(By.textStartsWith("Kaynaklar"), "Filtre menüsünde Kaynaklar yok").click()
+        waitFor(By.text("Gelecek Bilimde"), "Kaynak listesi açılmadı")
+        waitFor(By.text("Evrim Ağacı"), "Kaynak listesinde Evrim Ağacı yok")
+        waitFor(By.text("Uygula"), "Kaynak penceresinde Uygula düğmesi yok")
+        device.pressBack()
+        waitFor(id("feed_list"), "Kaynak penceresinden akışa dönülemedi")
+    }
+
+    @Test
+    fun indirilenler_sekmesi_ve_pdf_okuyucu_acilir() {
+        openTab("feedFragment")
+        waitFor(id("feed_list"), "Akış listesi görünmedi")
+        // İndirilmiş bir yayın yokken boş durum mesajı görünür (çökmez).
+        val chips = waitFor(id("type_chips"), "Tür çipleri yok")
+        var chip = device.findObject(id("downloads_chip"))
+        var tries = 0
+        while (chip == null && tries++ < 6) {
+            chips.scroll(Direction.RIGHT, 1f)
+            chip = device.findObject(id("downloads_chip"))
+        }
+        assertNotNull("İndirilenler çipi yok", chip)
+        chip!!.click()
+        waitFor(id("feed_list"), "İndirilenler açılınca akış kayboldu")
+
+        // PDF okuyucu, uygulamanın indirdiği bir dosyayı sayfa sayfa gösterir.
+        val file = java.io.File(org.gelecekbilimde.data.paper.PaperStore.papersDir(context).apply { mkdirs() }, "e2e-test.pdf")
+        val document = android.graphics.pdf.PdfDocument()
+        val page = document.startPage(android.graphics.pdf.PdfDocument.PageInfo.Builder(595, 842, 1).create())
+        page.canvas.drawText("Gelecek Bilimde", 72f, 96f, android.graphics.Paint().apply { textSize = 24f })
+        document.finishPage(page)
+        file.outputStream().use { document.writeTo(it) }
+        document.close()
+        try {
+            org.gelecekbilimde.ui.activitys.pdf.PdfViewerActivity.open(context.applicationContext.let {
+                // Uygulama bağlamından açarken yeni görev bayrağı gerekir.
+                object : android.content.ContextWrapper(it) {
+                    override fun startActivity(intent: Intent) = super.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            }, file, "Deneme")
+            waitFor(id("pdf_pages"), "PDF okuyucu açılmadı")
+            waitFor(id("pdf_page"), "PDF sayfası çizilmedi")
+            device.pressBack()
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
+    fun sana_gore_ve_kisisel_akis_ayarlari_acilir() {
+        openTab("feedFragment")
+        waitFor(id("feed_list"), "Akış listesi görünmedi")
+        // Model boşken "Sana göre" açıklama gösterir (çökmez).
+        waitFor(id("for_you_chip"), "Sana göre çipi yok").click()
+        waitFor(id("feed_list"), "Sana göre açılınca akış kayboldu")
+        // Filtreler > Ayarlar > Kişisel akış ve Zotero: içe aktarma, dışa aktarma ve model.
+        waitFor(id("filter_button"), "Filtreler düğmesi yok").click()
+        waitFor(By.textStartsWith("Ayarlar"), "Filtre menüsünde Ayarlar yok").click()
+        waitFor(id("settings_screen"), "Ayarlar açılmadı")
+        scrollTo(id("setting_personal"), "Ayarlar'da Kişisel akış ve Zotero yok").click()
+        waitFor(id("personal_feed_screen"), "Kişisel akış sayfası açılmadı")
+        for ((name, message) in listOf(
+            "import_button" to "Dosya seç düğmesi yok",
+            "export_button" to "Zotero'ya aktar düğmesi yok",
+            "model_stats" to "Model durumu yok",
+            "reset_button" to "Modeli sıfırla düğmesi yok"
+        )) {
+            var scrolled = 0
+            while (!device.hasObject(id(name)) && scrolled++ < 8) {
+                device.findObject(id("personal_feed_screen")).scroll(Direction.DOWN, 0.4f)
+            }
+            waitFor(id(name), message)
+        }
+        device.pressBack()
+        waitFor(id("settings_screen"), "Kişisel akış sayfasından Ayarlar'a dönülemedi")
+        device.pressBack()
+        waitFor(id("feed_list"), "Ayarlar'dan akışa dönülemedi")
+    }
+
+    @Test
+    fun ayarlar_acilir_ve_dergipark_dergileri_secilir() {
+        waitFor(id("settings_button"), "Ayarlar (dişli) düğmesi yok").click()
+        waitFor(id("settings_screen"), "Ayarlar açılmadı")
+        waitFor(id("setting_theme"), "Ayarlar'da Tema yok")
+        waitFor(id("setting_colors"), "Ayarlar'da Renkler yok")
+        waitFor(id("setting_sources"), "Ayarlar'da Kaynaklar yok")
+        // DergiPark dergileri: seçim penceresi ve "Dergi ekle".
+        scrollTo(id("setting_dergipark"), "Ayarlar'da DergiPark dergileri yok").click()
+        waitFor(By.text("Turkish Journal of Astronomy and Astrophysics"), "DergiPark dergi listesi açılmadı")
+        waitFor(By.text("Dergi ekle"), "Dergi ekle düğmesi yok").click()
+        waitFor(id("dergipark_input"), "Dergi adresi kutusu yok")
+        waitFor(By.text("Vazgeç"), "Vazgeç düğmesi yok").click()
+        scrollTo(id("setting_arxiv"), "Ayarlar'da arXiv alanları yok")
+        scrollTo(id("setting_paper_notify"), "Ayarlar'da yeni yayın bildirimleri yok")
+        scrollTo(id("setting_backup"), "Ayarlar'da Yedekle yok")
+        scrollTo(id("setting_restore"), "Ayarlar'da Geri yükle yok")
+        scrollTo(id("setting_about"), "Ayarlar'da Uygulama hakkında yok")
+        device.pressBack()
+        waitFor(id("about_button"), "Ayarlar'dan ana ekrana dönülemedi")
+    }
+
+    @Test
     fun videolar_sekmesi_acilir() {
         openTab("videosFregment")
         waitFor(id("article_list"), "Video listesi görünmedi")
@@ -194,8 +342,9 @@ class ScreensE2ETest {
 
     @Test
     fun tema_secimi_acilir() {
-        waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
-        scrollTo(id("theme_card"), "Tema satırı bulunamadı").click()
+        // Tema, renkler ve bildirimler Hakkında'dan Ayarlar'a taşındı.
+        waitFor(id("settings_button"), "Ayarlar (dişli) düğmesi görünmedi").click()
+        scrollTo(id("setting_theme"), "Tema satırı bulunamadı").click()
         waitFor(By.clazz("android.widget.CheckedTextView"), "Tema seçenekleri görünmedi")
         device.pressBack()
         assertAlive()
@@ -203,8 +352,8 @@ class ScreensE2ETest {
 
     @Test
     fun bildirim_tercihleri_acilir() {
-        waitFor(id("about_button"), "Hakkında (i) düğmesi görünmedi").click()
-        scrollTo(id("notification_card"), "Bildirim tercihleri satırı görünmedi").click()
+        waitFor(id("settings_button"), "Ayarlar (dişli) düğmesi görünmedi").click()
+        scrollTo(id("setting_site_notifications"), "Bildirim tercihleri satırı görünmedi").click()
         waitFor(By.clazz("android.widget.CheckedTextView"), "Bildirim seçenekleri görünmedi")
         device.pressBack()
         assertAlive()

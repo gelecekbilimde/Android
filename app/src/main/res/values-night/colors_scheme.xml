@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Klasik Gelecek Bilimde M3 renk şeması (koyu). GB mavisi #096882 = birincil kap, GB yeşili #00B73B = üçüncül kap; metinler okunaklılık için açık tonlarda. tools/: materialyoucolor SchemeFidelity -->
+<!-- Klasik Gelecek Bilimde M3 renk şeması (koyu). Birincil: GB yeşili #00B73B (birebir). İkincil: GB mavisi #096882 (kapta birebir; metinde okunaklılık için açık tonu #88D0EE). Üçüncül: mavi-gri. -->
 <resources>
-    <color name="gb_primary">#88D0EE</color>
-    <color name="gb_on_primary">#003544</color>
-    <color name="gb_primary_container">#096882</color>
-    <color name="gb_on_primary_container">#A3E4FF</color>
-    <color name="gb_inverse_primary">#056781</color>
-    <color name="gb_secondary">#B0CBD7</color>
-    <color name="gb_on_secondary">#1A343E</color>
-    <color name="gb_secondary_container">#334D57</color>
-    <color name="gb_on_secondary_container">#A2BDC9</color>
-    <color name="gb_tertiary">#4CE260</color>
-    <color name="gb_on_tertiary">#00390C</color>
-    <color name="gb_tertiary_container">#00B73B</color>
-    <color name="gb_on_tertiary_container">#003F0E</color>
+    <color name="gb_primary">#00B73B</color>
+    <color name="gb_on_primary">#00390C</color>
+    <color name="gb_primary_container">#005316</color>
+    <color name="gb_on_primary_container">#71FF7D</color>
+    <color name="gb_inverse_primary">#006E20</color>
+    <color name="gb_secondary">#88D0EE</color>
+    <color name="gb_on_secondary">#003544</color>
+    <color name="gb_secondary_container">#096882</color>
+    <color name="gb_on_secondary_container">#A3E4FF</color>
+    <color name="gb_tertiary">#B0CBD7</color>
+    <color name="gb_on_tertiary">#1A343E</color>
+    <color name="gb_tertiary_container">#334D57</color>
+    <color name="gb_on_tertiary_container">#A2BDC9</color>
     <color name="gb_error">#FFB4AB</color>
     <color name="gb_on_error">#690005</color>
     <color name="gb_error_container">#93000A</color>
@@ -35,16 +35,16 @@
     <color name="gb_outline_variant">#3F484C</color>
     <color name="gb_inverse_surface">#E0E3E5</color>
     <color name="gb_inverse_on_surface">#2D3133</color>
-    <color name="gb_primary_fixed">#BAEAFF</color>
-    <color name="gb_primary_fixed_dim">#88D0EE</color>
-    <color name="gb_on_primary_fixed">#001F29</color>
-    <color name="gb_on_primary_fixed_variant">#004D62</color>
-    <color name="gb_secondary_fixed">#CBE7F4</color>
-    <color name="gb_secondary_fixed_dim">#B0CBD7</color>
-    <color name="gb_on_secondary_fixed">#021F28</color>
-    <color name="gb_on_secondary_fixed_variant">#314A55</color>
-    <color name="gb_tertiary_fixed">#6FFF7B</color>
-    <color name="gb_tertiary_fixed_dim">#4CE260</color>
-    <color name="gb_on_tertiary_fixed">#002205</color>
-    <color name="gb_on_tertiary_fixed_variant">#005316</color>
+    <color name="gb_primary_fixed">#71FF7D</color>
+    <color name="gb_primary_fixed_dim">#50E162</color>
+    <color name="gb_on_primary_fixed">#032100</color>
+    <color name="gb_on_primary_fixed_variant">#005316</color>
+    <color name="gb_secondary_fixed">#BAEAFF</color>
+    <color name="gb_secondary_fixed_dim">#88D0EE</color>
+    <color name="gb_on_secondary_fixed">#001F29</color>
+    <color name="gb_on_secondary_fixed_variant">#004D62</color>
+    <color name="gb_tertiary_fixed">#CBE7F4</color>
+    <color name="gb_tertiary_fixed_dim">#B0CBD7</color>
+    <color name="gb_on_tertiary_fixed">#021F28</color>
+    <color name="gb_on_tertiary_fixed_variant">#314A55</color>
 </resources>

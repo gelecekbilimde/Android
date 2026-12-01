@@ -18,13 +18,20 @@ data class RssEntry(
     val published: Date?,
     /** Yalnızca YouTube akışlarında: <yt:videoId> */
     val videoId: String? = null,
-    val categories: List<String> = emptyList()
+    val categories: List<String> = emptyList(),
+    /** Atom <author><name>, RSS <dc:creator> */
+    val authors: List<String> = emptyList(),
+    /** Okuma sayfası için paragrafları korunmuş tam metin (content:encoded, Atom content ya da özetin tamamı) */
+    val content: String? = null,
+    /** arXiv <arxiv:comment>: "Accepted for publication in …. 18 pages, 7 figures" */
+    val comment: String? = null
 )
 
 /** Bağımlılıksız, hataya dayanıklı RSS/Atom ayrıştırıcı. */
 object RssParser {
 
-    fun parse(input: InputStream): List<RssEntry> {
+    /** [maxEntries]: bu kadar kayıttan sonra okumayı bırakır (büyük akışlarda işlemciyi yormamak için). */
+    fun parse(input: InputStream, maxEntries: Int = Int.MAX_VALUE): List<RssEntry> {
         val parser = XmlPullParserFactory.newInstance().apply { isNamespaceAware = false }.newPullParser()
         parser.setInput(input, null)
 
@@ -33,20 +40,26 @@ object RssParser {
         var title: String? = null
         var link: String? = null
         var summary: String? = null
+        var content: String? = null
+        var comment: String? = null
         var image: String? = null
         var date: String? = null
         var videoId: String? = null
         val categories = mutableListOf<String>()
+        val authors = mutableListOf<String>()
+        var isAtom = false
 
         var event = parser.eventType
-        while (event != XmlPullParser.END_DOCUMENT) {
+        while (event != XmlPullParser.END_DOCUMENT && entries.size < maxEntries) {
             val name = parser.name?.lowercase(Locale.ROOT)
             when (event) {
                 XmlPullParser.START_TAG -> when {
+                    name == "feed" -> isAtom = true
                     name == "item" || name == "entry" -> {
                         inItem = true
-                        title = null; link = null; summary = null; image = null; date = null; videoId = null
+                        title = null; link = null; summary = null; content = null; comment = null; image = null; date = null; videoId = null
                         categories.clear()
+                        authors.clear()
                     }
                     !inItem -> Unit
                     name == "title" -> title = readText(parser)
@@ -60,15 +73,25 @@ object RssParser {
                             readText(parser).takeIf { it.isNotBlank() }?.let { link = it }
                         }
                     }
-                    name == "description" || name == "summary" || name == "content:encoded" ||
-                        name == "media:description" || (name == "content" && summary == null) -> {
+                    name == "description" || name == "summary" || name == "media:description" -> {
                         val text = readText(parser)
                         if (summary.isNullOrBlank()) summary = text
+                        if (image == null) image = firstImage(text)
+                    }
+                    name == "content:encoded" || name == "content" -> {
+                        val text = readText(parser)
+                        if (content.isNullOrBlank()) content = text
                         if (image == null) image = firstImage(text)
                     }
                     name == "pubdate" || name == "published" || name == "dc:date" ||
                         (name == "updated" && date == null) -> date = readText(parser)
                     name == "yt:videoid" -> videoId = readText(parser)
+                    name == "arxiv:comment" -> comment = cleanText(readText(parser)).takeIf { it.isNotBlank() }
+                    // RSS 2.0 <author>: düz metin, ör. DergiPark "Ayşe Yılmaz, Can Demir". Atom'da <author><name> kullanılır.
+                    inItem && name == "author" && !isAtom -> authors.addAll(rssAuthors(readText(parser)))
+                    name == "name" || name == "dc:creator" -> {
+                        cleanText(readText(parser)).takeIf { it.isNotBlank() && it.length < 120 }?.let { authors.add(it) }
+                    }
                     name == "category" -> {
                         (parser.getAttributeValue(null, "term") ?: readText(parser))
                             .takeIf { it.isNotBlank() }?.let { categories.add(it) }
@@ -88,11 +111,15 @@ object RssParser {
                             RssEntry(
                                 title = itemTitle,
                                 link = itemLink,
-                                summary = summary?.let(::cleanText)?.let { truncate(it, 300) }?.takeIf { it.isNotBlank() },
+                                summary = (summary ?: content)?.let(::cleanText)?.let { truncate(it, 300) }?.takeIf { it.isNotBlank() },
                                 imageUrl = image,
                                 published = parseDate(date),
                                 videoId = videoId,
-                                categories = categories.toList()
+                                categories = categories.toList(),
+                                authors = authors.toList(),
+                                comment = comment,
+                                content = (content?.takeIf { it.isNotBlank() } ?: summary)
+                                    ?.let(::cleanParagraphs)?.let { truncate(it, 20_000) }?.takeIf { it.isNotBlank() }
                             )
                         )
                     }
@@ -104,6 +131,15 @@ object RssParser {
     }
 
     /** Etiketin metnini okur; iç içe etiketler (ör. XHTML içerik) atlanır. */
+    /** "Ayşe Yılmaz, Can Demir" → iki yazar; "yazar@site.org (Ayşe Yılmaz)" → Ayşe Yılmaz; yalnız e-posta atlanır. */
+    internal fun rssAuthors(raw: String): List<String> {
+        // XML ayrıştırıcı varlıkları zaten çözer; yazar adında HTML olmaz, yalnız boşluklar sadeleştirilir.
+        val text = raw.replace(Regex("\\s+"), " ").trim()
+        Regex("^\\S+@\\S+\\s*\\((.+)\\)$").find(text)?.let { return listOf(it.groupValues[1].trim()) }
+        return text.split(',', ';').map { it.trim() }
+            .filter { it.isNotEmpty() && !it.contains('@') && it.length < 120 }
+    }
+
     private fun readText(parser: XmlPullParser): String {
         val builder = StringBuilder()
         var depth = 1
@@ -126,6 +162,16 @@ object RssParser {
         HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY).toString()
             .replace('￼', ' ')
             .replace(Regex("\\s+"), " ")
+            .trim()
+
+    /** HTML'i paragrafları koruyarak düz metne çevirir. */
+    fun cleanParagraphs(html: String): String =
+        HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY).toString()
+            .replace('￼', ' ')
+            .lines()
+            .map { it.replace(Regex("\\s+"), " ").trim() }
+            .joinToString("\n")
+            .replace(Regex("\n{2,}"), "\n\n")
             .trim()
 
     private fun truncate(text: String, max: Int): String =

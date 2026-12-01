@@ -17,6 +17,9 @@ interface MarkedArticleDao {
     @Query("SELECT * FROM marked_article_table ORDER BY articleCreateAtDate DESC")
     fun getMarkedArticle(): LiveData<List<MarkedArticle>>
 
+    @Query("SELECT * FROM marked_article_table ORDER BY articleCreateAtDate DESC")
+    suspend fun getAll(): List<MarkedArticle>
+
     @Query("SELECT articleId FROM marked_article_table")
     suspend fun getBookmarkArticle(): List<Int>
 

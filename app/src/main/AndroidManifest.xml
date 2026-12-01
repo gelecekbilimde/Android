@@ -15,6 +15,8 @@
         <intent>
             <action android:name="android.support.customtabs.action.CustomTabsService" />
         </intent>
+        <!-- "Zotero'ya aktar": Zotero uygulaması yüklü mü -->
+        <package android:name="org.zotero.android" />
     </queries>
 
     <application
@@ -46,6 +48,27 @@
             android:resizeableActivity="true"
             android:supportsPictureInPicture="true"
             android:taskAffinity="${applicationId}.video" />
+        <activity
+            android:name=".ui.activitys.feed.FeedItemActivity"
+            android:exported="false" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+        <activity
+            android:name=".ui.activitys.settings.SettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.activitys.personal.PersonalFeedActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.activitys.pdf.PdfViewerActivity"
+            android:exported="false" />
         <activity
             android:name=".ui.activitys.browser.InAppBrowserActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"

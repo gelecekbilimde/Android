@@ -58,8 +58,8 @@ android {
         minSdk = 23
         targetSdk = 36
         // Play Console'daki son yayınlanan versionCode'dan büyük olmalı (eski repoda 11 / 2.2.0 idi).
-        versionCode = 26
-        versionName = "3.2.0"
+        versionCode = 27
+        versionName = "3.3.0"
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["appLabel"] = "@string/app_name"
@@ -223,7 +223,8 @@ dependencies {
 
     "fdroidImplementation"(libs.unifiedpush.connector)
     // Sunucusuz bildirim kipi: periyodik YouTube RSS / Kick kontrolü
-    "fdroidImplementation"(libs.androidx.work.runtime)
+    // F-Droid: sunucusuz bildirim denetimi; tüm sürümler: arXiv yeni yayın bildirimleri.
+    implementation(libs.androidx.work.runtime)
 
 
     //Video Player

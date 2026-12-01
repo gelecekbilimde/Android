@@ -161,4 +161,6 @@
     <string name="toc_title">İçindekiler</string>
     <string name="article_sources">Kaynakça</string>
     <string name="video_description">Açıklama</string>
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_back">Geri</string>
 </resources>

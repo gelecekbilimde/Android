@@ -1,0 +1,1 @@
+3.3.0: Bilim Akışı yenilendi: arXiv, DergiPark, Nature, bioRxiv ve 30 kaynak; kaynak, dergi ve arXiv alanı seçimi. Yazılar uygulamada okunur; arXiv yayınları indirilip çevrim dışı okunur. "Sana göre" kişisel akış ve Zotero desteği. Seçtiğin kaynaklarda yeni yayın bildirimi. Sağ üstte yeni Ayarlar; yedekle ve geri yükle. Yeni renkler: GB yeşili ve mavisi.
