@@ -10,7 +10,7 @@ Gelecek Bilimde'nin resmi uygulaması.
 • <b>Zotero:</b> Zotero kitaplığını (.bib / .ris) içe aktar, yayınları Zotero'ya gönder.
 • <b>Bildirimler:</b> sitemizde yeni yazı, yeni YouTube videosu ve YouTube/Kick canlı yayınları; seçtiğin kaynaklarda yeni bilimsel yayınlar ve sana en uygun olanı başta "Günün yayınları" özeti
 • <b>Kaydedilenler:</b> yazıları ve videoları sonra okumak/izlemek için kaydet
-• <b>Ayarlar:</b> tema, renkler, akış ve bildirim ayarları; ayarlarını ve kaydettiklerini yedekle, başka telefona geri yükle
+• <b>Ayarlar:</b> tema, renkler, akış ve bildirim ayarları; ayarlarını ve kaydettiklerini yedekle (istersen her gün otomatik, seçtiğin klasöre), başka telefona geri yükle
 • Material 3 tasarım; GB yeşili ve mavisi, açık ve koyu tema, Material You renkleri
 
 <b>Gizlilik</b>

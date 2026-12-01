@@ -30,5 +30,7 @@ class App: Application() {
         EdgeToEdgeInsets.register(this)
         // Yeni bilimsel yayın bildirimi açıksa denetimi sürdür.
         runCatching { org.gelecekbilimde.notification.NewPapersWorker.sync(this) }
+        // Otomatik yedek açıksa günlük yedeği sürdür.
+        runCatching { org.gelecekbilimde.data.backup.AutoBackup.schedule(this) }
     }
 }
