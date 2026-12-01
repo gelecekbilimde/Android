@@ -70,8 +70,12 @@ class StoreScreenshots {
         step("akis") {
             tab("feedFragment")
             wait(id("title"), NETWORK)
-            settle(3_000)
+            // Mağaza için Türkçe yazılar (Gelecek Bilimde, Evrim Ağacı, Bilim ve Teknik …).
+            device.findObject(By.text("Makale"))?.click()
+            wait(id("title"), NETWORK)
+            settle(4_000)
             shot()
+            device.findObject(By.text("Tümü"))?.click(); settle()
         }
         step("yayinlar") {
             device.findObject(By.text("Bilimsel Yayın"))?.click()
