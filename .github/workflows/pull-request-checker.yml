@@ -106,10 +106,10 @@ jobs:
             echo "Play APK reklam kimliği / reklam hizmetleri / yükleme yönlendiricisi izni istiyor" >&2
             exit 1
           fi
-          # Firebase Analytics ve In-App Messaging (kullanım takibi) Play sürümünde de yok.
+          # İzleyici yok (Exodus Privacy ölçütü): Firebase Analytics, In-App Messaging, Crashlytics.
           unzip -o -q "$APK" 'classes*.dex' -d play-dex
           # (analytics/connector yalnızca arayüz; Crashlytics ve FCM getiriyor, veri toplamaz.)
-          if grep -l -a -E 'Lcom/google/firebase/analytics/FirebaseAnalytics;|Lcom/google/android/gms/measurement/internal/|Lcom/google/firebase/inappmessaging/' play-dex/*.dex; then
-            echo "Play APK Firebase Analytics / In-App Messaging içeriyor" >&2
+          if grep -l -a -E 'Lcom/google/firebase/analytics/FirebaseAnalytics;|Lcom/google/android/gms/measurement/internal/|Lcom/google/firebase/inappmessaging/|Lcom/google/firebase/crashlytics/' play-dex/*.dex; then
+            echo "Play APK izleyici içeriyor (Firebase Analytics / In-App Messaging / Crashlytics)" >&2
             exit 1
           fi
