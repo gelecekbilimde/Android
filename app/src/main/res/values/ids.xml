@@ -21,6 +21,8 @@
     <item name="dergipark_input" type="id" />
     <item name="setting_backup" type="id" />
     <item name="setting_crash_log" type="id" />
+    <item name="setting_auto_backup" type="id" />
+    <item name="setting_auto_backup_now" type="id" />
     <item name="crash_log_text" type="id" />
     <item name="setting_restore" type="id" />
 </resources>

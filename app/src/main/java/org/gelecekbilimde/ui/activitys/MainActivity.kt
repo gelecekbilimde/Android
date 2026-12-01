@@ -6,6 +6,8 @@ import android.os.Bundle
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavOptions
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.fragment.NavHostFragment
@@ -50,8 +52,11 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
         // Hakkında hiçbir sekmeye ait değil: sekme değişince kapanır, o sekmenin geçmişine kaydedilmez.
         // (Yoksa Hakkında'yı açtığın sekmeye geri dönünce yine Hakkında açılıyordu.)
         activityMainBinding.bottomNavigationView.setOnItemSelectedListener { item ->
-            closeAbout()
-            NavigationUI.onNavDestinationSelected(item, navController)
+            if (navController.currentDestination?.id == R.id.contactFragment) {
+                leaveAboutFor(item.itemId)
+            } else {
+                NavigationUI.onNavDestinationSelected(item, navController)
+            }
         }
         activityMainBinding.bottomNavigationView.setOnItemReselectedListener { closeAbout() }
         // Hakkında artık sekmelerin sağ üstündeki (i) düğmesinde; yalnızca ana sekmelerde görünür.
@@ -166,6 +171,33 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
 
     override fun onSupportNavigateUp(): Boolean {
         return navController.navigateUp() || super.onSupportNavigateUp()
+    }
+
+    /**
+     * Hakkında açıkken başka sekmeye geçiş, tek bir gezinme işlemiyle yapılır.
+     *
+     * Önceden Hakkında kapatılıp (popBackStack) hemen ardından sekme değiştiriliyordu. Yavaş cihazlarda
+     * (API 23 emülatörü) kapatma işlemi bitmeden alttaki sekmenin durumu kaydediliyor, o sekmeye
+     * dönüldüğünde gezinme çubuğu sekmeyi seçili gösterdiği hâlde ekran boş kalıyordu.
+     * Burada Hakkında ve altındaki sekme birlikte, durum kaydedilmeden kapatılır; böylece o sekmeye
+     * dönüldüğünde Hakkında geri gelmez, sekme de baştan açılır.
+     */
+    private fun leaveAboutFor(destinationId: Int): Boolean {
+        val options = NavOptions.Builder()
+            .setLaunchSingleTop(true)
+            .setRestoreState(true)
+            .setEnterAnim(androidx.navigation.ui.R.anim.nav_default_enter_anim)
+            .setExitAnim(androidx.navigation.ui.R.anim.nav_default_exit_anim)
+            .setPopEnterAnim(androidx.navigation.ui.R.anim.nav_default_pop_enter_anim)
+            .setPopExitAnim(androidx.navigation.ui.R.anim.nav_default_pop_exit_anim)
+            .setPopUpTo(navController.graph.findStartDestination().id, inclusive = false, saveState = false)
+            .build()
+        return try {
+            navController.navigate(destinationId, null, options)
+            navController.currentDestination?.id == destinationId
+        } catch (e: IllegalArgumentException) {
+            false
+        }
     }
 
     private fun closeAbout() {

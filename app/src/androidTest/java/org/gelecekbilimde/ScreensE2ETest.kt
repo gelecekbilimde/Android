@@ -214,6 +214,7 @@ class ScreensE2ETest {
         scrollTo(id("setting_arxiv"), "Ayarlar'da arXiv alanları yok")
         scrollTo(id("setting_paper_notify"), "Ayarlar'da yeni yayın bildirimleri yok")
         scrollTo(id("setting_backup"), "Ayarlar'da Yedekle yok")
+        scrollTo(id("setting_auto_backup"), "Ayarlar'da Otomatik yedekle yok")
         scrollTo(id("setting_restore"), "Ayarlar'da Geri yükle yok")
         // Hata günlüğü: kayıt yokken açıklama penceresi açılır.
         scrollTo(id("setting_crash_log"), "Ayarlar'da Hata günlüğü yok").click()

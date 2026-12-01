@@ -55,6 +55,14 @@ class SettingsActivity : AppCompatActivity() {
     private val createBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) writeBackup(uri)
     }
+    private val pickAutoBackupFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            runCatching { org.gelecekbilimde.data.backup.AutoBackup.enable(this, uri) }
+                .onFailure { toast("Bu klasöre yazılamıyor. Başka bir klasör seç.") }
+        }
+        render()
+    }
+
     private val openBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) confirmRestore(uri)
     }
@@ -176,6 +184,22 @@ class SettingsActivity : AppCompatActivity() {
         row(R.id.setting_backup, "Yedekle", "Ayarlar, kişisel akış modeli ve Kaydedilenler tek bir dosyada. Başka bir telefona taşıyıp geri yükleyebilirsin.") {
             val date = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
             createBackup.launch("gelecek-bilimde-yedek-$date.json")
+        }
+        val autoBackup = org.gelecekbilimde.data.backup.AutoBackup
+        switchRow(
+            R.id.setting_auto_backup, "Otomatik yedekle",
+            if (autoBackup.isEnabled(this)) autoBackup.status(autoBackup.folderName(this), autoBackup.lastBackup(this), autoBackup.lastFailed(this))
+            else "Seçtiğin bir klasöre (ör. Belgeler ya da bulut klasörün) her gün yedek yazılır. Uygulama silinse de kalır; Geri yükle ile geri alırsın.",
+            autoBackup.isEnabled(this)
+        ) { enabled ->
+            if (enabled) pickAutoBackupFolder.launch(null) else { autoBackup.disable(this); render() }
+        }
+        if (autoBackup.isEnabled(this)) {
+            row(R.id.setting_auto_backup_now, "Şimdi yedekle", "Otomatik yedek dosyasını hemen güncelle (${autoBackup.FILE_NAME})") {
+                autoBackup.runNow(this)
+                toast("Yedekleniyor…")
+                list.postDelayed({ if (!isFinishing) render() }, 3000)
+            }
         }
         row(R.id.setting_restore, "Geri yükle", "Yedek dosyasını seç. Ayarlar ve model yedektekiyle değişir; Kaydedilenler birleştirilir.") {
             openBackup.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))

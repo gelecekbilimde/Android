@@ -1,0 +1,1 @@
+3.4.0: Gizlilik: reklam kimliği, Firebase Analytics ve Crashlytics kaldırıldı; izleyici yok, daha az izin. Çökmeler yalnızca cihazda saklanır (Ayarlar > Hata günlüğü), istersen gönderirsin. Yeni yayın bildirimleri açınca hemen başlar; birden çok yayında "Günün yayınları" özeti, sana en uygun olan başta. Yeni: Otomatik yedekle; seçtiğin klasöre her gün yedek yazılır.
