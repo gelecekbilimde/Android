@@ -7,5 +7,4 @@ plugins {
     alias(libs.plugins.org.jetbrains.kotlin.jvm) apply false
     alias(libs.plugins.com.google.devtools.ksp) apply false
     alias(libs.plugins.com.google.services) apply false
-    alias(libs.plugins.com.google.firebase.crashlytics) apply false
 }

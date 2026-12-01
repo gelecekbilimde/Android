@@ -8,7 +8,6 @@ plugins {
     alias(libs.plugins.com.google.dagger.hilt.android)
     alias(libs.plugins.com.google.devtools.ksp)
     alias(libs.plugins.com.google.services) apply false
-    alias(libs.plugins.com.google.firebase.crashlytics) apply false
     id("kotlin-parcelize")
 }
 
@@ -17,7 +16,6 @@ plugins {
 val isFdroidBuild = gradle.startParameter.taskNames.any { it.contains("fdroid", ignoreCase = true) }
 if (!isFdroidBuild) {
     apply(plugin = libs.plugins.com.google.services.get().pluginId)
-    apply(plugin = libs.plugins.com.google.firebase.crashlytics.get().pluginId)
 }
 
 // Yapılandırma config/gelecekbilimde-config.properties dosyasından okunur
@@ -202,7 +200,6 @@ dependencies {
     // Firebase / Google Play – yalnızca play sürümünde
     "playImplementation"(platform(libs.firebase.bom))
     "playImplementation"(libs.firebase.messaging)
-    "playImplementation"(libs.firebase.crashlytics)
     "playImplementation"(libs.app.update.ktx)
     // implementation(libs.user.messaging.platform)
 
