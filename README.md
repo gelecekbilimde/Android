@@ -69,7 +69,7 @@ Ortak kod `app/src/main`, sürüme özel kod `app/src/play` ve `app/src/fdroid` 
 F-Droid.org'a kabul beklenmeden uygulama kendi depomuzdan dağıtılır: `https://gelecekbilimde.github.io/Android/fdroid/repo`
 (bilgi sayfası: `https://gelecekbilimde.github.io/Android/`).
 
-Depo daha önce `android-new` adını taşıyordu. Eski adres (`https://gelecekbilimde.github.io/android-new/fdroid/repo`), [gelecekbilimde/android-new](https://github.com/gelecekbilimde/android-new) deposunda saatte bir yenilenen bir ayna olarak çalışmaya devam ediyor; depoyu eski adresle eklemiş olanlar güncelleme almayı sürdürür.
+Depo daha önce `android-new` adını taşıyordu. Eski adres (`https://gelecekbilimde.github.io/android-new/fdroid/repo`), [gelecekbilimde/android-new](https://github.com/gelecekbilimde/android-new) deposunda 5 dakikada bir güncellenen bir ayna olarak çalışmaya devam ediyor; depoyu eski adresle eklemiş olanlar güncelleme almayı sürdürür.
 
 - `.github/workflows/fdroid-repo.yml`: `v*` tag'i atıldığında (ör. `v2.3.0`) fdroid sürümünü derler, imzalar, [fdroidserver](https://f-droid.org/docs/Setup_an_F-Droid_App_Repo/) ile depoyu üretir ve GitHub Pages'te yayınlar. Önceki sürümlerin APK'ları korunur.
 - Pull request'lerde aynı işlem geçici bir anahtarla denenir, yayınlanmaz.
