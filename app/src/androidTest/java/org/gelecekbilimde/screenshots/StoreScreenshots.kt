@@ -22,7 +22,8 @@ import java.util.regex.Pattern
 /**
  * Mağaza (F-Droid / Play) ekran görüntüleri. Normal E2E çalışmasında atlanır; yalnızca
  * "Store Screenshots" iş akışı `screenshots=true` argümanıyla çalıştırır. Bir ekran gelmezse o
- * görüntü atlanır, diğerleri çekilir. Görüntüler uygulamanın harici dosyalar klasörüne yazılır.
+ * görüntü atlanır, diğerleri çekilir. Görüntüler uygulamanın harici dosyalar klasörüne yazılır ve
+ * iş akışı onları store-screenshots dalına gönderir.
  */
 @RunWith(AndroidJUnit4::class)
 class StoreScreenshots {
