@@ -182,3 +182,23 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # Eski adresteki ayna (gelecekbilimde/android-new) yayından hemen sonra yenilenir.
+  # GitHub'ın kendi token'ı başka depoda iş akışı başlatamadığı için MIRROR_TOKEN secret'ı gerekir:
+  # yalnızca android-new deposuna "Actions: Read and write" izni olan fine-grained token.
+  # Secret yoksa bu adım atlanır; ayna kendi 5 dakikalık denetimiyle yine güncellenir.
+  mirror:
+    if: github.event_name != 'pull_request'
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Aynayı hemen yenile
+        env:
+          GH_TOKEN: ${{ secrets.MIRROR_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::MIRROR_TOKEN tanımlı değil: ayna en geç 5 dakika içinde kendi denetimiyle güncellenir."
+            exit 0
+          fi
+          gh workflow run mirror.yml --repo "${{ github.repository_owner }}/android-new" --ref main
