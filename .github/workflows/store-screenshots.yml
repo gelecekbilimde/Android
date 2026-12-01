@@ -50,6 +50,8 @@ jobs:
           script: |
             adb shell settings put global hide_error_dialogs 1
             adb shell cmd uimode night yes
+            # Videoda tam ekran ipucu penceresi çıkmasın.
+            adb shell settings put secure immersive_mode_confirmations confirmed
             adb shell settings put global sysui_demo_allowed 1
             adb shell am broadcast -a com.android.systemui.demo -e command enter
             adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1000
@@ -60,7 +62,7 @@ jobs:
             adb install -r app/build/outputs/apk/androidTest/fdroid/debug/*.apk
             # Gradle'ın connected görevi testten sonra uygulamayı kaldırıp görüntüleri siler; bu yüzden doğrudan am instrument.
             adb shell am instrument -w -r -e class org.gelecekbilimde.screenshots.StoreScreenshots -e screenshots true com.gelecekbilimde.test.test/androidx.test.runner.AndroidJUnitRunner | tail -n 40 || true
-            adb logcat -d -s StoreScreenshots | grep -v "^\s*at " | tail -n 120 || true
+            adb logcat -d -s StoreScreenshots | grep -E "Kaydedildi|Atlandı|ekran görüntüsü" || true
             mkdir -p screenshots
             adb pull /sdcard/Android/data/com.gelecekbilimde.test/files/screenshots/. screenshots/ || true
             ls -la screenshots

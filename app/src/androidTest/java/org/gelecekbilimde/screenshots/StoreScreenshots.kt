@@ -57,7 +57,7 @@ class StoreScreenshots {
             device.findObject(id("toc_button"))?.let {
                 it.click(); settle(1_500); shot(); device.pressBack(); settle()
             }
-            device.pressBack(); settle()
+            backToMain()
         }
 
         // Bilim Akışı, bilimsel yayınlar ve okuma sayfası
@@ -72,14 +72,19 @@ class StoreScreenshots {
             wait(id("title"), NETWORK)
             settle(3_000)
             shot()
-            device.findObject(id("title")).click()
+            // Okuma sayfası için bir arXiv yayını (özet, alan etiketi ve "İndir ve oku" görünsün).
+            var paper = device.findObject(By.textContains("· arXiv ·"))
+            var scrolls = 0
+            while (paper == null && scrolls++ < 6) {
+                device.findObject(id("feed_list"))?.scroll(Direction.DOWN, 0.8f)
+                settle(500)
+                paper = device.findObject(By.textContains("· arXiv ·"))
+            }
+            (paper ?: device.findObject(id("title"))).click()
             wait(id("feed_item_screen"))
             settle(2_000)
             shot()
-            device.findObject(id("feed_item_screen")).scroll(Direction.DOWN, 1f)
-            settle(1_000)
-            shot()
-            device.pressBack(); settle()
+            backToMain()
             device.findObject(By.text("Tümü"))?.click(); settle()
         }
         step("filtreler") {
@@ -98,9 +103,9 @@ class StoreScreenshots {
             val list = wait(id("article_list"))
             (list.children.firstOrNull { it.isClickable } ?: list.children.first()).click()
             wait(id("description_card"), NETWORK)
-            settle(5_000)
+            settle(8_000)
             shot()
-            device.pressBack(); settle()
+            backToMain()
         }
 
         // Podcast
@@ -113,7 +118,7 @@ class StoreScreenshots {
             wait(id("podcast_name"))
             settle(3_000)
             shot()
-            device.pressBack(); settle()
+            backToMain()
         }
 
         // Ayarlar ve DergiPark
@@ -131,7 +136,7 @@ class StoreScreenshots {
             settle(1_500)
             shot()
             device.pressBack(); settle()
-            device.pressBack(); settle()
+            backToMain()
         }
 
         // Hakkında
@@ -147,7 +152,17 @@ class StoreScreenshots {
     }
 
     private fun step(name: String, block: () -> Unit) {
-        runCatching(block).onFailure { Log.w(TAG, "Atlandı: $name", it) }
+        backToMain()
+        runCatching(block).onFailure { Log.w(TAG, "Atlandı: $name — ${it.message}") }
+    }
+
+    /** Ana ekrana (gezinme çubuğu görünene kadar) geri döner; açık sayfa ve pencereleri kapatır. */
+    private fun backToMain() {
+        var tries = 0
+        while (!device.hasObject(id("bottomNavigationView")) && tries++ < 5) {
+            device.pressBack()
+            settle(500)
+        }
     }
 
     private fun shot() {
