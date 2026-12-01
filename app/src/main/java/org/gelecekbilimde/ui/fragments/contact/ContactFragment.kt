@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.app.AppCompatActivity
 import org.gelecekbilimde.ui.activitys.browser.InAppBrowserActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -16,8 +15,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.gelecekbilimde.BuildConfig
 import org.gelecekbilimde.R
 import org.gelecekbilimde.databinding.FragmentContactBinding
-import org.gelecekbilimde.notification.NotificationPreferences
-import org.gelecekbilimde.theme.ThemePreferences
 import org.gelecekbilimde.ui.dialogs.AppInfoSheet
 import org.gelecekbilimde.util.*
 
@@ -53,13 +50,6 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
             addSocialChips()
             sourceValue.text = getString(R.string.source_code_desc)
             sourceCard.setOnClickListener { InAppBrowserActivity.open(requireContext(), SOURCE_CODE_URL) }
-            notificationCard.setOnClickListener {
-                NotificationPreferences.showDialog(requireActivity() as AppCompatActivity, isOnboarding = false)
-            }
-            updateThemeLabels()
-            themeCard.setOnClickListener {
-                ThemePreferences.showNightModeDialog(requireActivity()) { updateThemeLabels() }
-            }
             starCard.setOnClickListener {
                 val detailsUri = Uri.parse("market://details?id=" + (context?.packageName))
                 val intent = Intent(Intent.ACTION_VIEW, detailsUri)
@@ -143,9 +133,6 @@ class ContactFragment : Fragment(R.layout.fragment_contact) {
         dialog.show()
     }
 
-    private fun updateThemeLabels() {
-        binding.themeValue.text = ThemePreferences.nightModeLabel(requireContext())
-    }
 
     /** Gönüllülük: birlikte.gelecekbilimde.net ya da sitedeki başvuru formu. */
     private fun showVolunteerOptions() = showLinkOptions(
