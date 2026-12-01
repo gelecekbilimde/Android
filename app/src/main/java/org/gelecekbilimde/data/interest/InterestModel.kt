@@ -77,6 +77,24 @@ class InterestModel @Inject constructor(@ApplicationContext context: Context) {
         return count
     }
 
+    /** Yedek için modelin JSON'u (model boşsa null). */
+    @Synchronized
+    fun exportJson(): String? =
+        if (engine.isEmpty && engine.learned == 0) null
+        else gson.toJson(Saved(engine.weights, engine.learned, engine.reacted, engine.reactions, engine.seen.toList()))
+
+    /** Yedekten modeli geri yükler. */
+    @Synchronized
+    fun importJson(json: String): Boolean = runCatching {
+        val saved = gson.fromJson(json, Saved::class.java)
+        engine = InterestEngine(
+            HashMap(saved.weights.orEmpty()), saved.learned, saved.reacted,
+            HashMap(saved.reactions.orEmpty()), HashSet(saved.seen.orEmpty())
+        )
+        save()
+        true
+    }.getOrDefault(false)
+
     @Synchronized
     fun reset() {
         engine.reset()

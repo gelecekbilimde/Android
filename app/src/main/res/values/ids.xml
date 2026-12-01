@@ -19,4 +19,6 @@
     <item name="setting_notify_topics" type="id" />
     <item name="setting_about" type="id" />
     <item name="dergipark_input" type="id" />
+    <item name="setting_backup" type="id" />
+    <item name="setting_restore" type="id" />
 </resources>

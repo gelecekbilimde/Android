@@ -27,6 +27,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import org.gelecekbilimde.R
+import org.gelecekbilimde.data.backup.BackupManager
+import androidx.activity.result.contract.ActivityResultContracts
 import org.gelecekbilimde.data.rss.ArxivFields
 import org.gelecekbilimde.data.rss.DergiPark
 import org.gelecekbilimde.data.rss.FeedSettings
@@ -47,7 +49,15 @@ import javax.inject.Inject
 class SettingsActivity : AppCompatActivity() {
 
     @Inject lateinit var okHttpClient: OkHttpClient
+    @Inject lateinit var backupManager: BackupManager
     private lateinit var list: LinearLayout
+
+    private val createBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) writeBackup(uri)
+    }
+    private val openBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) confirmRestore(uri)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -162,6 +172,15 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
+        section("Yedekle ve geri yükle")
+        row(R.id.setting_backup, "Yedekle", "Ayarlar, kişisel akış modeli ve Kaydedilenler tek bir dosyada. Başka bir telefona taşıyıp geri yükleyebilirsin.") {
+            val date = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+            createBackup.launch("gelecek-bilimde-yedek-$date.json")
+        }
+        row(R.id.setting_restore, "Geri yükle", "Yedek dosyasını seç. Ayarlar ve model yedektekiyle değişir; Kaydedilenler birleştirilir.") {
+            openBackup.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+        }
+
         section("Uygulama")
         row(R.id.setting_about, "Uygulama hakkında", "Sürüm, geliştiriciler, kaynak kodu") {
             AppInfoSheet().show(supportFragmentManager, "app_info")
@@ -233,6 +252,56 @@ class SettingsActivity : AppCompatActivity() {
             }
             .setNegativeButton("Vazgeç", null)
             .show()
+    }
+
+    // ---- Yedekle ve geri yükle ----
+
+    private fun writeBackup(uri: android.net.Uri) {
+        lifecycleScope.launch {
+            val result = runCatching {
+                val json = backupManager.export()
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    contentResolver.openOutputStream(uri, "wt")?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                        ?: throw java.io.IOException("Dosya yazılamadı")
+                }
+            }
+            toast(if (result.isSuccess) "Yedek kaydedildi." else "Yedek kaydedilemedi.")
+        }
+    }
+
+    private fun confirmRestore(uri: android.net.Uri) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Yedek geri yüklensin mi?")
+            .setMessage("Ayarların ve kişisel akış modelin yedektekiyle değiştirilir. Kaydedilenler mevcutlarla birleştirilir.")
+            .setPositiveButton("Geri yükle") { _, _ -> restoreBackup(uri) }
+            .setNegativeButton("Vazgeç", null)
+            .show()
+    }
+
+    private fun restoreBackup(uri: android.net.Uri) {
+        lifecycleScope.launch {
+            val result = runCatching {
+                val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        input.readBytes().let { if (it.size > MAX_BACKUP_BYTES) throw java.io.IOException("Dosya çok büyük") else it }
+                    }?.toString(Charsets.UTF_8) ?: throw java.io.IOException("Dosya okunamadı")
+                }
+                backupManager.restore(text)
+            }
+            result.onSuccess { summary ->
+                // Geri yüklenen ayarları uygula: tema, bildirim konuları, yeni yayın denetimi, akış.
+                NotificationPreferences.syncTopics(this@SettingsActivity)
+                NewPapersWorker.sync(this@SettingsActivity)
+                FeedSettings.changed()
+                toast("Geri yüklendi: ${summary.settings} ayar, ${summary.articles} yazı ve ${summary.videos} video" +
+                    if (summary.model) ", kişisel akış modeli." else ".")
+                render()
+                androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(ThemePreferences.nightMode(this@SettingsActivity))
+                recreate()
+            }.onFailure {
+                toast(it.message?.takeIf { message -> message.isNotBlank() } ?: "Yedek geri yüklenemedi.")
+            }
+        }
     }
 
     // ---- Bildirimler ----
@@ -356,5 +425,6 @@ class SettingsActivity : AppCompatActivity() {
         /** FeedViewModel ile aynı tercih dosyası ve anahtar. */
         const val FEED_PREFS = "feed"
         const val KEY_EXCLUDED_SOURCES = "excluded_sources"
+        private const val MAX_BACKUP_BYTES = 20 * 1024 * 1024
     }
 }

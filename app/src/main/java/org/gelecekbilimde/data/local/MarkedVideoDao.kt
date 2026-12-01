@@ -20,6 +20,9 @@ interface MarkedVideoDao {
     @Query("SELECT * FROM marked_video_table WHERE videoId= :videoId LIMIT 1")
     fun getItemById(videoId: String?): LiveData<MarkedVideo>
 
+    @Query("SELECT * FROM marked_video_table ORDER BY videoCreateAtDate ASC")
+    suspend fun getAll(): List<MarkedVideo>
+
     @Query("SELECT videoId FROM marked_video_table")
     suspend fun getBookmarkArticle(): List<String>
 

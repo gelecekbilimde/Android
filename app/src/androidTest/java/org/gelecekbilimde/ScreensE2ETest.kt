@@ -213,6 +213,8 @@ class ScreensE2ETest {
         waitFor(By.text("Vazgeç"), "Vazgeç düğmesi yok").click()
         scrollTo(id("setting_arxiv"), "Ayarlar'da arXiv alanları yok")
         scrollTo(id("setting_paper_notify"), "Ayarlar'da yeni yayın bildirimleri yok")
+        scrollTo(id("setting_backup"), "Ayarlar'da Yedekle yok")
+        scrollTo(id("setting_restore"), "Ayarlar'da Geri yükle yok")
         scrollTo(id("setting_about"), "Ayarlar'da Uygulama hakkında yok")
         device.pressBack()
         waitFor(id("about_button"), "Ayarlar'dan ana ekrana dönülemedi")
