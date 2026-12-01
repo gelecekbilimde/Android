@@ -91,9 +91,10 @@ repo_description: >-
 archive_older: 0
 # Depo android-new'den Android'e taşındı; eski adres gelecekbilimde/android-new deposunda ayna olarak
 # yayımlanıyor. İstemciler iki adresi de bilir, biri erişilemezse diğerini kullanır.
+# fdroid, ayna adreslerinin /repo olmadan, "fdroid" ile bitmesini istiyor.
 mirrors:
-  - ${REPO_URL}
-  - ${MIRROR_URL:-https://gelecekbilimde.github.io/android-new/fdroid/repo}
+  - ${REPO_URL%/repo}
+  - ${MIRROR_URL:-https://gelecekbilimde.github.io/android-new/fdroid}
 keystore: ${KEYSTORE}
 repo_keyalias: ${KEY_ALIAS}
 keystorepass: ${KEYSTORE_PASSWORD}
