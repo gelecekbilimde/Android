@@ -5,4 +5,18 @@
     <item name="pdf_page" type="id" />
     <item name="downloads_chip" type="id" />
     <item name="for_you_chip" type="id" />
+    <item name="settings_screen" type="id" />
+    <item name="settings_list" type="id" />
+    <item name="setting_theme" type="id" />
+    <item name="setting_colors" type="id" />
+    <item name="setting_sources" type="id" />
+    <item name="setting_dergipark" type="id" />
+    <item name="setting_arxiv" type="id" />
+    <item name="setting_personal" type="id" />
+    <item name="setting_site_notifications" type="id" />
+    <item name="setting_paper_notify" type="id" />
+    <item name="setting_notify_sources" type="id" />
+    <item name="setting_notify_topics" type="id" />
+    <item name="setting_about" type="id" />
+    <item name="dergipark_input" type="id" />
 </resources>

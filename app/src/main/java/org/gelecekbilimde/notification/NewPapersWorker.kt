@@ -38,7 +38,7 @@ class NewPapersWorker(context: Context, params: WorkerParameters) : CoroutineWor
         if (!ArxivFields.notify(context)) return@withContext Result.success()
         val wantedSources = ArxivFields.notifySources(context)
         val wantedTopics = ArxivFields.notifyTopics(context)
-        val sources = ArxivFields.paperSources.filter { wantedSources.isEmpty() || it.name in wantedSources }
+        val sources = ArxivFields.paperSources(context).filter { wantedSources.isEmpty() || it.name in wantedSources }
         val client = OkHttpClient.Builder().callTimeout(30, TimeUnit.SECONDS).build()
         val results = sources.map { source -> runCatching { fetch(client, context, source) } }
         if (results.isNotEmpty() && results.all { it.isFailure }) return@withContext Result.retry()

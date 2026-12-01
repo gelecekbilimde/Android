@@ -59,12 +59,13 @@ object ArxivFields {
     fun setSelected(context: Context, codes: Set<String>) {
         // Alanlar değişince eski "görüldü" listesi anlamsızlaşır; ilk denetim bildirim göndermeden yeniden doldurur.
         prefs(context).edit().putStringSet(KEY_FIELDS, codes).remove(KEY_SEEN).apply()
+        FeedSettings.changed()
     }
 
     // ---- Yeni yayın bildirimleri: tüm bilimsel yayın kaynakları (arXiv, Nature, bioRxiv, medRxiv…) ----
 
     /** Bildirim gönderilebilen kaynaklar: türü "Bilimsel Yayın" olanlar. */
-    val paperSources: List<RssSource> get() = RssSources.ALL.filter { it.type == "PAPER" }
+    fun paperSources(context: Context): List<RssSource> = RssSources.all(context).filter { it.type == "PAPER" }
 
     fun notify(context: Context): Boolean = prefs(context).getBoolean(KEY_NOTIFY, false)
 

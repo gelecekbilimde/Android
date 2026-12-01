@@ -78,6 +78,13 @@ class FeedViewModel @Inject constructor(
         reload()
     }
 
+    /** Ayarlar sayfasında akış ayarları değişince: kaynak seçimini ve kaynak listesini yeniden okur. */
+    fun applySettings() {
+        query = query.copy(excludedSources = prefs.getStringSet(KEY_EXCLUDED_SOURCES, emptySet()).orEmpty().toSet())
+        if (!isConfigured) _filters.value = rssFeedRepository.filters()
+        reload()
+    }
+
     fun reload() {
         loadJob?.cancel()
         items.clear()

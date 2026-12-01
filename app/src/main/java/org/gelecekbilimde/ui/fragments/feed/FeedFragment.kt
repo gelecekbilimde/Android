@@ -15,7 +15,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.gelecekbilimde.R
 import org.gelecekbilimde.ui.activitys.browser.InAppBrowserActivity
 import org.gelecekbilimde.ui.activitys.feed.FeedItemActivity
-import org.gelecekbilimde.ui.activitys.personal.PersonalFeedActivity
+import org.gelecekbilimde.ui.activitys.settings.SettingsActivity
+import org.gelecekbilimde.data.rss.FeedSettings
 import org.gelecekbilimde.data.feed.FeedItem
 import org.gelecekbilimde.data.feed.FeedOption
 import org.gelecekbilimde.data.feed.FeedType
@@ -110,8 +111,17 @@ class FeedFragment : Fragment(R.layout.fragment_feed) {
     /** Okuma sayfası ya da Kişisel akış ayarları açıldıysa dönüşte "Sana göre" yenilenir. */
     private var personalFeedChanged = false
 
+    private var seenSettingsVersion = FeedSettings.version
+
     override fun onResume() {
         super.onResume()
+        // Ayarlar'da kaynaklar, DergiPark dergileri ya da arXiv alanları değiştiyse akışı yenile.
+        if (seenSettingsVersion != FeedSettings.version) {
+            seenSettingsVersion = FeedSettings.version
+            personalFeedChanged = false
+            viewModel.applySettings()
+            return
+        }
         // Okuma sayfasında indirilen/silinen yayınlar listeye yansısın.
         // Tepkiler ve içe aktarılan kitaplık "Sana göre" sıralamasını değiştirir.
         if (viewModel.query.downloadedOnly || (viewModel.query.forYou && personalFeedChanged)) viewModel.reload()
@@ -182,9 +192,9 @@ class FeedFragment : Fragment(R.layout.fragment_feed) {
             val label = if (shownSources == sources.size) "Tümü" else "$shownSources / ${sources.size}"
             rows += "Kaynaklar: $label" to { showSourcesDialog(sources) }
         }
-        rows += "Kişisel akış ve Zotero…" to {
+        rows += "Ayarlar (DergiPark, arXiv, kişisel akış ve Zotero)…" to {
             personalFeedChanged = true
-            startActivity(android.content.Intent(requireContext(), PersonalFeedActivity::class.java))
+            startActivity(android.content.Intent(requireContext(), SettingsActivity::class.java))
         }
         if (query.type == FeedType.EVENT) {
             rows += getString(R.string.feed_place) to { showEventPlaceDialog(viewModel.query) }

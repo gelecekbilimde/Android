@@ -1,5 +1,6 @@
 package org.gelecekbilimde.data.rss
 
+import android.content.Context
 import java.util.Locale
 
 /**
@@ -71,6 +72,16 @@ object RssSources {
     )
 
     val LANGUAGE_LABELS = linkedMapOf("tr" to "Türkçe", "en" to "İngilizce")
+
+    /** Dili kayda göre belirlenen kaynaklar (DergiPark: Türkçe ve İngilizce yayınlar karışık). */
+    const val LANGUAGE_AUTO = "auto"
+
+    /** Sabit kaynaklar ve seçilen DergiPark dergileri. */
+    fun all(context: Context): List<RssSource> = ALL + DergiPark.sources(context)
+
+    private val TURKISH_LETTERS = Regex("[çğıöşüÇĞİÖŞÜ]")
+
+    fun detectLanguage(text: String): String = if (TURKISH_LETTERS.containsMatchIn(text)) "tr" else "en"
 
     /** arXiv alan kodu (ör. "astro-ph.GA", "q-bio.NC") → akış konusu. */
     fun arxivCategory(term: String?): RssCategory? {

@@ -58,8 +58,11 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
         activityMainBinding.aboutButton.setOnClickListener {
             if (navController.currentDestination?.id != R.id.contactFragment) navController.navigate(R.id.contactFragment)
         }
+        activityMainBinding.settingsButton.setOnClickListener {
+            startActivity(android.content.Intent(this, org.gelecekbilimde.ui.activitys.settings.SettingsActivity::class.java))
+        }
         navController.addOnDestinationChangedListener { _, destination, _ ->
-            activityMainBinding.aboutButton.visibility =
+            activityMainBinding.topActions.visibility =
                 if (destination.id in TOP_LEVEL) android.view.View.VISIBLE else android.view.View.GONE
         }
         // Kenardan kenara: üstte durum çubuğu kadar boşluk; alttaki boşluğu gezinme çubuğu kendisi ekler.

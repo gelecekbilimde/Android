@@ -41,21 +41,22 @@ class RssFeedRepository @Inject constructor(
     private val mutex = Mutex()
     private var cache: List<FeedItem> = emptyList()
     private var cachedAt = 0L
-    private var cachedArxivUrl: String? = null
+    private var cachedSourcesKey: String? = null
 
     /** Tüm kaynaklardan öğeler (en yeni önce). Hiçbir kaynağa ulaşılamazsa IOException fırlatır. */
     suspend fun items(forceRefresh: Boolean = false): List<FeedItem> = mutex.withLock {
-        // Seçilen arXiv alanları değişince önbellek geçersizdir.
-        val arxivUrl = ArxivFields.feedUrl(context)
-        val arxivChanged = arxivUrl != cachedArxivUrl
-        cachedArxivUrl = arxivUrl
-        if (!forceRefresh && !arxivChanged && cache.isNotEmpty() && System.currentTimeMillis() - cachedAt < CACHE_MILLIS) {
+        // Seçilen arXiv alanları ya da DergiPark dergileri değişince önbellek geçersizdir.
+        val sources = RssSources.all(context)
+        val sourcesKey = ArxivFields.feedUrl(context) + "\n" + sources.joinToString("\n") { it.url }
+        val sourcesChanged = sourcesKey != cachedSourcesKey
+        cachedSourcesKey = sourcesKey
+        if (!forceRefresh && !sourcesChanged && cache.isNotEmpty() && System.currentTimeMillis() - cachedAt < CACHE_MILLIS) {
             return cache
         }
         val results = coroutineScope {
             // Aynı anda en fazla 6 kaynak: yavaş cihazlarda arayüzü dondurmamak için.
             val limit = Semaphore(6)
-            RssSources.ALL.map { source ->
+            sources.map { source ->
                 async(Dispatchers.IO) { limit.withPermit { runCatching { fetch(source) } } }
             }.awaitAll()
         }
@@ -95,7 +96,7 @@ class RssFeedRepository @Inject constructor(
         categories = RssCategory.values().map { FeedOption(it.name, it.label) },
         languages = RssSources.LANGUAGE_LABELS.map { (code, label) -> FeedOption(code, label) },
         eventCities = emptyList(),
-        sources = RssSources.ALL.map { FeedSource(null, it.name) }
+        sources = RssSources.all(context).map { FeedSource(null, it.name) }
     )
 
     private suspend fun fetch(source: RssSource): List<FeedItem> = withContext(Dispatchers.IO) {
@@ -140,7 +141,7 @@ object RssItems {
             summary = summary,
             url = entry.link,
             imageUrl = image,
-            language = source.language,
+            language = if (source.language == RssSources.LANGUAGE_AUTO) RssSources.detectLanguage(entry.title) else source.language,
             category = category.name,
             categoryLabel = category.label,
             sourceName = source.name,

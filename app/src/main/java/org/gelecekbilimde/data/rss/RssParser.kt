@@ -47,12 +47,14 @@ object RssParser {
         var videoId: String? = null
         val categories = mutableListOf<String>()
         val authors = mutableListOf<String>()
+        var isAtom = false
 
         var event = parser.eventType
         while (event != XmlPullParser.END_DOCUMENT && entries.size < maxEntries) {
             val name = parser.name?.lowercase(Locale.ROOT)
             when (event) {
                 XmlPullParser.START_TAG -> when {
+                    name == "feed" -> isAtom = true
                     name == "item" || name == "entry" -> {
                         inItem = true
                         title = null; link = null; summary = null; content = null; comment = null; image = null; date = null; videoId = null
@@ -85,6 +87,8 @@ object RssParser {
                         (name == "updated" && date == null) -> date = readText(parser)
                     name == "yt:videoid" -> videoId = readText(parser)
                     name == "arxiv:comment" -> comment = cleanText(readText(parser)).takeIf { it.isNotBlank() }
+                    // RSS 2.0 <author>: düz metin, ör. DergiPark "Ayşe Yılmaz, Can Demir". Atom'da <author><name> kullanılır.
+                    inItem && name == "author" && !isAtom -> authors.addAll(rssAuthors(readText(parser)))
                     name == "name" || name == "dc:creator" -> {
                         cleanText(readText(parser)).takeIf { it.isNotBlank() && it.length < 120 }?.let { authors.add(it) }
                     }
@@ -127,6 +131,14 @@ object RssParser {
     }
 
     /** Etiketin metnini okur; iç içe etiketler (ör. XHTML içerik) atlanır. */
+    /** "Ayşe Yılmaz, Can Demir" → iki yazar; "yazar@site.org (Ayşe Yılmaz)" → Ayşe Yılmaz; yalnız e-posta atlanır. */
+    internal fun rssAuthors(raw: String): List<String> {
+        val text = cleanText(raw)
+        Regex("^\\S+@\\S+\\s*\\((.+)\\)$").find(text)?.let { return listOf(it.groupValues[1].trim()) }
+        return text.split(',', ';').map { it.trim() }
+            .filter { it.isNotEmpty() && !it.contains('@') && it.length < 120 }
+    }
+
     private fun readText(parser: XmlPullParser): String {
         val builder = StringBuilder()
         var depth = 1

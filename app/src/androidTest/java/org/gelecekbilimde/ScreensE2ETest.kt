@@ -174,17 +174,17 @@ class ScreensE2ETest {
         // Model boşken "Sana göre" açıklama gösterir (çökmez).
         waitFor(id("for_you_chip"), "Sana göre çipi yok").click()
         waitFor(id("feed_list"), "Sana göre açılınca akış kayboldu")
-        // Filtreler > Kişisel akış: Zotero içe aktarma ve model.
+        // Filtreler > Ayarlar > Kişisel akış ve Zotero: içe aktarma, dışa aktarma ve model.
         waitFor(id("filter_button"), "Filtreler düğmesi yok").click()
-        waitFor(By.textStartsWith("Kişisel akış"), "Filtre menüsünde Kişisel akış yok").click()
+        waitFor(By.textStartsWith("Ayarlar"), "Filtre menüsünde Ayarlar yok").click()
+        waitFor(id("settings_screen"), "Ayarlar açılmadı")
+        scrollTo(id("setting_personal"), "Ayarlar'da Kişisel akış ve Zotero yok").click()
         waitFor(id("personal_feed_screen"), "Kişisel akış sayfası açılmadı")
-        // Sayfa uzun: bölümler yukarıdan aşağı sırayla, gerekirse kaydırarak aranır.
         for ((name, message) in listOf(
             "import_button" to "Dosya seç düğmesi yok",
-            "arxiv_fields_button" to "arXiv alanları düğmesi yok",
-            "notify_switch" to "Yeni yayın bildirimi anahtarı yok",
             "export_button" to "Zotero'ya aktar düğmesi yok",
-            "model_stats" to "Model durumu yok"
+            "model_stats" to "Model durumu yok",
+            "reset_button" to "Modeli sıfırla düğmesi yok"
         )) {
             var scrolled = 0
             while (!device.hasObject(id(name)) && scrolled++ < 8) {
@@ -192,10 +192,30 @@ class ScreensE2ETest {
             }
             waitFor(id(name), message)
         }
-        if (!device.hasObject(id("reset_button"))) device.findObject(id("personal_feed_screen")).scroll(Direction.DOWN, 1f)
-        waitFor(id("reset_button"), "Modeli sıfırla düğmesi yok")
         device.pressBack()
-        waitFor(id("feed_list"), "Kişisel akış sayfasından akışa dönülemedi")
+        waitFor(id("settings_screen"), "Kişisel akış sayfasından Ayarlar'a dönülemedi")
+        device.pressBack()
+        waitFor(id("feed_list"), "Ayarlar'dan akışa dönülemedi")
+    }
+
+    @Test
+    fun ayarlar_acilir_ve_dergipark_dergileri_secilir() {
+        waitFor(id("settings_button"), "Ayarlar (dişli) düğmesi yok").click()
+        waitFor(id("settings_screen"), "Ayarlar açılmadı")
+        waitFor(id("setting_theme"), "Ayarlar'da Tema yok")
+        waitFor(id("setting_colors"), "Ayarlar'da Renkler yok")
+        waitFor(id("setting_sources"), "Ayarlar'da Kaynaklar yok")
+        // DergiPark dergileri: seçim penceresi ve "Dergi ekle".
+        scrollTo(id("setting_dergipark"), "Ayarlar'da DergiPark dergileri yok").click()
+        waitFor(By.text("Turkish Journal of Astronomy and Astrophysics"), "DergiPark dergi listesi açılmadı")
+        waitFor(By.text("Dergi ekle"), "Dergi ekle düğmesi yok").click()
+        waitFor(id("dergipark_input"), "Dergi adresi kutusu yok")
+        waitFor(By.text("Vazgeç"), "Vazgeç düğmesi yok").click()
+        scrollTo(id("setting_arxiv"), "Ayarlar'da arXiv alanları yok")
+        scrollTo(id("setting_paper_notify"), "Ayarlar'da yeni yayın bildirimleri yok")
+        scrollTo(id("setting_about"), "Ayarlar'da Uygulama hakkında yok")
+        device.pressBack()
+        waitFor(id("about_button"), "Ayarlar'dan ana ekrana dönülemedi")
     }
 
     @Test

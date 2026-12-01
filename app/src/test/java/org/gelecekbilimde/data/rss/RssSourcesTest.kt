@@ -69,6 +69,24 @@ class RssSourcesTest {
     }
 
     @Test
+    fun dergipark_adresinden_dergi_kisa_adi_cikarilir() {
+        assertEquals("tjaa", DergiPark.slugFrom("https://dergipark.org.tr/tr/pub/tjaa"))
+        assertEquals("jotcsa", DergiPark.slugFrom("https://dergipark.org.tr/en/pub/jotcsa/issue/12345"))
+        assertEquals("csj", DergiPark.slugFrom("  CSJ "))
+        assertEquals(null, DergiPark.slugFrom("https://www.nature.com/nature"))
+        assertEquals("https://dergipark.org.tr/tr/pub/tjaa/rss/lastissue/tr", DergiPark.feedUrl("tjaa"))
+    }
+
+    @Test
+    fun rss_yazar_satiri_ayrilir_ve_dil_bulunur() {
+        assertEquals(listOf("Ceren Eyvaz", "Sahra Kurt", "Yasemin Aladağ"), RssParser.rssAuthors(" Ceren Eyvaz, Sahra Kurt, Yasemin Aladağ "))
+        assertEquals(listOf("Ayşe Yılmaz"), RssParser.rssAuthors("ayse@ornek.org (Ayşe Yılmaz)"))
+        assertEquals(emptyList<String>(), RssParser.rssAuthors("editor@ornek.org"))
+        assertEquals("tr", RssSources.detectLanguage("Seçilmiş Ortak Zarf Sonrası Çift Yıldızlar"))
+        assertEquals("en", RssSources.detectLanguage("Physics and Astronomy Reports"))
+    }
+
+    @Test
     fun arxiv_alanlari_konuya_esler() {
         assertEquals(RssCategory.SPACE, RssSources.arxivCategory("astro-ph.GA"))
         assertEquals(RssCategory.PHYSICS, RssSources.arxivCategory("quant-ph"))
