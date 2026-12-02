@@ -136,15 +136,13 @@ class SettingsActivity : AppCompatActivity() {
             showDergiParkDialog()
         }
         val fields = ArxivFields.selected(this)
+        val labels = ArxivFields.ALL.filter { it.code in fields }.map { it.label }
         row(
             R.id.setting_arxiv, "arXiv alanları",
-            if (fields.isEmpty()) "Varsayılan: uzay, kuantum, biyoloji, yapay zekâ, matematik" else fields.joinToString(", ")
+            if (labels.isEmpty()) "Varsayılan: uzay, kuantum, biyoloji, yapay zekâ, matematik"
+            else "${labels.size} alan: " + labels.joinToString(", ")
         ) {
-            val all = ArxivFields.ALL
-            pickMany("arXiv alanları", all.map { "${it.label} (${it.code})" }, all.map { it.code }, fields) {
-                ArxivFields.setSelected(this, it)
-                NewPapersWorker.sync(this)
-            }
+            startActivity(Intent(this, ArxivFieldsActivity::class.java))
         }
         row(R.id.setting_personal, "Kişisel akış ve Zotero", "“Sana göre” sıralaması, Zotero içe ve dışa aktarma, model") {
             startActivity(Intent(this, PersonalFeedActivity::class.java))

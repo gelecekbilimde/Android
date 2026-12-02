@@ -346,6 +346,37 @@ class ScreensE2ETest {
     }
 
     @Test
+    fun arxiv_alanlari_gruplanmis_ve_aranabilir() {
+        // Ayarlar > arXiv alanları: gruplar, alan adının yanında kodu, arama ve "N seçili".
+        waitFor(id("settings_button"), "Ayarlar (dişli) düğmesi yok").click()
+        waitFor(id("settings_screen"), "Ayarlar açılmadı")
+        scrollTo(id("setting_arxiv"), "Ayarlar'da arXiv alanları yok").click()
+        waitFor(id("arxiv_fields_screen"), "arXiv alanları ekranı açılmadı")
+        waitFor(By.text("Fizik"), "Fizik grubu yok")
+        waitFor(id("arxiv_search"), "Konu arama kutusu yok").text = "astro-ph.GA"
+        val chip = waitFor(By.text("Gök adaları · astro-ph.GA"), "Arama sonucunda kodlu alan çipi yok")
+        chip.click()
+        waitFor(By.text("1 seçili"), "Grup başlığında seçili sayısı görünmedi")
+        backToSettings()
+        waitFor(By.textContains("Gök adaları"), "Ayarlar'da seçilen alan özetlenmedi")
+        // Temizlik: seçimi geri al.
+        scrollTo(id("setting_arxiv"), "Ayarlar'da arXiv alanları yok").click()
+        waitFor(id("arxiv_search"), "Konu arama kutusu yok").text = "astro-ph.GA"
+        waitFor(By.text("Gök adaları · astro-ph.GA"), "Seçili çip yok").click()
+        backToSettings()
+    }
+
+    /** Arama kutusuna yazınca klavye açılır; ilk geri tuşu yalnızca klavyeyi kapatır (Android'in olağan davranışı). */
+    private fun backToSettings() {
+        var tries = 0
+        while (!device.hasObject(id("settings_screen")) && tries++ < 3) {
+            device.pressBack()
+            device.wait(Until.hasObject(id("settings_screen")), 2_000)
+        }
+        waitFor(id("settings_screen"), "arXiv alanlarından Ayarlar'a dönülemedi")
+    }
+
+    @Test
     fun tema_secimi_acilir() {
         // Tema, renkler ve bildirimler Hakkında'dan Ayarlar'a taşındı.
         waitFor(id("settings_button"), "Ayarlar (dişli) düğmesi görünmedi").click()

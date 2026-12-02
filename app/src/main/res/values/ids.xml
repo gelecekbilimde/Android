@@ -6,6 +6,8 @@
     <item name="downloads_chip" type="id" />
     <item name="for_you_chip" type="id" />
     <item name="settings_screen" type="id" />
+    <item name="arxiv_fields_screen" type="id" />
+    <item name="arxiv_search" type="id" />
     <item name="settings_list" type="id" />
     <item name="setting_theme" type="id" />
     <item name="setting_colors" type="id" />
