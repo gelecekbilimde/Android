@@ -114,6 +114,33 @@ class ScreensE2ETest {
     }
 
     @Test
+    fun akis_ogesi_sonra_okumak_icin_kaydedilir() {
+        // Akıştan açılan bir içerik okuma sayfasında kaydedilir, Kaydedilenler > Akış'ta görünür, yeniden basınca kaldırılır.
+        openTab("feedFragment")
+        waitFor(id("feed_list"), "Akış listesi görünmedi")
+        waitFor(By.text("Haber"), "Haber filtresi yok").click()
+        val loaded = device.wait(Until.hasObject(id("title")), 45_000L)
+        assumeTrue("Akış yüklenemedi (ağ)", loaded)
+        val title = waitFor(id("title"), "Akış kartı yok").text
+        device.findObject(id("title")).click()
+        waitFor(id("feed_item_screen"), "Okuma sayfası açılmadı")
+        val save = waitFor(id("save_button"), "Okuma sayfasında Kaydet düğmesi yok")
+        assertEquals("Kaydet", save.contentDescription)
+        save.click()
+        assertEquals("Kaydedildi", waitFor(id("save_button"), "Kaydet düğmesi kayboldu").contentDescription)
+        device.pressBack()
+        openTab("markedFragment")
+        waitFor(id("marked_feed"), "Kaydedilenler'de Akış sekmesi yok").click()
+        waitFor(By.text(title), "Kaydedilen içerik Kaydedilenler > Akış'ta görünmedi").click()
+        waitFor(id("feed_item_screen"), "Kaydedilenler'den okuma sayfası açılmadı")
+        waitFor(id("save_button"), "Kaydet düğmesi yok").click()
+        assertEquals("Kaydet", waitFor(id("save_button"), "Kaydet düğmesi kayboldu").contentDescription)
+        device.pressBack()
+        waitFor(id("marked_feed"), "Kaydedilenler'e dönülemedi")
+        assertEquals("Kaldırılan içerik listede kaldı", false, device.wait(Until.hasObject(By.text(title)), 3_000))
+    }
+
+    @Test
     fun akis_filtrelerinde_kaynaklar_secilir() {
         openTab("feedFragment")
         waitFor(id("feed_list"), "Akış listesi görünmedi")
