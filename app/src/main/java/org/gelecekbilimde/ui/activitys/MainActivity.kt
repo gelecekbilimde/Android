@@ -20,6 +20,7 @@ import com.bumptech.glide.Glide
 import dagger.hilt.android.AndroidEntryPoint
 import org.gelecekbilimde.player.PlayerConnection
 import org.gelecekbilimde.ui.podcast.NowPlayingSheet
+import org.gelecekbilimde.util.announceScreenChange
 import org.gelecekbilimde.R
 import org.gelecekbilimde.databinding.ActivityMainBinding
 import org.gelecekbilimde.notification.NotificationDisplay
@@ -46,7 +47,14 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
         activityMainBinding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(activityMainBinding.root)
         PushProvider.initialize(this)
-        navController = (supportFragmentManager.findFragmentById(R.id.navHostFragment) as NavHostFragment).navController
+        val navHost = supportFragmentManager.findFragmentById(R.id.navHostFragment) as NavHostFragment
+        navController = navHost.navController
+        // Ekran değişince erişilebilirlik hizmetlerine haber ver (Android 6'da yoksa eski ekranı görüyorlar).
+        navHost.childFragmentManager.registerFragmentLifecycleCallbacks(object : androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
+            override fun onFragmentResumed(fm: androidx.fragment.app.FragmentManager, f: androidx.fragment.app.Fragment) {
+                f.view?.announceScreenChange()
+            }
+        }, false)
         activityMainBinding.bottomNavigationView.setupWithNavController(navController)
         // Hakkında hiçbir sekmeye ait değil: sekme değişince kapanır, o sekmenin geçmişine kaydedilmez.
         // (Yoksa Hakkında'yı açtığın sekmeye geri dönünce yine Hakkında açılıyordu.)
@@ -57,7 +65,12 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
         // Hakkında artık sekmelerin sağ üstündeki (i) düğmesinde; yalnızca ana sekmelerde görünür.
         activityMainBinding.aboutButton.setOnClickListener {
             if (navController.currentDestination?.id != R.id.contactFragment) {
-                navController.navigate(R.id.contactFragment, null, NavOptions.Builder().setLaunchSingleTop(true).build())
+                navController.navigate(R.id.contactFragment, null, NavOptions.Builder().setLaunchSingleTop(true)
+                    .setEnterAnim(androidx.navigation.ui.R.anim.nav_default_enter_anim)
+                    .setExitAnim(androidx.navigation.ui.R.anim.nav_default_exit_anim)
+                    .setPopEnterAnim(androidx.navigation.ui.R.anim.nav_default_pop_enter_anim)
+                    .setPopExitAnim(androidx.navigation.ui.R.anim.nav_default_pop_exit_anim)
+                    .build())
             }
         }
         activityMainBinding.settingsButton.setOnClickListener {
@@ -171,11 +184,7 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
     }
 
     /**
-     * Sekme geçişi (NavigationUI.onNavDestinationSelected yerine): animasyonsuz.
-     *
-     * Android 6'da (API 23) sekme ya da Hakkında geçişindeki solma animasyonundan sonra yeni ekran açık
-     * (RESUMED) olduğu hâlde görünmez kalabiliyordu: gezinme çubuğunda sekme seçili, ekran boş.
-     * Animasyonsuz geçişte ekran doğrudan görünür.
+     * Sekme geçişi (NavigationUI.onNavDestinationSelected ile aynı seçenekler).
      *
      * [keepState] false ise (Hakkında açıkken başka sekmeye geçiş) Hakkında ve altındaki sekme durum
      * kaydedilmeden kapatılır; o sekmeye dönüldüğünde Hakkında geri gelmez, sekme baştan açılır.
@@ -184,6 +193,10 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
         val options = NavOptions.Builder()
             .setLaunchSingleTop(true)
             .setRestoreState(true)
+            .setEnterAnim(androidx.navigation.ui.R.anim.nav_default_enter_anim)
+            .setExitAnim(androidx.navigation.ui.R.anim.nav_default_exit_anim)
+            .setPopEnterAnim(androidx.navigation.ui.R.anim.nav_default_pop_enter_anim)
+            .setPopExitAnim(androidx.navigation.ui.R.anim.nav_default_pop_exit_anim)
             .setPopUpTo(navController.graph.findStartDestination().id, inclusive = false, saveState = keepState)
             .build()
         return try {
