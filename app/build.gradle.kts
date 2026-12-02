@@ -143,6 +143,14 @@ android {
 
 }
 androidComponents {
+    // r8test yalnızca CI'da API 34 emülatöründe koşar. minSdk 34 ile çekirdek kitaplık desugaring'i
+    // (j$.*) devreye girmez: R8'li uygulamayla test APK'sı aynı süreçte j$ sınıflarının iki ayrı
+    // küçültülmüş kopyasını taşıyınca test APK'sınınki uygulamanınkini gölgeliyor ve uygulama
+    // açılışta NoSuchMethodError ile çöküyordu (yalnızca test düzeneğinin sorunu; sürüm APK'sında
+    // tek kopya var). R8 kuralları aynı kaldığı için asıl denetlenen şey değişmiyor.
+    beforeVariants(selector().withBuildType("r8test")) { variantBuilder ->
+        variantBuilder.minSdk = 34
+    }
     onVariants(selector().withBuildType("debug").withFlavor("distribution" to "fdroid")) { variant ->
         variant.applicationId.set("com.gelecekbilimde.test")
     }
