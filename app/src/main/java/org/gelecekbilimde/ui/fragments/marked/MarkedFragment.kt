@@ -25,7 +25,6 @@ import org.gelecekbilimde.ui.adapters.FeedAdapter
 import org.gelecekbilimde.ui.adapters.MarkedArticleAdapter
 import org.gelecekbilimde.ui.adapters.MarkedVideosAdapter
 import org.gelecekbilimde.util.ProgressDialog
-import org.gelecekbilimde.util.announceScreenChange
 
 /**
  *
@@ -100,17 +99,12 @@ class MarkedFragment : Fragment(R.layout.fragment_marked) {
                 initMarkedArticle()
             }
         }
-        // Liste ya da boş ekran değişti: erişilebilirlik hizmetleri (Android 6) eski hâli görmesin.
-        binding.root.announceScreenChange()
     }
 
     override fun onResume() {
         super.onResume()
         // Okuma sayfasında kaydedilen/kaldırılan içerikler listeye yansısın.
-        if (tab == 2) {
-            initMarkedFeed()
-            binding.root.announceScreenChange()
-        }
+        if (tab == 2) initMarkedFeed()
     }
 
     /** Akıştan "sonra oku" için kaydedilenler; dokununca okuma sayfası açılır (orada yeniden basınca kaldırılır). */
@@ -122,14 +116,11 @@ class MarkedFragment : Fragment(R.layout.fragment_marked) {
         binding.markedList.adapter = adapter
         binding.markedList.layoutManager = LinearLayoutManager(context, RecyclerView.VERTICAL, false)
         val items = ReadingList.all(requireContext())
-        if (items.isNotEmpty()) {
-            binding.noDataView.visibility = View.GONE
-            binding.markedList.visibility = View.VISIBLE
-            adapter.submitList(items)
-        } else {
-            binding.markedList.visibility = View.GONE
-            binding.noDataView.visibility = View.VISIBLE
-        }
+        // Liste hep görünür kalır, yalnızca içeriği ve boş görseli değişir. Android 6'da gizli listeyi
+        // görünür yapınca erişilebilirlik ağacı (TalkBack, UI Automator) listeyi gizli görmeye devam ediyordu.
+        binding.markedList.visibility = View.VISIBLE
+        binding.noDataView.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+        adapter.submitList(items)
     }
 
     private fun initMarkedArticle() {
