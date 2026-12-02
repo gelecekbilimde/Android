@@ -109,6 +109,9 @@ class MarkedFragment : Fragment(R.layout.fragment_marked) {
     /** Akıştan "sonra oku" için kaydedilenler; dokununca okuma sayfası açılır (orada yeniden basınca kaldırılır). */
     private fun initMarkedFeed() {
         val adapter = FeedAdapter { FeedItemActivity.open(requireContext(), it) }
+        // Liste her açılışta baştan kurulur; ekleme animasyonu gereksiz. Android 6'da gizli listeye eklenen
+        // satırlar animasyonla görünmez kalıyordu.
+        binding.markedList.itemAnimator = null
         binding.markedList.adapter = adapter
         binding.markedList.layoutManager = LinearLayoutManager(context, RecyclerView.VERTICAL, false)
         val items = ReadingList.all(requireContext())
