@@ -139,7 +139,7 @@ class BackupManager @Inject constructor(
         const val FORMAT_VERSION = 1
 
         /** Yedeklenen ayar dosyaları: akış, arXiv, DergiPark, görünüm, okuma ve bildirim tercihleri. */
-        val PREF_FILES = listOf("feed", "arxiv", "dergipark", "gorunum", "okuma_ayarlari", "notification_preferences")
+        val PREF_FILES = listOf("feed", "arxiv", "dergipark", "gorunum", "okuma_ayarlari", "notification_preferences", "okuma_listesi")
 
         /** Cihaza özgü iç durum: yedeklenmez, geri yüklemede silinmez. */
         val SKIPPED_KEYS = mapOf("arxiv" to setOf("seen"))

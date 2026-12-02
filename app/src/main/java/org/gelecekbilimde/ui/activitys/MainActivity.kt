@@ -57,7 +57,8 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
         // Hakkında artık sekmelerin sağ üstündeki (i) düğmesinde; yalnızca ana sekmelerde görünür.
         activityMainBinding.aboutButton.setOnClickListener {
             if (navController.currentDestination?.id != R.id.contactFragment) {
-                navController.navigate(R.id.contactFragment, null, NavOptions.Builder().setLaunchSingleTop(true).build())
+                navController.navigate(R.id.contactFragment, null, NavOptions.Builder().setLaunchSingleTop(true)
+                    .build())
             }
         }
         activityMainBinding.settingsButton.setOnClickListener {
@@ -173,9 +174,8 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
     /**
      * Sekme geçişi (NavigationUI.onNavDestinationSelected yerine): animasyonsuz.
      *
-     * Android 6'da (API 23) sekme ya da Hakkında geçişindeki solma animasyonundan sonra yeni ekran açık
-     * (RESUMED) olduğu hâlde görünmez kalabiliyordu: gezinme çubuğunda sekme seçili, ekran boş.
-     * Animasyonsuz geçişte ekran doğrudan görünür.
+     * Android 6 emülatöründe (CI, API 23) sekme/Hakkında geçişindeki solma animasyonundan sonra yeni ekran
+     * açık (RESUMED) olduğu hâlde erişilemez kalabiliyordu; animasyonsuz geçişte bu görülmedi.
      *
      * [keepState] false ise (Hakkında açıkken başka sekmeye geçiş) Hakkında ve altındaki sekme durum
      * kaydedilmeden kapatılır; o sekmeye dönüldüğünde Hakkında geri gelmez, sekme baştan açılır.

@@ -114,6 +114,53 @@ class ScreensE2ETest {
     }
 
     @Test
+    fun akis_ogesi_sonra_okumak_icin_kaydedilir() {
+        // Akıştan açılan bir içerik okuma sayfasında kaydedilir, Kaydedilenler > Akış'ta görünür, yeniden basınca kaldırılır.
+        openTab("feedFragment")
+        waitFor(id("feed_list"), "Akış listesi görünmedi")
+        waitFor(By.text("Haber"), "Haber filtresi yok").click()
+        val loaded = device.wait(Until.hasObject(id("title")), 45_000L)
+        assumeTrue("Akış yüklenemedi (ağ)", loaded)
+        val title = waitFor(id("title"), "Akış kartı yok").text
+        device.findObject(id("title")).click()
+        waitFor(id("feed_item_screen"), "Okuma sayfası açılmadı")
+        val save = waitFor(id("save_button"), "Okuma sayfasında Kaydet düğmesi yok")
+        assertEquals("Kaydet", save.contentDescription)
+        save.click()
+        assertEquals("Kaydedildi", waitFor(id("save_button"), "Kaydet düğmesi kayboldu").contentDescription)
+        device.pressBack()
+        openTab("markedFragment")
+        waitFor(id("marked_feed"), "Kaydedilenler'de Akış sekmesi yok").click()
+        val saved = device.wait(Until.findObject(By.text(title)), TIMEOUT)
+            ?: throw AssertionError(
+                "Kaydedilen içerik Kaydedilenler > Akış'ta görünmedi: \"$title\". Kayıtlı=" +
+                    org.gelecekbilimde.data.feed.ReadingList.all(context).map { it.title.take(40) } +
+                    " ham=" + context.getSharedPreferences("okuma_listesi", 0).getString("items", null)?.take(200) +
+                    " liste=" + device.findObject(id("marked_list"))?.let { "${it.visibleBounds} çocuk=${it.childCount}" } +
+                    " boş=" + device.hasObject(id("no_data_view")) +
+                    " gerçek=" + runCatching {
+                        var state = "?"
+                        scenario.onActivity { activity ->
+                            val list = activity.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.marked_list)
+                            val empty = activity.findViewById<android.view.View>(R.id.no_data_view)
+                            state = "liste görünür=${list?.visibility == android.view.View.VISIBLE} öğe=${list?.adapter?.itemCount} " +
+                                "çocuk=${list?.childCount} yükseklik=${list?.height} boş görünür=${empty?.visibility == android.view.View.VISIBLE}"
+                        }
+                        state
+                    }.getOrElse { "hata: $it" } +
+                    " Ekran: ${describeScreen()} yazılar=" +
+                    device.findObjects(By.text(Pattern.compile(".+"))).joinToString(" | ") { it.text.take(60) }
+            )
+        saved.click()
+        waitFor(id("feed_item_screen"), "Kaydedilenler'den okuma sayfası açılmadı")
+        waitFor(id("save_button"), "Kaydet düğmesi yok").click()
+        assertEquals("Kaydet", waitFor(id("save_button"), "Kaydet düğmesi kayboldu").contentDescription)
+        device.pressBack()
+        waitFor(id("marked_feed"), "Kaydedilenler'e dönülemedi")
+        assertEquals("Kaldırılan içerik listede kaldı", false, device.wait(Until.hasObject(By.text(title)), 3_000))
+    }
+
+    @Test
     fun akis_filtrelerinde_kaynaklar_secilir() {
         openTab("feedFragment")
         waitFor(id("feed_list"), "Akış listesi görünmedi")
