@@ -125,7 +125,10 @@ class RssFeedRepository @Inject constructor(
         }
         val entries = fresh.getOrNull()?.takeIf { it.isNotEmpty() }
             ?: arxivCache.load(url)?.let { runCatching { pick(it) }.getOrNull() }?.takeIf { it.isNotEmpty() }
-            ?: return fresh.getOrThrow()
+            ?: run {
+                fresh.getOrThrow() // istek düştüyse ve kayıtlı liste yoksa hata yukarı iletilir
+                return emptyList()
+            }
         return entries.map { entry -> toItem(source, entry) }
     }
 
