@@ -131,7 +131,12 @@ class ScreensE2ETest {
         device.pressBack()
         openTab("markedFragment")
         waitFor(id("marked_feed"), "Kaydedilenler'de Akış sekmesi yok").click()
-        waitFor(By.text(title), "Kaydedilen içerik Kaydedilenler > Akış'ta görünmedi").click()
+        val saved = device.wait(Until.findObject(By.text(title)), TIMEOUT)
+            ?: throw AssertionError(
+                "Kaydedilen içerik Kaydedilenler > Akış'ta görünmedi: \"$title\". Ekran: ${describeScreen()} yazılar=" +
+                    device.findObjects(By.text(Pattern.compile(".+"))).joinToString(" | ") { it.text.take(60) }
+            )
+        saved.click()
         waitFor(id("feed_item_screen"), "Kaydedilenler'den okuma sayfası açılmadı")
         waitFor(id("save_button"), "Kaydet düğmesi yok").click()
         assertEquals("Kaydet", waitFor(id("save_button"), "Kaydet düğmesi kayboldu").contentDescription)
