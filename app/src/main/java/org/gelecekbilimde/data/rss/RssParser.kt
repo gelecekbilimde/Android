@@ -24,7 +24,9 @@ data class RssEntry(
     /** Okuma sayfası için paragrafları korunmuş tam metin (content:encoded, Atom content ya da özetin tamamı) */
     val content: String? = null,
     /** arXiv <arxiv:comment>: "Accepted for publication in …. 18 pages, 7 figures" */
-    val comment: String? = null
+    val comment: String? = null,
+    /** arXiv RSS <arxiv:announce_type>: new, cross, replace, replace-cross */
+    val announceType: String? = null
 )
 
 /** Bağımlılıksız, hataya dayanıklı RSS/Atom ayrıştırıcı. */
@@ -45,6 +47,7 @@ object RssParser {
         var image: String? = null
         var date: String? = null
         var videoId: String? = null
+        var announceType: String? = null
         val categories = mutableListOf<String>()
         val authors = mutableListOf<String>()
         var isAtom = false
@@ -57,7 +60,7 @@ object RssParser {
                     name == "feed" -> isAtom = true
                     name == "item" || name == "entry" -> {
                         inItem = true
-                        title = null; link = null; summary = null; content = null; comment = null; image = null; date = null; videoId = null
+                        title = null; link = null; summary = null; content = null; comment = null; image = null; date = null; videoId = null; announceType = null
                         categories.clear()
                         authors.clear()
                     }
@@ -86,6 +89,7 @@ object RssParser {
                     name == "pubdate" || name == "published" || name == "dc:date" ||
                         (name == "updated" && date == null) -> date = readText(parser)
                     name == "yt:videoid" -> videoId = readText(parser)
+                    name == "arxiv:announce_type" -> announceType = readText(parser).trim().lowercase(Locale.ROOT).takeIf { it.isNotEmpty() }
                     name == "arxiv:comment" -> comment = cleanText(readText(parser)).takeIf { it.isNotBlank() }
                     // RSS 2.0 <author>: düz metin, ör. DergiPark "Ayşe Yılmaz, Can Demir". Atom'da <author><name> kullanılır.
                     inItem && name == "author" && !isAtom -> authors.addAll(rssAuthors(readText(parser)))
@@ -118,6 +122,7 @@ object RssParser {
                                 categories = categories.toList(),
                                 authors = authors.toList(),
                                 comment = comment,
+                                announceType = announceType,
                                 content = (content?.takeIf { it.isNotBlank() } ?: summary)
                                     ?.let(::cleanParagraphs)?.let { truncate(it, 20_000) }?.takeIf { it.isNotBlank() }
                             )

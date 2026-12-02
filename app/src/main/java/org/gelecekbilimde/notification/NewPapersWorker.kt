@@ -57,11 +57,16 @@ class NewPapersWorker(context: Context, params: WorkerParameters) : CoroutineWor
     }
 
     private fun fetch(client: OkHttpClient, context: Context, source: org.gelecekbilimde.data.rss.RssSource): List<FeedItem> {
-        val url = if (source.categoryFromSource) ArxivFields.feedUrl(context, maxResults = 25) else source.url
+        val url = if (source.categoryFromSource) ArxivFields.feedUrl(context) else source.url
         val request = Request.Builder().url(url).header("User-Agent", RssFeedRepository.USER_AGENT).build()
         return client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw java.io.IOException("HTTP ${response.code}")
-            RssParser.parse(response.body!!.byteStream(), 25).map { RssItems.toItem(source, it) }
+            val entries = if (source.categoryFromSource) {
+                ArxivFields.pick(RssParser.parse(response.body!!.byteStream(), ArxivFields.MAX_PARSE), 25)
+            } else {
+                RssParser.parse(response.body!!.byteStream(), 25)
+            }
+            entries.map { RssItems.toItem(source, it) }
         }
     }
 
@@ -124,7 +129,8 @@ class NewPapersWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 context, NOTIFICATION_ID, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.icon)
+                .setSmallIcon(NotificationDisplay.SMALL_ICON)
+                .setColor(androidx.core.content.ContextCompat.getColor(context, R.color.gb_green))
                 .setContentTitle(digest.title)
                 .setContentText(digest.text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(digest.bigText))
