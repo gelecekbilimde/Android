@@ -30,6 +30,15 @@
             android:layout_weight="1" />
 
         <ImageButton
+            android:id="@+id/save_button"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Kaydet"
+            android:src="@drawable/ic_bookmark_border_24"
+            app:tint="@color/color_primary_dark" />
+
+        <ImageButton
             android:id="@+id/share_button"
             android:layout_width="48dp"
             android:layout_height="48dp"

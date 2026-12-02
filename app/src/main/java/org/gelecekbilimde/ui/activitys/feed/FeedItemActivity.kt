@@ -11,6 +11,8 @@ import com.bumptech.glide.Glide
 import com.google.gson.Gson
 import org.gelecekbilimde.data.feed.FeedItem
 import org.gelecekbilimde.data.feed.FeedType
+import org.gelecekbilimde.data.feed.ReadingList
+import org.gelecekbilimde.R
 import org.gelecekbilimde.databinding.ActivityFeedItemBinding
 import org.gelecekbilimde.ui.activitys.browser.InAppBrowserActivity
 import org.gelecekbilimde.ui.activitys.pdf.PdfViewerActivity
@@ -99,6 +101,13 @@ class FeedItemActivity : AppCompatActivity() {
         }
 
         binding.backButton.setOnClickListener { finish() }
+        refreshSaved(ReadingList.isSaved(this, item))
+        binding.saveButton.setOnClickListener {
+            val saved = ReadingList.toggle(this, item)
+            if (saved) interestModel.noteSaved(item)
+            refreshSaved(saved)
+            Toast.makeText(this, if (saved) "Kaydedilenler'e eklendi" else "Kaydedilenler'den kaldırıldı", Toast.LENGTH_SHORT).show()
+        }
         binding.shareButton.setOnClickListener { share(item) }
         binding.shareChip.setOnClickListener { share(item) }
         binding.readButton.setOnClickListener { InAppBrowserActivity.open(this, item.url, item.title) }
@@ -148,6 +157,11 @@ class FeedItemActivity : AppCompatActivity() {
             paperStore.delete(item)
             refreshDownloadState(item)
         }
+    }
+
+    private fun refreshSaved(saved: Boolean) {
+        binding.saveButton.setImageResource(if (saved) R.drawable.ic_bookmark_24 else R.drawable.ic_bookmark_border_24)
+        binding.saveButton.contentDescription = if (saved) "Kaydedildi" else "Kaydet"
     }
 
     private fun refreshDownloadState(item: FeedItem) {

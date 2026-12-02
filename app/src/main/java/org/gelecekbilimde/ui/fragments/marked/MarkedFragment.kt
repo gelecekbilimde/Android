@@ -19,6 +19,9 @@ import org.gelecekbilimde.data.model.SectionType
 import org.gelecekbilimde.databinding.FragmentMarkedBinding
 import org.gelecekbilimde.interfaces.ItemClickListener
 import org.gelecekbilimde.ui.activitys.videoplayer.VideoPlayer
+import org.gelecekbilimde.data.feed.ReadingList
+import org.gelecekbilimde.ui.activitys.feed.FeedItemActivity
+import org.gelecekbilimde.ui.adapters.FeedAdapter
 import org.gelecekbilimde.ui.adapters.MarkedArticleAdapter
 import org.gelecekbilimde.ui.adapters.MarkedVideosAdapter
 import org.gelecekbilimde.util.ProgressDialog
@@ -35,7 +38,8 @@ class MarkedFragment : Fragment(R.layout.fragment_marked) {
     private val viewModel: MarkedViewModel by viewModels()
     private lateinit var binding: FragmentMarkedBinding
     private var progressDialog: ProgressDialog? = null
-    private var isMarkedStatus = false
+    /** 0: Makale, 1: Video, 2: Akış (sonra oku) */
+    private var tab = 0
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         binding = FragmentMarkedBinding.inflate(inflater, container, false)
@@ -57,38 +61,64 @@ class MarkedFragment : Fragment(R.layout.fragment_marked) {
         }
 
         binding.markedArticle.setOnClickListener {
-            isMarkedStatus = false
+            tab = 0
             chengeView()
         }
 
         binding.markedVideo.setOnClickListener {
-            isMarkedStatus = true
+            tab = 1
+            chengeView()
+        }
+
+        binding.markedFeed.setOnClickListener {
+            tab = 2
             chengeView()
         }
 
     }
 
     private fun chengeView() {
-        if (isMarkedStatus) {
-            isMarkedStatus = true
-            binding.markedTitle.text = context?.getString(R.string.videos)
-            binding.apply {
-                markedVideo.background = ContextCompat.getDrawable(requireContext(), R.drawable.view_click_background)
-                markedVideo.setTextColor(ContextCompat.getColor(requireContext(), R.color.on_primary))
-                markedArticle.background = ContextCompat.getDrawable(requireContext(), R.drawable.view_background)
-                markedArticle.setTextColor(ContextCompat.getColor(requireContext(), R.color.color_primary))
+        val tabs = listOf(binding.markedArticle, binding.markedVideo, binding.markedFeed)
+        tabs.forEachIndexed { index, view ->
+            val selected = index == tab
+            view.background = ContextCompat.getDrawable(requireContext(), if (selected) R.drawable.view_click_background else R.drawable.view_background)
+            view.setTextColor(ContextCompat.getColor(requireContext(), if (selected) R.color.on_primary else R.color.color_primary))
+        }
+        when (tab) {
+            1 -> {
+                binding.markedTitle.text = context?.getString(R.string.videos)
+                initMarkedVideo()
             }
-            initMarkedVideo()
+            2 -> {
+                binding.markedTitle.text = "Akıştan kaydedilenler"
+                initMarkedFeed()
+            }
+            else -> {
+                binding.markedTitle.text = context?.getString(R.string.article)
+                initMarkedArticle()
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Okuma sayfasında kaydedilen/kaldırılan içerikler listeye yansısın.
+        if (tab == 2) initMarkedFeed()
+    }
+
+    /** Akıştan "sonra oku" için kaydedilenler; dokununca okuma sayfası açılır (orada yeniden basınca kaldırılır). */
+    private fun initMarkedFeed() {
+        val adapter = FeedAdapter { FeedItemActivity.open(requireContext(), it) }
+        binding.markedList.adapter = adapter
+        binding.markedList.layoutManager = LinearLayoutManager(context, RecyclerView.VERTICAL, false)
+        val items = ReadingList.all(requireContext())
+        if (items.isNotEmpty()) {
+            binding.noDataView.visibility = View.GONE
+            binding.markedList.visibility = View.VISIBLE
+            adapter.submitList(items)
         } else {
-            isMarkedStatus = false
-            binding.markedTitle.text = context?.getString(R.string.article)
-            binding.apply {
-                markedVideo.background = ContextCompat.getDrawable(requireContext(), R.drawable.view_background)
-                markedVideo.setTextColor(ContextCompat.getColor(requireContext(), R.color.color_primary))
-                markedArticle.background = ContextCompat.getDrawable(requireContext(), R.drawable.view_click_background)
-                markedArticle.setTextColor(ContextCompat.getColor(requireContext(), R.color.on_primary))
-            }
-            initMarkedArticle()
+            binding.markedList.visibility = View.GONE
+            binding.noDataView.visibility = View.VISIBLE
         }
     }
 
@@ -98,6 +128,7 @@ class MarkedFragment : Fragment(R.layout.fragment_marked) {
         val linearLayoutManager= LinearLayoutManager(context, RecyclerView.VERTICAL, false)
         binding.markedList.layoutManager =linearLayoutManager
         viewModel.getMarkedArticle().observe(viewLifecycleOwner) {
+            if (tab != 0) return@observe // başka sekmeye geçildiyse listeyi ezme
             if (it.isNotEmpty()){
                 binding.noDataView.visibility = View.GONE
                 binding.markedList.visibility = View.VISIBLE
@@ -115,6 +146,7 @@ class MarkedFragment : Fragment(R.layout.fragment_marked) {
         val linearLayoutManager= LinearLayoutManager(context, RecyclerView.VERTICAL, false)
         binding.markedList.layoutManager =linearLayoutManager
         viewModel.getMarkedVideos().observe(viewLifecycleOwner) {
+            if (tab != 1) return@observe
             if (it.isNotEmpty()){
                 binding.noDataView.visibility = View.GONE
                 binding.markedList.visibility = View.VISIBLE

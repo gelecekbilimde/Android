@@ -12,6 +12,7 @@
         <include domain="sharedpref" path="gorunum.xml" />
         <include domain="sharedpref" path="okuma_ayarlari.xml" />
         <include domain="sharedpref" path="notification_preferences.xml" />
+        <include domain="sharedpref" path="okuma_listesi.xml" />
         <include domain="file" path="interest_model.json" />
         <include domain="database" path="local_database" />
         <include domain="database" path="local_database-wal" />

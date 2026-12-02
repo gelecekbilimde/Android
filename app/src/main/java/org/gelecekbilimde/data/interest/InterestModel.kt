@@ -70,6 +70,13 @@ class InterestModel @Inject constructor(@ApplicationContext context: Context) {
         save()
     }
 
+    /** "Sonra oku" için kaydetmek de indirmek gibi güçlü bir ilgi işaretidir. */
+    @Synchronized
+    fun noteSaved(item: FeedItem) {
+        engine.learn(text(item), authors(item), item.category, InterestEngine.DOWNLOAD_WEIGHT)
+        save()
+    }
+
     @Synchronized
     fun importLibrary(text: String): Int {
         val count = engine.importLibrary(BibParser.parse(text))
