@@ -136,6 +136,8 @@ class ScreensE2ETest {
                 "Kaydedilen içerik Kaydedilenler > Akış'ta görünmedi: \"$title\". Kayıtlı=" +
                     org.gelecekbilimde.data.feed.ReadingList.all(context).map { it.title.take(40) } +
                     " ham=" + context.getSharedPreferences("okuma_listesi", 0).getString("items", null)?.take(200) +
+                    " liste=" + device.findObject(id("marked_list"))?.let { "${it.visibleBounds} çocuk=${it.childCount}" } +
+                    " boş=" + device.hasObject(id("no_data_view")) +
                     " Ekran: ${describeScreen()} yazılar=" +
                     device.findObjects(By.text(Pattern.compile(".+"))).joinToString(" | ") { it.text.take(60) }
             )
