@@ -51,6 +51,7 @@ class VideosFragment : Fragment(R.layout.fragment_videos) {
     private fun initView() {
         progressDialog = activity?.let { ProgressDialog(it) }
         progressDialog?.createProgressDialog()
+        progressDialog?.attachTo(viewLifecycleOwner)
         viewModel.isProgressBarStatus.observe(viewLifecycleOwner) {
             if (it){
                 progressDialog?.showDialog()
