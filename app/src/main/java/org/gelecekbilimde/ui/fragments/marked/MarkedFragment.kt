@@ -25,6 +25,7 @@ import org.gelecekbilimde.ui.adapters.FeedAdapter
 import org.gelecekbilimde.ui.adapters.MarkedArticleAdapter
 import org.gelecekbilimde.ui.adapters.MarkedVideosAdapter
 import org.gelecekbilimde.util.ProgressDialog
+import org.gelecekbilimde.util.announceScreenChange
 
 /**
  *
@@ -98,12 +99,17 @@ class MarkedFragment : Fragment(R.layout.fragment_marked) {
                 initMarkedArticle()
             }
         }
+        // Liste ya da boş ekran değişti: erişilebilirlik hizmetleri (Android 6) eski hâli görmesin.
+        binding.root.announceScreenChange()
     }
 
     override fun onResume() {
         super.onResume()
         // Okuma sayfasında kaydedilen/kaldırılan içerikler listeye yansısın.
-        if (tab == 2) initMarkedFeed()
+        if (tab == 2) {
+            initMarkedFeed()
+            binding.root.announceScreenChange()
+        }
     }
 
     /** Akıştan "sonra oku" için kaydedilenler; dokununca okuma sayfası açılır (orada yeniden basınca kaldırılır). */
