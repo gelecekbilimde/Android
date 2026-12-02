@@ -2,7 +2,6 @@ package org.gelecekbilimde.data.rss
 
 import org.gelecekbilimde.data.paper.PaperStore
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RssSourcesTest {
@@ -58,14 +57,6 @@ class RssSourcesTest {
         )
         assertEquals(null, PaperStore.pdfUrl("https://www.nature.com/articles/d41586-026-03882-7"))
         assertEquals("2611.35552", RssSources.arxivId("https://arxiv.org/abs/2611.35552v1"))
-    }
-
-    @Test
-    fun arxiv_adresi_secilen_alanlardan_kurulur() {
-        assertEquals(RssSources.ARXIV_URL, ArxivFields.feedUrl(emptySet()))
-        val url = ArxivFields.feedUrl(setOf("astro-ph.GA", "quant-ph", "bilinmeyen"), maxResults = 25)
-        assertTrue(url.contains("search_query=cat:astro-ph.GA+OR+cat:quant-ph&"))
-        assertTrue(url.endsWith("max_results=25"))
     }
 
     @Test

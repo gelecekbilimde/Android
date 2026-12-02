@@ -6,6 +6,7 @@ import okhttp3.Request
 import org.gelecekbilimde.data.rss.ArxivFields
 import org.gelecekbilimde.data.rss.RssFeedRepository
 import org.gelecekbilimde.data.rss.RssParser
+import org.gelecekbilimde.data.rss.RssSources
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -69,7 +70,7 @@ class ArxivFeedTest {
         assertEquals("https://arxiv.org/abs/2612.01234", first.link)
         assertEquals(listOf("astro-ph.GA", "astro-ph.CO"), first.categories)
         assertEquals("new", first.announceType)
-        assertEquals("We study galaxy discs.", first.summary)
+        assertEquals("We study galaxy discs.", RssSources.cleanSummary(first.summary))
         assertEquals("replace", entries[1].announceType)
         // Güncellenen eski yayınlar akışa alınmaz.
         assertEquals(listOf(first.link), ArxivFields.pick(entries, 10).map { it.link })

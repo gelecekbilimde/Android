@@ -38,6 +38,8 @@ class RssFeedRepository @Inject constructor(
         .callTimeout(12, TimeUnit.SECONDS)
         .build()
 
+    private val arxivClient = client.newBuilder().callTimeout(30, TimeUnit.SECONDS).build()
+
     private val mutex = Mutex()
     private var cache: List<FeedItem> = emptyList()
     private var cachedAt = 0L
@@ -105,11 +107,16 @@ class RssFeedRepository @Inject constructor(
             .header("User-Agent", USER_AGENT)
             .header("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8")
             .build()
-        client.newCall(request).execute().use { response ->
+        // arXiv'in günlük akışı büyük olabilir (birkaç yüz kayıt); daha uzun süre tanınır.
+        val call = if (source.categoryFromSource) arxivClient.newCall(request) else client.newCall(request)
+        call.execute().use { response ->
             if (!response.isSuccessful) throw IOException("${source.name}: HTTP ${response.code}")
             val body = response.body ?: throw IOException("${source.name}: empty body")
-            RssParser.parse(body.byteStream(), MAX_ITEMS_PER_SOURCE)
-                .map { entry -> toItem(source, entry) }
+            if (source.categoryFromSource) {
+                ArxivFields.pick(RssParser.parse(body.byteStream(), ArxivFields.MAX_PARSE), MAX_ARXIV_ITEMS)
+            } else {
+                RssParser.parse(body.byteStream(), MAX_ITEMS_PER_SOURCE)
+            }.map { entry -> toItem(source, entry) }
         }
     }
 
@@ -118,6 +125,7 @@ class RssFeedRepository @Inject constructor(
     companion object {
         private const val CACHE_MILLIS = 10 * 60 * 1000L
         private const val MAX_ITEMS_PER_SOURCE = 20
+        private const val MAX_ARXIV_ITEMS = 40
         private val TURKISH = Locale("tr")
         const val USER_AGENT = "Mozilla/5.0 (Linux; Android 14) GelecekBilimde/2.3 (+https://www.gelecekbilimde.net)"
     }
