@@ -138,6 +138,16 @@ class ScreensE2ETest {
                     " ham=" + context.getSharedPreferences("okuma_listesi", 0).getString("items", null)?.take(200) +
                     " liste=" + device.findObject(id("marked_list"))?.let { "${it.visibleBounds} çocuk=${it.childCount}" } +
                     " boş=" + device.hasObject(id("no_data_view")) +
+                    " gerçek=" + runCatching {
+                        var state = "?"
+                        scenario.onActivity { activity ->
+                            val list = activity.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.marked_list)
+                            val empty = activity.findViewById<android.view.View>(R.id.no_data_view)
+                            state = "liste görünür=${list?.visibility == android.view.View.VISIBLE} öğe=${list?.adapter?.itemCount} " +
+                                "çocuk=${list?.childCount} yükseklik=${list?.height} boş görünür=${empty?.visibility == android.view.View.VISIBLE}"
+                        }
+                        state
+                    }.getOrElse { "hata: $it" } +
                     " Ekran: ${describeScreen()} yazılar=" +
                     device.findObjects(By.text(Pattern.compile(".+"))).joinToString(" | ") { it.text.take(60) }
             )
