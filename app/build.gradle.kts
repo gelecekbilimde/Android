@@ -56,8 +56,8 @@ android {
         minSdk = 23
         targetSdk = 36
         // Play Console'daki son yayınlanan versionCode'dan büyük olmalı (eski repoda 11 / 2.2.0 idi).
-        versionCode = 28
-        versionName = "3.4.0"
+        versionCode = 29
+        versionName = "3.4.1"
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["appLabel"] = "@string/app_name"
@@ -107,13 +107,30 @@ android {
             manifestPlaceholders["appLabel"] = "GB Test"
         }
         release {
-            isMinifyEnabled = false
-            proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
+            // R8: kullanılmayan kod/kaynak atılır, kod optimize edilir ve karartılır (Play Console'daki
+            // "DEX kodu optimizasyonu" ve "kod karartma" ölçütleri). Kurallar: proguard-rules.pro
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (releaseStoreFile != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
+        // E2E testlerinin R8'den geçmiş uygulamada da koşması için: debug gibi imzalanır, ama sürümle
+        // aynı R8 kurallarıyla küçültülür. CI'da -PtestBuildType=r8test ile seçilir.
+        create("r8test") {
+            initWith(getByName("debug"))
+            isMinifyEnabled = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+                "proguard-r8test.pro"
+            )
+            matchingFallbacks += listOf("debug")
+            versionNameSuffix = "-r8test"
+        }
     }
+    testBuildType = providers.gradleProperty("testBuildType").getOrElse("debug")
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -126,6 +143,14 @@ android {
 
 }
 androidComponents {
+    // r8test yalnızca CI'da API 34 emülatöründe koşar. minSdk 34 ile çekirdek kitaplık desugaring'i
+    // (j$.*) devreye girmez: R8'li uygulamayla test APK'sı aynı süreçte j$ sınıflarının iki ayrı
+    // küçültülmüş kopyasını taşıyınca test APK'sınınki uygulamanınkini gölgeliyor ve uygulama
+    // açılışta NoSuchMethodError ile çöküyordu (yalnızca test düzeneğinin sorunu; sürüm APK'sında
+    // tek kopya var). R8 kuralları aynı kaldığı için asıl denetlenen şey değişmiyor.
+    beforeVariants(selector().withBuildType("r8test")) { variantBuilder ->
+        variantBuilder.minSdk = 34
+    }
     onVariants(selector().withBuildType("debug").withFlavor("distribution" to "fdroid")) { variant ->
         variant.applicationId.set("com.gelecekbilimde.test")
     }

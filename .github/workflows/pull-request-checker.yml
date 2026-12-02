@@ -113,3 +113,8 @@ jobs:
             echo "Play APK izleyici içeriyor (Firebase Analytics / In-App Messaging / Crashlytics)" >&2
             exit 1
           fi
+
+      # Sürüm derlemeleri R8'den geçer (küçültme + karartma). Eksik bir R8 kuralı derlemeyi
+      # yayın gününden önce, burada düşürsün. (İmzasız; çalışma zamanı E2E API 34'te r8test ile.)
+      - name: Build R8 release builds (unsigned)
+        run: ./gradlew assembleFdroidRelease assemblePlayRelease --stacktrace

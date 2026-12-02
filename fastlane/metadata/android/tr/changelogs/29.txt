@@ -1,0 +1,1 @@
+3.4.1: arXiv yayınları yeniden Akış'ta ve "Günün yayınları" bildirimlerinde (arXiv eski adresi engellediği için yeni kaynağa geçildi; son liste cihazda saklanır). Yeni: akıştaki içerikleri "Sonra oku" için kaydet, Kaydedilenler > Akış. arXiv alanları gruplara ayrıldı, kodlarıyla aranabilir; 62 alan. Bildirim çubuğunda GB logosu.

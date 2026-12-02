@@ -133,6 +133,9 @@ jobs:
           VERSION="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -n1)"
           cp "$AAB" "out/gelecekbilimde-${VERSION}-play.aab"
           cp "$APK" "out/gelecekbilimde-${VERSION}-play.apk"
+          # R8 eşleme dosyası: AAB'nin içinde de var (Play çökme kayıtlarını kendisi çözer);
+          # ayrıca saklansın ki APK'dan gelen çökme kayıtları da çözülebilsin.
+          cp app/build/outputs/mapping/playRelease/mapping.txt "out/gelecekbilimde-${VERSION}-play-mapping.txt"
           ls -la out
           echo "- Paket: \`gelecekbilimde-${VERSION}-play.aab\` ve \`gelecekbilimde-${VERSION}-play.apk\` (iş akışı çıktısı: **google-play**)" >> "$GITHUB_STEP_SUMMARY"
 
@@ -148,4 +151,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release_tag || github.ref_name }}
-        run: gh release upload "$TAG" out/*.aab out/*.apk --clobber -R "$GITHUB_REPOSITORY" || echo "::warning::Sürüme eklenemedi (sürüm henüz yok olabilir)."
+        run: gh release upload "$TAG" out/*.aab out/*.apk out/*-mapping.txt --clobber -R "$GITHUB_REPOSITORY" || echo "::warning::Sürüme eklenemedi (sürüm henüz yok olabilir)."

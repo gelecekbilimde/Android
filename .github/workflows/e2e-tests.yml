@@ -24,10 +24,16 @@ jobs:
       matrix:
         include:
           # En eski desteklenen sürüm (minSdk 23) ve güncel bir sürüm.
+          # API 34'te testler sürümle aynı R8 kurallarıyla küçültülmüş/karartılmış uygulamada koşar
+          # (r8test); böylece eksik bir R8 kuralı yayından önce yakalanır.
           - api-level: 23
             target: default
+            build-type: debug
+            variant: Debug
           - api-level: 34
             target: google_apis
+            build-type: r8test
+            variant: R8test
     env:
       # Gerçek site; YouTube anahtarı yer tutucu (video listesi boş gelir, ekran yine açılmalı).
       BASE_URL: https://gelecekbilimde.net/
@@ -58,7 +64,7 @@ jobs:
         run: ./gradlew testFdroidDebugUnitTest --stacktrace
 
       - name: Build app and test APKs
-        run: ./gradlew assembleFdroidDebug assembleFdroidDebugAndroidTest --stacktrace
+        run: ./gradlew -PtestBuildType=${{ matrix.build-type }} assembleFdroid${{ matrix.variant }} assembleFdroid${{ matrix.variant }}AndroidTest --stacktrace
 
       - name: Run E2E tests on emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -77,7 +83,7 @@ jobs:
             adb shell setprop log.tag.FragmentManager DEBUG
             adb logcat -c
             nohup adb logcat -v time FragmentManager:D NavController:V AndroidRuntime:E GelecekBilimde:V RecyclerView:V System.err:W TestRunner:I '*:S' > /tmp/e2e-logcat.txt 2>&1 &
-            ./gradlew connectedFdroidDebugAndroidTest --stacktrace || { python3 .github/scripts/failed-test-logcat.py /tmp/e2e-logcat.txt; exit 1; }
+            ./gradlew -PtestBuildType=${{ matrix.build-type }} connectedFdroid${{ matrix.variant }}AndroidTest --stacktrace || { python3 .github/scripts/failed-test-logcat.py /tmp/e2e-logcat.txt; exit 1; }
 
       - name: Upload test report
         if: always()
