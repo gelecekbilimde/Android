@@ -20,8 +20,20 @@ for line in lines:
     if m and current:
         sections[current] = buf
         current = None
+focus = open(sys.argv[2], errors="replace").read().splitlines() if len(sys.argv) > 2 else []
 print(f"--- logcat: {len(failed)} düşen test ---")
 for name in sorted(failed):
     print(f"===== {name} =====")
-    for line in sections.get(name, [])[-400:]:
+    section = sections.get(name, [])
+    for line in section[-400:]:
         print(line)
+    # Test süresince odaktaki pencere (her saniye; "MM-DD HH:MM:SS FOCUS mCurrentFocus=...")
+    if section and focus:
+        start, end = section[0][:14], section[-1][:14]
+        print(f"--- odaktaki pencere {start} - {end} ---")
+        last = None
+        for line in focus:
+            stamp = line[:14]
+            if start <= stamp <= end and line[15:] != last:
+                print(line)
+                last = line[15:]
