@@ -134,7 +134,7 @@
         android:layout_marginBottom="12dp"
         android:scrollbarSize="0dp"
         android:scrollbars="vertical"
-        android:visibility="gone"
+        android:visibility="visible"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         tools:listitem="@layout/item_video"
         tools:orientation="vertical" />

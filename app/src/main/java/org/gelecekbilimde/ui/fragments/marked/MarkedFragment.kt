@@ -130,14 +130,11 @@ class MarkedFragment : Fragment(R.layout.fragment_marked) {
         binding.markedList.layoutManager =linearLayoutManager
         viewModel.getMarkedArticle().observe(viewLifecycleOwner) {
             if (tab != 0) return@observe // başka sekmeye geçildiyse listeyi ezme
-            if (it.isNotEmpty()){
-                binding.noDataView.visibility = View.GONE
-                binding.markedList.visibility = View.VISIBLE
-                adapter.submitList(it)
-            }else{
-                binding.markedList.visibility = View.GONE
-                binding.noDataView.visibility = View.VISIBLE
-            }
+            // Liste hep görünür; yalnızca içeriği ve boş görseli değişir (Android 6'da GONE → VISIBLE
+            // sonrası erişilebilirlik ağacı listeyi gizli görmeye devam ediyordu).
+            binding.markedList.visibility = View.VISIBLE
+            binding.noDataView.visibility = if (it.isEmpty()) View.VISIBLE else View.GONE
+            adapter.submitList(it)
         }
     }
 
@@ -148,14 +145,11 @@ class MarkedFragment : Fragment(R.layout.fragment_marked) {
         binding.markedList.layoutManager =linearLayoutManager
         viewModel.getMarkedVideos().observe(viewLifecycleOwner) {
             if (tab != 1) return@observe
-            if (it.isNotEmpty()){
-                binding.noDataView.visibility = View.GONE
-                binding.markedList.visibility = View.VISIBLE
-                adapter.submitList(it)
-            }else{
-                binding.markedList.visibility = View.GONE
-                binding.noDataView.visibility = View.VISIBLE
-            }
+            // Liste hep görünür; yalnızca içeriği ve boş görseli değişir (Android 6'da GONE → VISIBLE
+            // sonrası erişilebilirlik ağacı listeyi gizli görmeye devam ediyordu).
+            binding.markedList.visibility = View.VISIBLE
+            binding.noDataView.visibility = if (it.isEmpty()) View.VISIBLE else View.GONE
+            adapter.submitList(it)
         }
     }
 
