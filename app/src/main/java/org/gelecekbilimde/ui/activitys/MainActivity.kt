@@ -58,10 +58,6 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
         activityMainBinding.aboutButton.setOnClickListener {
             if (navController.currentDestination?.id != R.id.contactFragment) {
                 navController.navigate(R.id.contactFragment, null, NavOptions.Builder().setLaunchSingleTop(true)
-                    .setEnterAnim(androidx.navigation.ui.R.anim.nav_default_enter_anim)
-                    .setExitAnim(androidx.navigation.ui.R.anim.nav_default_exit_anim)
-                    .setPopEnterAnim(androidx.navigation.ui.R.anim.nav_default_pop_enter_anim)
-                    .setPopExitAnim(androidx.navigation.ui.R.anim.nav_default_pop_exit_anim)
                     .build())
             }
         }
@@ -176,7 +172,10 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
     }
 
     /**
-     * Sekme geçişi (NavigationUI.onNavDestinationSelected ile aynı seçenekler).
+     * Sekme geçişi (NavigationUI.onNavDestinationSelected yerine): animasyonsuz.
+     *
+     * Android 6 emülatöründe (CI, API 23) sekme/Hakkında geçişindeki solma animasyonundan sonra yeni ekran
+     * açık (RESUMED) olduğu hâlde erişilemez kalabiliyordu; animasyonsuz geçişte bu görülmedi.
      *
      * [keepState] false ise (Hakkında açıkken başka sekmeye geçiş) Hakkında ve altındaki sekme durum
      * kaydedilmeden kapatılır; o sekmeye dönüldüğünde Hakkında geri gelmez, sekme baştan açılır.
@@ -185,10 +184,6 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
         val options = NavOptions.Builder()
             .setLaunchSingleTop(true)
             .setRestoreState(true)
-            .setEnterAnim(androidx.navigation.ui.R.anim.nav_default_enter_anim)
-            .setExitAnim(androidx.navigation.ui.R.anim.nav_default_exit_anim)
-            .setPopEnterAnim(androidx.navigation.ui.R.anim.nav_default_pop_enter_anim)
-            .setPopExitAnim(androidx.navigation.ui.R.anim.nav_default_pop_exit_anim)
             .setPopUpTo(navController.graph.findStartDestination().id, inclusive = false, saveState = keepState)
             .build()
         return try {
