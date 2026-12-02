@@ -125,7 +125,6 @@ class FeedItemActivity : AppCompatActivity() {
         val available = PaperStore.pdfUrl(item.url) != null || paperStore.isDownloaded(item)
         val visibility = if (available) View.VISIBLE else View.GONE
         binding.downloadButton.visibility = visibility
-        binding.downloadNote.visibility = visibility
         if (!available) {
             binding.deleteDownloadButton.visibility = View.GONE
             return
@@ -167,8 +166,6 @@ class FeedItemActivity : AppCompatActivity() {
     private fun refreshDownloadState(item: FeedItem) {
         val downloaded = paperStore.isDownloaded(item)
         binding.downloadButton.text = if (downloaded) "Oku (indirildi)" else "İndir ve oku"
-        binding.downloadNote.text =
-            if (downloaded) "Cihazında kayıtlı; çevrim dışı da açılır." else "Bir kez indirilir, çevrim dışı da açılır."
         binding.deleteDownloadButton.visibility = if (downloaded) View.VISIBLE else View.GONE
     }
 
