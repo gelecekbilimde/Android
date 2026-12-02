@@ -18,6 +18,14 @@ class ArxivGroupsTest {
     }
 
     @Test
+    fun astronomi_fizik_grubunun_icindedir() {
+        val names = ArxivFields.groups().map { it.name }
+        assertTrue("Astronomi ayrı grup olmamalı: $names", "Astronomi" !in names)
+        val physics = ArxivFields.groups().first { it.name == "Fizik" }.fields.map { it.code }
+        assertTrue(physics.containsAll(listOf("astro-ph.GA", "astro-ph.CO", "quant-ph")))
+    }
+
+    @Test
     fun alan_adi_kodla_birlikte_gosterilir() {
         val field = ArxivFields.ALL.first { it.code == "astro-ph.GA" }
         assertEquals("Gök adaları · astro-ph.GA", field.display)
@@ -29,7 +37,8 @@ class ArxivGroupsTest {
         assertEquals(listOf("astro-ph.GA"), codes("astro-ph.ga"))
         assertTrue(codes("astro-ph").all { it.startsWith("astro-ph") } && codes("astro-ph").size >= 6)
         assertTrue("kuantum" + codes("kuantum"), "quant-ph" in codes("KUANTUM"))
-        assertTrue("Grup adıyla arama", codes("astronomi").containsAll(listOf("astro-ph.GA", "astro-ph.CO")))
+        assertTrue("Alt başlıkla arama", codes("astronomi").containsAll(listOf("astro-ph.GA", "astro-ph.CO")))
+        assertTrue("Grup adıyla arama", codes("fizik").containsAll(listOf("quant-ph", "astro-ph.GA")))
         assertEquals(ArxivFields.groups().size, ArxivFields.search("  ").size)
     }
 

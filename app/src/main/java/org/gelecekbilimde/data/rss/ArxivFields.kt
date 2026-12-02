@@ -5,7 +5,8 @@ import android.content.Context
 /** Takip edilebilen arXiv alanları ve kullanıcının seçimi. Seçim hem Akış'taki arXiv içeriğini hem bildirimleri belirler. */
 object ArxivFields {
 
-    data class Field(val code: String, val label: String, val group: String) {
+    /** [topic]: aramada eşleşen alt başlık, ör. Fizik içindeki "Astronomi". */
+    data class Field(val code: String, val label: String, val group: String, val topic: String = "") {
         /** Listede ve çiplerde: "Gök adaları · astro-ph.GA" */
         val display: String get() = "$label · $code"
     }
@@ -18,7 +19,6 @@ object ArxivFields {
         }
     }
 
-    private const val ASTRO = "Astronomi"
     private const val PHYSICS = "Fizik"
     private const val BIO = "Biyoloji"
     private const val CS = "Bilgisayar bilimi"
@@ -28,12 +28,12 @@ object ArxivFields {
     private const val ECON = "Ekonomi ve finans"
 
     val ALL = listOf(
-        Field("astro-ph.GA", "Gök adaları", ASTRO),
-        Field("astro-ph.CO", "Kozmoloji", ASTRO),
-        Field("astro-ph.EP", "Gezegenler ve ötegezegenler", ASTRO),
-        Field("astro-ph.SR", "Güneş ve yıldızlar", ASTRO),
-        Field("astro-ph.HE", "Yüksek enerji astrofiziği", ASTRO),
-        Field("astro-ph.IM", "Astronomi araç ve yöntemleri", ASTRO),
+        Field("astro-ph.GA", "Gök adaları", PHYSICS, "Astronomi"),
+        Field("astro-ph.CO", "Kozmoloji", PHYSICS, "Astronomi"),
+        Field("astro-ph.EP", "Gezegenler ve ötegezegenler", PHYSICS, "Astronomi"),
+        Field("astro-ph.SR", "Güneş ve yıldızlar", PHYSICS, "Astronomi"),
+        Field("astro-ph.HE", "Yüksek enerji astrofiziği", PHYSICS, "Astronomi"),
+        Field("astro-ph.IM", "Astronomi araç ve yöntemleri", PHYSICS, "Astronomi"),
         Field("gr-qc", "Genel görelilik ve kütleçekim", PHYSICS),
         Field("quant-ph", "Kuantum fiziği", PHYSICS),
         Field("hep-ph", "Parçacık fiziği (fenomenoloji)", PHYSICS),
@@ -103,7 +103,9 @@ object ArxivFields {
         if (q.isEmpty()) return groups()
         return groups().mapNotNull { group ->
             val fields = if (group.name.lowercase(TR).contains(q)) group.fields
-            else group.fields.filter { it.label.lowercase(TR).contains(q) || it.code.lowercase(TR).contains(q) }
+            else group.fields.filter {
+                it.label.lowercase(TR).contains(q) || it.code.lowercase(TR).contains(q) || it.topic.lowercase(TR).contains(q)
+            }
             fields.takeIf { it.isNotEmpty() }?.let { Group(group.name, it) }
         }
     }

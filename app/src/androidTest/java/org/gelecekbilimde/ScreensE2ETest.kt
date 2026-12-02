@@ -352,7 +352,7 @@ class ScreensE2ETest {
         waitFor(id("settings_screen"), "Ayarlar açılmadı")
         scrollTo(id("setting_arxiv"), "Ayarlar'da arXiv alanları yok").click()
         waitFor(id("arxiv_fields_screen"), "arXiv alanları ekranı açılmadı")
-        waitFor(By.text("Astronomi"), "Astronomi grubu yok")
+        waitFor(By.text("Fizik"), "Fizik grubu yok")
         waitFor(id("arxiv_search"), "Konu arama kutusu yok").text = "astro-ph.GA"
         val chip = waitFor(By.text("Gök adaları · astro-ph.GA"), "Arama sonucunda kodlu alan çipi yok")
         chip.click()
