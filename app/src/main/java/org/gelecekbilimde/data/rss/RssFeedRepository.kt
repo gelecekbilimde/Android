@@ -18,6 +18,7 @@ import org.gelecekbilimde.data.feed.FeedItem
 import org.gelecekbilimde.data.feed.FeedOption
 import org.gelecekbilimde.data.feed.FeedQuery
 import org.gelecekbilimde.data.feed.FeedSource
+import java.io.File
 import java.io.IOException
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -38,6 +39,7 @@ class RssFeedRepository @Inject constructor(
         .callTimeout(12, TimeUnit.SECONDS)
         .build()
 
+    // arXiv'in günlük akışı büyük olabilir (birkaç yüz kayıt); daha uzun süre tanınır.
     private val arxivClient = client.newBuilder().callTimeout(30, TimeUnit.SECONDS).build()
 
     private val mutex = Mutex()
@@ -101,22 +103,43 @@ class RssFeedRepository @Inject constructor(
         sources = RssSources.all(context).map { FeedSource(null, it.name) }
     )
 
+    private val arxivCache by lazy { ArxivCache(File(context.noBackupFilesDir, "arxiv")) }
+
+    /**
+     * arXiv günlük akışı: dolu yanıt cihaza kaydedilir; akış boşsa (hafta sonu) ya da istek düşerse
+     * aynı alan seçimine ait son liste gösterilir.
+     */
+    private fun fetchArxiv(source: RssSource): List<FeedItem> {
+        val url = ArxivFields.feedUrl(context)
+        fun pick(bytes: ByteArray) = ArxivFields.pick(RssParser.parse(bytes.inputStream(), ArxivFields.MAX_PARSE), MAX_ARXIV_ITEMS)
+        val fresh = runCatching {
+            val request = Request.Builder().url(url)
+                .header("User-Agent", USER_AGENT)
+                .header("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8")
+                .build()
+            arxivClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) throw IOException("${source.name}: HTTP ${response.code}")
+                val bytes = response.body?.bytes() ?: throw IOException("${source.name}: empty body")
+                pick(bytes).also { if (it.isNotEmpty()) arxivCache.save(url, bytes) }
+            }
+        }
+        val entries = fresh.getOrNull()?.takeIf { it.isNotEmpty() }
+            ?: arxivCache.load(url)?.let { runCatching { pick(it) }.getOrNull() }?.takeIf { it.isNotEmpty() }
+            ?: return fresh.getOrThrow()
+        return entries.map { entry -> toItem(source, entry) }
+    }
+
     private suspend fun fetch(source: RssSource): List<FeedItem> = withContext(Dispatchers.IO) {
+        if (source.categoryFromSource) return@withContext fetchArxiv(source)
         val request = Request.Builder()
-            .url(if (source.categoryFromSource) ArxivFields.feedUrl(context) else source.url)
+            .url(source.url)
             .header("User-Agent", USER_AGENT)
             .header("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8")
             .build()
-        // arXiv'in günlük akışı büyük olabilir (birkaç yüz kayıt); daha uzun süre tanınır.
-        val call = if (source.categoryFromSource) arxivClient.newCall(request) else client.newCall(request)
-        call.execute().use { response ->
+        client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IOException("${source.name}: HTTP ${response.code}")
             val body = response.body ?: throw IOException("${source.name}: empty body")
-            if (source.categoryFromSource) {
-                ArxivFields.pick(RssParser.parse(body.byteStream(), ArxivFields.MAX_PARSE), MAX_ARXIV_ITEMS)
-            } else {
-                RssParser.parse(body.byteStream(), MAX_ITEMS_PER_SOURCE)
-            }.map { entry -> toItem(source, entry) }
+            RssParser.parse(body.byteStream(), MAX_ITEMS_PER_SOURCE).map { entry -> toItem(source, entry) }
         }
     }
 
