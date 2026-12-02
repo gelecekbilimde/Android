@@ -74,7 +74,9 @@ jobs:
           script: |
             adb shell settings put global hide_error_dialogs 1
             adb shell settings put secure anr_show_background 0
-            ./gradlew connectedFdroidDebugAndroidTest --stacktrace
+            adb shell setprop log.tag.FragmentManager DEBUG
+            adb logcat -c
+            ./gradlew connectedFdroidDebugAndroidTest --stacktrace || { echo "--- logcat (FragmentManager, gezinme, çökme) ---"; adb logcat -d -v time FragmentManager:D NavController:V AndroidRuntime:E GelecekBilimde:V TestRunner:I '*:S' | tail -n 1500; exit 1; }
 
       - name: Upload test report
         if: always()
