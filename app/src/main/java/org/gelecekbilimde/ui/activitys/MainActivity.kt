@@ -11,7 +11,6 @@ import androidx.navigation.NavOptions
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -52,16 +51,14 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
         // Hakkında hiçbir sekmeye ait değil: sekme değişince kapanır, o sekmenin geçmişine kaydedilmez.
         // (Yoksa Hakkında'yı açtığın sekmeye geri dönünce yine Hakkında açılıyordu.)
         activityMainBinding.bottomNavigationView.setOnItemSelectedListener { item ->
-            if (navController.currentDestination?.id == R.id.contactFragment) {
-                leaveAboutFor(item.itemId)
-            } else {
-                NavigationUI.onNavDestinationSelected(item, navController)
-            }
+            openTab(item.itemId, keepState = navController.currentDestination?.id != R.id.contactFragment)
         }
         activityMainBinding.bottomNavigationView.setOnItemReselectedListener { closeAbout() }
         // Hakkında artık sekmelerin sağ üstündeki (i) düğmesinde; yalnızca ana sekmelerde görünür.
         activityMainBinding.aboutButton.setOnClickListener {
-            if (navController.currentDestination?.id != R.id.contactFragment) navController.navigate(R.id.contactFragment)
+            if (navController.currentDestination?.id != R.id.contactFragment) {
+                navController.navigate(R.id.contactFragment, null, NavOptions.Builder().setLaunchSingleTop(true).build())
+            }
         }
         activityMainBinding.settingsButton.setOnClickListener {
             startActivity(android.content.Intent(this, org.gelecekbilimde.ui.activitys.settings.SettingsActivity::class.java))
@@ -174,23 +171,20 @@ class MainActivity : AppCompatActivity(), EdgeToEdgeInsets.HandlesOwnInsets {
     }
 
     /**
-     * Hakkında açıkken başka sekmeye geçiş, tek bir gezinme işlemiyle yapılır.
+     * Sekme geçişi (NavigationUI.onNavDestinationSelected yerine): animasyonsuz.
      *
-     * Önceden Hakkında kapatılıp (popBackStack) hemen ardından sekme değiştiriliyordu. Yavaş cihazlarda
-     * (API 23 emülatörü) kapatma işlemi bitmeden alttaki sekmenin durumu kaydediliyor, o sekmeye
-     * dönüldüğünde gezinme çubuğu sekmeyi seçili gösterdiği hâlde ekran boş kalıyordu.
-     * Burada Hakkında ve altındaki sekme birlikte, durum kaydedilmeden kapatılır; böylece o sekmeye
-     * dönüldüğünde Hakkında geri gelmez, sekme de baştan açılır.
+     * Android 6'da (API 23) sekme ya da Hakkında geçişindeki solma animasyonundan sonra yeni ekran açık
+     * (RESUMED) olduğu hâlde görünmez kalabiliyordu: gezinme çubuğunda sekme seçili, ekran boş.
+     * Animasyonsuz geçişte ekran doğrudan görünür.
+     *
+     * [keepState] false ise (Hakkında açıkken başka sekmeye geçiş) Hakkında ve altındaki sekme durum
+     * kaydedilmeden kapatılır; o sekmeye dönüldüğünde Hakkında geri gelmez, sekme baştan açılır.
      */
-    private fun leaveAboutFor(destinationId: Int): Boolean {
+    private fun openTab(destinationId: Int, keepState: Boolean): Boolean {
         val options = NavOptions.Builder()
             .setLaunchSingleTop(true)
             .setRestoreState(true)
-            .setEnterAnim(androidx.navigation.ui.R.anim.nav_default_enter_anim)
-            .setExitAnim(androidx.navigation.ui.R.anim.nav_default_exit_anim)
-            .setPopEnterAnim(androidx.navigation.ui.R.anim.nav_default_pop_enter_anim)
-            .setPopExitAnim(androidx.navigation.ui.R.anim.nav_default_pop_exit_anim)
-            .setPopUpTo(navController.graph.findStartDestination().id, inclusive = false, saveState = false)
+            .setPopUpTo(navController.graph.findStartDestination().id, inclusive = false, saveState = keepState)
             .build()
         return try {
             navController.navigate(destinationId, null, options)
