@@ -133,7 +133,10 @@ class ScreensE2ETest {
         waitFor(id("marked_feed"), "Kaydedilenler'de Akış sekmesi yok").click()
         val saved = device.wait(Until.findObject(By.text(title)), TIMEOUT)
             ?: throw AssertionError(
-                "Kaydedilen içerik Kaydedilenler > Akış'ta görünmedi: \"$title\". Ekran: ${describeScreen()} yazılar=" +
+                "Kaydedilen içerik Kaydedilenler > Akış'ta görünmedi: \"$title\". Kayıtlı=" +
+                    org.gelecekbilimde.data.feed.ReadingList.all(context).map { it.title.take(40) } +
+                    " ham=" + context.getSharedPreferences("okuma_listesi", 0).getString("items", null)?.take(200) +
+                    " Ekran: ${describeScreen()} yazılar=" +
                     device.findObjects(By.text(Pattern.compile(".+"))).joinToString(" | ") { it.text.take(60) }
             )
         saved.click()
