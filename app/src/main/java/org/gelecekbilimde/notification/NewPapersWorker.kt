@@ -129,7 +129,8 @@ class NewPapersWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 context, NOTIFICATION_ID, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.icon)
+                .setSmallIcon(NotificationDisplay.SMALL_ICON)
+                .setColor(androidx.core.content.ContextCompat.getColor(context, R.color.gb_green))
                 .setContentTitle(digest.title)
                 .setContentText(digest.text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(digest.bigText))
