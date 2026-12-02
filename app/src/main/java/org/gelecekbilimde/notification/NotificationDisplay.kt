@@ -9,6 +9,7 @@ import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import org.gelecekbilimde.R
 import org.gelecekbilimde.ui.activitys.videoplayer.VideoPlayer
 
@@ -17,6 +18,9 @@ import org.gelecekbilimde.ui.activitys.videoplayer.VideoPlayer
  * sitedeki yazıyı ya da Kick yayınını; adres yoksa uygulamayı açar.
  */
 object NotificationDisplay {
+
+    /** Durum çubuğu simgesi: saydam arka planlı, tek renk logo (Android yalnızca saydamlığını kullanır). */
+    val SMALL_ICON = R.drawable.ic_stat_gb
 
     private const val CHANNEL_ID = "1"
     private const val CHANNEL_NAME = "General"
@@ -55,7 +59,8 @@ object NotificationDisplay {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.icon)
+            .setSmallIcon(SMALL_ICON)
+            .setColor(ContextCompat.getColor(context, R.color.gb_green))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
