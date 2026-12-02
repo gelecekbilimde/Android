@@ -229,16 +229,6 @@
                 android:text="İndir ve oku"
                 android:textSize="16sp" />
 
-            <TextView
-                android:id="@+id/download_note"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:alpha="0.8"
-                android:fontFamily="@font/poppins"
-                android:text="Bir kez indirilir, çevrim dışı da açılır."
-                android:textColor="@color/color_primary_dark"
-                android:textSize="13sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/delete_download_button"
