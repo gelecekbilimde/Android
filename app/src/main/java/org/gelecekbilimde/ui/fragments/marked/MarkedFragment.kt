@@ -53,6 +53,7 @@ class MarkedFragment : Fragment(R.layout.fragment_marked) {
 
         progressDialog = activity?.let { ProgressDialog(it) }
         progressDialog?.createProgressDialog()
+        progressDialog?.attachTo(viewLifecycleOwner)
         viewModel.isProgressBarStatus.observe(viewLifecycleOwner) {
             if (it){
                 progressDialog?.showDialog()
