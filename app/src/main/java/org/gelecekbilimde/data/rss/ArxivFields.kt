@@ -5,44 +5,108 @@ import android.content.Context
 /** Takip edilebilen arXiv alanları ve kullanıcının seçimi. Seçim hem Akış'taki arXiv içeriğini hem bildirimleri belirler. */
 object ArxivFields {
 
-    data class Field(val code: String, val label: String)
+    data class Field(val code: String, val label: String, val group: String) {
+        /** Listede ve çiplerde: "Gök adaları · astro-ph.GA" */
+        val display: String get() = "$label · $code"
+    }
+
+    data class Group(val name: String, val fields: List<Field>) {
+        /** Grup başlığının sağı: seçim yoksa alan sayısı, varsa "N seçili". */
+        fun summary(selected: Set<String>): String {
+            val count = fields.count { it.code in selected }
+            return if (count == 0) "${fields.size} alan" else "$count seçili"
+        }
+    }
+
+    private const val ASTRO = "Astronomi"
+    private const val PHYSICS = "Fizik"
+    private const val BIO = "Biyoloji"
+    private const val CS = "Bilgisayar bilimi"
+    private const val MATH = "Matematik"
+    private const val STAT = "İstatistik"
+    private const val ENG = "Mühendislik"
+    private const val ECON = "Ekonomi ve finans"
 
     val ALL = listOf(
-        Field("astro-ph.GA", "Gök adaları"),
-        Field("astro-ph.CO", "Kozmoloji"),
-        Field("astro-ph.EP", "Gezegenler ve ötegezegenler"),
-        Field("astro-ph.SR", "Güneş ve yıldızlar"),
-        Field("astro-ph.HE", "Yüksek enerji astrofiziği"),
-        Field("astro-ph.IM", "Astronomi araç ve yöntemleri"),
-        Field("gr-qc", "Genel görelilik ve kütleçekim"),
-        Field("quant-ph", "Kuantum fiziği"),
-        Field("hep-ph", "Parçacık fiziği (fenomenoloji)"),
-        Field("hep-th", "Parçacık fiziği (kuram)"),
-        Field("hep-ex", "Parçacık fiziği (deney)"),
-        Field("nucl-th", "Çekirdek fiziği"),
-        Field("cond-mat.supr-con", "Süperiletkenlik"),
-        Field("cond-mat.mtrl-sci", "Malzeme bilimi"),
-        Field("physics.pop-ph", "Popüler fizik"),
-        Field("physics.ao-ph", "Atmosfer ve okyanus fiziği"),
-        Field("physics.geo-ph", "Yer fiziği"),
-        Field("physics.bio-ph", "Biyofizik"),
-        Field("physics.chem-ph", "Kimyasal fizik"),
-        Field("q-bio.NC", "Nörobilim"),
-        Field("q-bio.PE", "Evrim ve popülasyonlar"),
-        Field("q-bio.GN", "Genomik"),
-        Field("q-bio.BM", "Biyomoleküller"),
-        Field("cs.AI", "Yapay zekâ"),
-        Field("cs.LG", "Makine öğrenmesi"),
-        Field("cs.CL", "Dil işleme"),
-        Field("cs.CV", "Bilgisayarlı görü"),
-        Field("cs.RO", "Robotik"),
-        Field("cs.CR", "Güvenlik ve kriptografi"),
-        Field("math.HO", "Matematik tarihi ve genel"),
-        Field("math.NT", "Sayılar teorisi"),
-        Field("math.PR", "Olasılık"),
-        Field("stat.ML", "İstatistiksel öğrenme"),
-        Field("econ.GN", "Ekonomi")
+        Field("astro-ph.GA", "Gök adaları", ASTRO),
+        Field("astro-ph.CO", "Kozmoloji", ASTRO),
+        Field("astro-ph.EP", "Gezegenler ve ötegezegenler", ASTRO),
+        Field("astro-ph.SR", "Güneş ve yıldızlar", ASTRO),
+        Field("astro-ph.HE", "Yüksek enerji astrofiziği", ASTRO),
+        Field("astro-ph.IM", "Astronomi araç ve yöntemleri", ASTRO),
+        Field("gr-qc", "Genel görelilik ve kütleçekim", PHYSICS),
+        Field("quant-ph", "Kuantum fiziği", PHYSICS),
+        Field("hep-ph", "Parçacık fiziği (fenomenoloji)", PHYSICS),
+        Field("hep-th", "Parçacık fiziği (kuram)", PHYSICS),
+        Field("hep-ex", "Parçacık fiziği (deney)", PHYSICS),
+        Field("hep-lat", "Örgü alan kuramı", PHYSICS),
+        Field("nucl-th", "Çekirdek fiziği (kuram)", PHYSICS),
+        Field("nucl-ex", "Çekirdek fiziği (deney)", PHYSICS),
+        Field("cond-mat.supr-con", "Süperiletkenlik", PHYSICS),
+        Field("cond-mat.mtrl-sci", "Malzeme bilimi", PHYSICS),
+        Field("cond-mat.soft", "Yumuşak madde", PHYSICS),
+        Field("cond-mat.stat-mech", "İstatistik mekanik", PHYSICS),
+        Field("physics.optics", "Optik ve fotonik", PHYSICS),
+        Field("physics.plasm-ph", "Plazma ve füzyon", PHYSICS),
+        Field("physics.atom-ph", "Atom ve molekül fiziği", PHYSICS),
+        Field("physics.flu-dyn", "Akışkanlar dinamiği", PHYSICS),
+        Field("physics.pop-ph", "Popüler fizik", PHYSICS),
+        Field("physics.ao-ph", "Atmosfer ve okyanus fiziği", PHYSICS),
+        Field("physics.geo-ph", "Yer fiziği", PHYSICS),
+        Field("physics.bio-ph", "Biyofizik", PHYSICS),
+        Field("physics.chem-ph", "Kimyasal fizik", PHYSICS),
+        Field("physics.med-ph", "Tıp fiziği", PHYSICS),
+        Field("physics.hist-ph", "Fizik tarihi ve felsefesi", PHYSICS),
+        Field("math-ph", "Matematiksel fizik", PHYSICS),
+        Field("q-bio.NC", "Nörobilim", BIO),
+        Field("q-bio.PE", "Evrim ve popülasyonlar", BIO),
+        Field("q-bio.GN", "Genomik", BIO),
+        Field("q-bio.BM", "Biyomoleküller", BIO),
+        Field("q-bio.CB", "Hücre biyolojisi", BIO),
+        Field("q-bio.QM", "Biyolojide nicel yöntemler", BIO),
+        Field("cs.AI", "Yapay zekâ", CS),
+        Field("cs.LG", "Makine öğrenmesi", CS),
+        Field("cs.CL", "Dil işleme", CS),
+        Field("cs.CV", "Bilgisayarlı görü", CS),
+        Field("cs.RO", "Robotik", CS),
+        Field("cs.CR", "Güvenlik ve kriptografi", CS),
+        Field("cs.HC", "İnsan-bilgisayar etkileşimi", CS),
+        Field("cs.NE", "Sinir ağları ve evrimsel hesaplama", CS),
+        Field("cs.CY", "Bilgisayar ve toplum", CS),
+        Field("math.HO", "Matematik tarihi ve genel", MATH),
+        Field("math.NT", "Sayılar teorisi", MATH),
+        Field("math.PR", "Olasılık", MATH),
+        Field("math.CO", "Kombinatorik", MATH),
+        Field("math.AG", "Cebirsel geometri", MATH),
+        Field("math.DS", "Dinamik sistemler", MATH),
+        Field("math.NA", "Sayısal analiz", MATH),
+        Field("stat.ML", "İstatistiksel öğrenme", STAT),
+        Field("stat.AP", "Uygulamalı istatistik", STAT),
+        Field("stat.ME", "İstatistik yöntemleri", STAT),
+        Field("eess.SP", "Sinyal işleme", ENG),
+        Field("eess.SY", "Sistemler ve kontrol", ENG),
+        Field("eess.IV", "Görüntü ve video işleme", ENG),
+        Field("eess.AS", "Ses ve konuşma işleme", ENG),
+        Field("econ.GN", "Ekonomi", ECON),
+        Field("econ.EM", "Ekonometri", ECON),
+        Field("q-fin.GN", "Finans", ECON)
     )
+
+    /** Ayarlar > arXiv alanları ekranındaki gruplar (listedeki sırayla). */
+    fun groups(): List<Group> = ALL.groupBy { it.group }.map { (name, fields) -> Group(name, fields) }
+
+    private val TR = java.util.Locale("tr")
+
+    /** Ad, kod ya da grup adında arar; boş sorguda tüm gruplar. Eşleşmeyen gruplar çıkar. */
+    fun search(query: String): List<Group> {
+        val q = query.trim().lowercase(TR)
+        if (q.isEmpty()) return groups()
+        return groups().mapNotNull { group ->
+            val fields = if (group.name.lowercase(TR).contains(q)) group.fields
+            else group.fields.filter { it.label.lowercase(TR).contains(q) || it.code.lowercase(TR).contains(q) }
+            fields.takeIf { it.isNotEmpty() }?.let { Group(group.name, it) }
+        }
+    }
 
     private const val PREFS = "arxiv"
     private const val KEY_FIELDS = "fields"
