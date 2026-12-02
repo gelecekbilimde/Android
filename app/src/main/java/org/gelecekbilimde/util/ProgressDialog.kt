@@ -45,7 +45,8 @@ class ProgressDialog(var activity: Activity) {
      */
     fun attachTo(owner: LifecycleOwner) {
         owner.lifecycle.addObserver(LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_DESTROY) cancelNowDialog()
+            // ON_STOP: ekran geçiş animasyonu bitmeden (ON_DESTROY gecikir) pencere kapanmalı, yoksa geri tuşunu yutar.
+            if (event == Lifecycle.Event.ON_STOP || event == Lifecycle.Event.ON_DESTROY) cancelNowDialog()
         })
     }
 
