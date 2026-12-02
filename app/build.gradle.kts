@@ -107,13 +107,30 @@ android {
             manifestPlaceholders["appLabel"] = "GB Test"
         }
         release {
-            isMinifyEnabled = false
-            proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
+            // R8: kullanılmayan kod/kaynak atılır, kod optimize edilir ve karartılır (Play Console'daki
+            // "DEX kodu optimizasyonu" ve "kod karartma" ölçütleri). Kurallar: proguard-rules.pro
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (releaseStoreFile != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
+        // E2E testlerinin R8'den geçmiş uygulamada da koşması için: debug gibi imzalanır, ama sürümle
+        // aynı R8 kurallarıyla küçültülür. CI'da -PtestBuildType=r8test ile seçilir.
+        create("r8test") {
+            initWith(getByName("debug"))
+            isMinifyEnabled = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+                "proguard-r8test.pro"
+            )
+            matchingFallbacks += listOf("debug")
+            versionNameSuffix = "-r8test"
+        }
     }
+    testBuildType = providers.gradleProperty("testBuildType").getOrElse("debug")
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
