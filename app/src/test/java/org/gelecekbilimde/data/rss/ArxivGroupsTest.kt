@@ -46,6 +46,6 @@ class ArxivGroupsTest {
     fun secili_sayisi_grup_basliginda_gorunur() {
         val group = ArxivFields.groups().first { g -> g.fields.any { it.code == "astro-ph.GA" } }
         assertEquals("${group.fields.size} alan", group.summary(emptySet()))
-        assertEquals("2 seçili", group.summary(setOf("astro-ph.GA", "astro-ph.CO", "quant-ph")))
+        assertEquals("3 seçili", group.summary(setOf("astro-ph.GA", "astro-ph.CO", "quant-ph", "cs.AI")))
     }
 }
