@@ -1,8 +1,8 @@
 package org.gelecekbilimde.data.feed
 
 import android.content.Context
+import android.util.Log
 import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 
 /**
  * Akıştan "sonra oku" için kaydedilen içerikler (Kaydedilenler > Akış). En yeni başta.
@@ -13,12 +13,19 @@ object ReadingList {
     const val PREFS = "okuma_listesi"
     private const val KEY = "items"
     private val gson = Gson()
-    private val listType = object : TypeToken<List<FeedItem>>() {}.type
 
-    fun encode(items: List<FeedItem>): String = gson.toJson(items)
+    fun encode(items: List<FeedItem>): String = gson.toJson(items.toTypedArray())
 
-    fun decode(json: String?): List<FeedItem> =
-        json?.let { runCatching { gson.fromJson<List<FeedItem>>(it, listType) }.getOrNull() }.orEmpty()
+    /**
+     * Dizi sınıfıyla okunur: Kotlin List'i için TypeToken (List<? extends FeedItem>) Android 6'da
+     * okunamıyordu ve kaydedilenler boş görünüyordu.
+     */
+    fun decode(json: String?): List<FeedItem> {
+        if (json.isNullOrBlank()) return emptyList()
+        return runCatching { gson.fromJson(json, Array<FeedItem>::class.java)?.toList().orEmpty() }
+            .onFailure { runCatching { Log.w("GelecekBilimde", "Okuma listesi okunamadı", it) } }
+            .getOrDefault(emptyList())
+    }
 
     fun contains(items: List<FeedItem>, item: FeedItem): Boolean = items.any { it.url == item.url }
 
