@@ -156,14 +156,33 @@ object ArxivFields {
         prefs(context).edit().putStringSet(KEY_NOTIFY_TOPICS, topics).apply()
     }
 
-    /** Seçilen alanlardaki son yayınlar için arXiv API adresi; seçim yoksa varsayılan alanlar. */
-    fun feedUrl(context: Context, maxResults: Int = 40): String = feedUrl(selected(context), maxResults)
+    /** Seçilen alanların arXiv günlük duyuru akışı (RSS); seçim yoksa varsayılan alanlar. */
+    fun feedUrl(context: Context): String = feedUrl(selected(context))
 
-    fun feedUrl(codes: Set<String>, maxResults: Int = 40): String {
-        if (codes.isEmpty()) return RssSources.ARXIV_URL
-        val known = ALL.map { it.code }.filter { it in codes }
+    fun feedUrl(codes: Set<String>): String {
+        val known = ALL.map { it.code }.filter { it in codes }.sorted()
         if (known.isEmpty()) return RssSources.ARXIV_URL
-        return "https://export.arxiv.org/api/query?search_query=" + known.joinToString("+OR+") { "cat:$it" } +
-            "&sortBy=submittedDate&sortOrder=descending&max_results=$maxResults"
+        return "https://rss.arxiv.org/rss/" + known.joinToString("+")
+    }
+
+    /** RSS bir günde yüzlerce kayıt verebilir: bu kadarı okunur, sonra [pick] ile seçilir. */
+    const val MAX_PARSE = 400
+
+    /**
+     * Akışa/bildirime alınacak kayıtlar: güncellenen eski yayınlar ("replace", "replace-cross") atlanır;
+     * kalanlar ana alanlarına göre sırayla karıştırılır (yoğun bir alan, ör. astro-ph, diğerlerini bastırmasın).
+     */
+    fun pick(entries: List<RssEntry>, max: Int): List<RssEntry> {
+        val fresh = entries.filter { it.announceType?.startsWith("replace") != true }
+        val groups = fresh.groupBy { it.categories.firstOrNull().orEmpty() }.values.map { it.toMutableList() }
+        val result = mutableListOf<RssEntry>()
+        var index = 0
+        while (result.size < max && groups.any { index < it.size }) {
+            for (group in groups) {
+                if (index < group.size && result.size < max) result.add(group[index])
+            }
+            index++
+        }
+        return result
     }
 }

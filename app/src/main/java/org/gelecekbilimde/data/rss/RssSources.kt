@@ -23,12 +23,11 @@ object RssSources {
     const val YOUTUBE_FEED_URL = "https://www.youtube.com/feeds/videos.xml?channel_id=$YOUTUBE_CHANNEL_ID"
 
     /**
-     * arXiv API (Atom): uzay, kuantum fiziği, biyoloji, yapay zekâ ve genel matematik alanlarındaki son ön baskılar.
-     * Tek istek; arXiv API saniyede birden fazla istek istemiyor.
+     * arXiv günlük duyuru akışı (RSS): uzay, kuantum fiziği, biyoloji, yapay zekâ ve genel matematik alanlarındaki
+     * yeni ön baskılar. Tek istek. arXiv API (export.arxiv.org/api/query) Aralık 2026'dan beri uygulamanın
+     * isteklerini 403 ile reddediyor; RSS ayrı bir servis ve açık.
      */
-    const val ARXIV_URL = "https://export.arxiv.org/api/query?search_query=" +
-        "cat:astro-ph*+OR+cat:quant-ph+OR+cat:q-bio*+OR+cat:cs.AI+OR+cat:math.HO" +
-        "&sortBy=submittedDate&sortOrder=descending&max_results=40"
+    const val ARXIV_URL = "https://rss.arxiv.org/rss/astro-ph+quant-ph+q-bio+cs.AI+math.HO"
 
     val ALL = listOf(
         // Türkçe
