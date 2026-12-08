@@ -2,8 +2,11 @@ package org.gelecekbilimde.theme
 
 import android.app.Activity
 import android.app.Application
+import android.os.Build
 import android.os.Bundle
 import android.view.View
+import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -29,7 +32,15 @@ object EdgeToEdgeInsets : Application.ActivityLifecycleCallbacks {
     fun register(app: Application) = app.registerActivityLifecycleCallbacks(this)
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-        WindowCompat.setDecorFitsSystemWindows(activity.window, false)
+        if (activity is ComponentActivity && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            // Google'ın önerdiği yol (Play Console uyarısı, #67): saydam çubuklar, simge renkleri açık/koyu
+            // temaya göre. Android 10+ ile sınırlı: Android 6'da (API 23) enableEdgeToEdge'in pencere
+            // ayarları erişilebilirlik ağacının sekme geçişlerinde tazelenmemesine yol açtı (E2E Hakkında
+            // testleri, API 23). Uyarının konusu Android 15+; eski sürümlerde önceki, denenmiş yol kalır.
+            activity.enableEdgeToEdge()
+        } else {
+            WindowCompat.setDecorFitsSystemWindows(activity.window, false)
+        }
     }
 
     override fun onActivityStarted(activity: Activity) {
