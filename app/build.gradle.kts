@@ -173,6 +173,8 @@ dependencies {
     implementation(libs.kotlin.stdlib)
     implementation(libs.core.ktx)
     implementation(libs.appcompat)
+    // enableEdgeToEdge() (uçtan uca ekran; Play önerisi)
+    implementation(libs.activity)
 
     // Material Design
     implementation(libs.material)

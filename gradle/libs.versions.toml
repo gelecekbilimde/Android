@@ -12,6 +12,7 @@ logging-interceptor = "4.7.2"
 org-jetbrains-kotlin-android = "2.1.21"
 core-ktx = "1.9.0"
 appcompat = "1.6.1"
+activity = "1.10.1"
 material = "1.14.0"
 constraintlayout = "2.1.4"
 navigation = "2.9.8"
@@ -43,6 +44,7 @@ androidx-legacy-support-v4 = { module = "androidx.legacy:legacy-support-v4", ver
 androidx-multidex = { module = "androidx.multidex:multidex", version.ref = "androidx-multidex" }
 annotation = { module = "androidx.annotation:annotation", version.ref = "annotation" }
 appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+activity = { group = "androidx.activity", name = "activity-ktx", version.ref = "activity" }
 desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar_jdk_libs" }
 
 core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "core-ktx" }
