@@ -66,6 +66,8 @@ internal object UnifiedPushBackend {
                 .put("p256dh", p256dh)
                 .put("auth", auth)
                 .put("topics", JSONArray(enabled.toList()))
+                // Sunucu aynı kurulumun eski uç noktasını siler: cihaz başına tek kayıt (aynı bildirim bir kez gelir).
+                .put("installation", InstallationId.get(context))
             request("POST", PATH, body)
         }
     }
