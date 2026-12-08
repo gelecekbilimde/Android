@@ -56,8 +56,8 @@ android {
         minSdk = 23
         targetSdk = 36
         // Play Console'daki son yayınlanan versionCode'dan büyük olmalı (eski repoda 11 / 2.2.0 idi).
-        versionCode = 29
-        versionName = "3.4.1"
+        versionCode = 30
+        versionName = "3.4.2"
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["appLabel"] = "@string/app_name"

@@ -1,0 +1,1 @@
+3.4.2: Bildirimler düzeltildi. Aynı bildirim (ör. canlı yayın, yeni video) artık birkaç kez değil bir kez görünür; F-Droid sürümünde her cihaz tek kayıtla bildirim alır. Ekran Android'in önerdiği uçtan uca düzene geçti.
