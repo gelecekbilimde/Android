@@ -35,6 +35,8 @@ object NotificationDisplay {
     }
 
     fun show(context: Context, title: String, body: String, url: String?) {
+        // Aynı bildirim (ör. aynı canlı yayın) tekrar gelirse yeniden gösterilmez.
+        if (!NotificationDedup.claim(context, title, body, url)) return
         createChannel(context)
         val youtubeId = VideoPlayer.youtubeIdOf(url)
         val intent = if (youtubeId != null) {
@@ -52,7 +54,7 @@ object NotificationDisplay {
         } ?: return
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
-        val notificationId = (System.currentTimeMillis() % Int.MAX_VALUE).toInt()
+        val notificationId = NotificationDedup.id(NotificationDedup.key(title, body, url))
         val pendingIntent = PendingIntent.getActivity(
             context, notificationId, intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
@@ -65,6 +67,7 @@ object NotificationDisplay {
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
             .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
             .setContentIntent(pendingIntent)
             .build()
