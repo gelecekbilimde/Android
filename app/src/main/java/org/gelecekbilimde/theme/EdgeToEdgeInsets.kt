@@ -4,6 +4,8 @@ import android.app.Activity
 import android.app.Application
 import android.os.Bundle
 import android.view.View
+import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -29,7 +31,13 @@ object EdgeToEdgeInsets : Application.ActivityLifecycleCallbacks {
     fun register(app: Application) = app.registerActivityLifecycleCallbacks(this)
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-        WindowCompat.setDecorFitsSystemWindows(activity.window, false)
+        if (activity is ComponentActivity) {
+            // Google'ın önerdiği yol (Play Console uyarısı, #67): saydam çubuklar, simge renkleri açık/koyu
+            // temaya göre; eski sürümlerde gezinme çubuğuna okunurluk için hafif örtü.
+            activity.enableEdgeToEdge()
+        } else {
+            WindowCompat.setDecorFitsSystemWindows(activity.window, false)
+        }
     }
 
     override fun onActivityStarted(activity: Activity) {
