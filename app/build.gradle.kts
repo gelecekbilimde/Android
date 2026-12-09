@@ -72,6 +72,8 @@ android {
         buildConfigField("String", "FEED_API_BASE_URL", "\"${optionalConfig("FEED_API_BASE_URL") ?: ""}\"")
         // Anlık bildirim servisi (UnifiedPush kayıtları); boşsa FEED_API_BASE_URL kullanılır.
         buildConfigField("String", "PUSH_API_BASE_URL", "\"${optionalConfig("PUSH_API_BASE_URL") ?: ""}\"")
+        // Play (FCM) konu adlarının öneki: sürümde boş, test sürümünde "test-" (aşağıda debug).
+        buildConfigField("String", "FCM_TOPIC_PREFIX", "\"\"")
         /**Secret Properties**/
 
     }
@@ -105,6 +107,12 @@ android {
         debug {
             versionNameSuffix = "-test"
             manifestPlaceholders["appLabel"] = "GB Test"
+            // Test sürümü bildirimleri test sunucusundan alır (backend'deki push-worker, test dalı):
+            // F-Droid kaydı test sunucusuna gider, Play ise "test-" önekli FCM konularına abone olur.
+            // Böylece denemeler gerçek kullanıcılara bildirim göndermez, test bildirimleri de canlı
+            // uygulamaya gelmez.
+            buildConfigField("String", "PUSH_API_BASE_URL", "\"https://gelecekbilimde-push-test.bilimdegelecek.workers.dev\"")
+            buildConfigField("String", "FCM_TOPIC_PREFIX", "\"test-\"")
         }
         release {
             // R8: kullanılmayan kod/kaynak atılır, kod optimize edilir ve karartılır (Play Console'daki
